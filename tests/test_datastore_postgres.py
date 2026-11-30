@@ -42,8 +42,9 @@ def test_every_column_of_every_table_survives():
 
 
 def test_the_translation_is_not_empty_or_truncated():
-    # 21, plus the two Metabolism tables of 2026-10-19 (fault F15).
-    assert len(dp.table_names(POSTGRES)) == 23
+    # 21, plus the two Metabolism tables of 2026-10-19 (fault F15), plus the voice
+    # check's takes of 2026-11-30 (voice_takes).
+    assert len(dp.table_names(POSTGRES)) == 24
     assert POSTGRES.rstrip().endswith(";")
 
 

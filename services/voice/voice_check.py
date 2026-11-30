@@ -1,6 +1,9 @@
 # Brought over from B-macs/health-voice-training@4fe534f (analysis/voice_check.py), 2026-11-30.
-# Only the imports and file paths differ. Change it here from now on: the voice
-# app's copy is frozen (services/voice/__init__.py says why).
+# Change it here from now on: the voice app's copy is frozen (services/voice/__init__.py
+# says why). Differences from that copy: the imports and file paths, and (the same day)
+# the two frame-by-frame spectra read their frames in batches (FRAME_BATCH) to stay inside
+# the engine's memory. The numbers are the same, bit for bit (tests/test_voice_memory.py,
+# and tests/test_voice_parity.py against the voice app's own values).
 """Voice check: what one recorded take measures, with its level kept.
 
 ## Why this module exists (2026-11-30)
@@ -88,6 +91,14 @@ HARMONIC_SEARCH_FRACTION = 0.10
 MIN_VOICED_RUN_SECONDS = 0.030
 """A voiced stretch shorter than three pitch frames is treated as a tracker
 slip, not as speech."""
+
+FRAME_BATCH = 256
+"""Frames read at a time by the two frame-by-frame spectra (the upper-tone
+spectrum and the lowest-tone dominance). One matrix of all the frames of a
+60 s reading is about 470 MB (measured 2026-11-30: 4 700 frames, each with an
+8 192-point spectrum), on an engine that has 1 GiB. A frame's spectrum does
+not depend on the other frames, so the batches give the same numbers, bit for
+bit, as the one matrix did (tests/test_voice_memory.py pins that)."""
 
 OWN_PITCH_FLOOR_FACTOR = 0.60
 OWN_PITCH_CEILING_FACTOR = 1.90
@@ -327,25 +338,38 @@ def voiced_only(sound: parselmouth.Sound, frames: VoicedFrames | None = None) ->
     return parselmouth.Sound(_samples(sound)[mask], sampling_frequency=float(sound.sampling_frequency))
 
 
-def _frame_matrix(samples: np.ndarray, sr: float, centres: np.ndarray, window_seconds: float) -> np.ndarray:
-    """One Hann-windowed row per centre time; rows that would run off either
-    end of the take are dropped."""
-    n = int(round(window_seconds * sr))
+def _frame_starts(size: int, sr: float, centres: np.ndarray, n: int) -> np.ndarray:
+    """The first sample of the window around each centre time; windows that
+    would run off either end of the take are dropped."""
     starts = np.round(centres * sr).astype(int) - n // 2
-    starts = starts[(starts >= 0) & (starts + n <= samples.size)]
-    if starts.size == 0:
-        return np.zeros((0, n))
-    return samples[starts[:, None] + np.arange(n)[None, :]] * np.hanning(n)[None, :]
+    return starts[(starts >= 0) & (starts + n <= size)]
+
+
+def _frame_batches(samples: np.ndarray, starts: np.ndarray, n: int):
+    """The Hann-windowed frames, FRAME_BATCH rows at a time, with the place of
+    each batch's first row."""
+    window = np.hanning(n)[None, :]
+    offsets = np.arange(n)[None, :]
+    for at in range(0, starts.size, FRAME_BATCH):
+        yield at, samples[starts[at:at + FRAME_BATCH, None] + offsets] * window
 
 
 # DETERMINISTIC: mean power spectrum of the voiced frames; fallback is (None, None) with nothing voiced.
 def voiced_spectrum(sound: parselmouth.Sound, frames: VoicedFrames) -> tuple[np.ndarray | None, np.ndarray | None]:
     sr = float(sound.sampling_frequency)
-    rows = _frame_matrix(_samples(sound), sr, frames.times[frames.voiced], SPECTRUM_WINDOW_SECONDS)
-    if rows.shape[0] == 0:
+    samples = _samples(sound)
+    n = int(round(SPECTRUM_WINDOW_SECONDS * sr))
+    starts = _frame_starts(samples.size, sr, frames.times[frames.voiced], n)
+    if starts.size == 0:
         return None, None
-    power = np.mean(np.abs(np.fft.rfft(rows, axis=1)) ** 2, axis=0)
-    return np.fft.rfftfreq(rows.shape[1], 1.0 / sr), power
+    # The frames' power is added in frame order, one row after the other, as the
+    # mean over one matrix of all the frames adds it: the running total leads each
+    # batch, so the sum is the same sum.
+    total: np.ndarray | None = None
+    for _, rows in _frame_batches(samples, starts, n):
+        power = np.abs(np.fft.rfft(rows, axis=1)) ** 2
+        total = np.add.reduce(power if total is None else np.vstack([total[None, :], power]), axis=0)
+    return np.fft.rfftfreq(n, 1.0 / sr), total / starts.size
 
 
 # DETERMINISTIC: energy of one band against another, in dB; fallback is None for an empty band.
@@ -371,23 +395,24 @@ def lowest_tone_dominance_db(sound: parselmouth.Sound, frames: VoicedFrames) -> 
     database: see docs/voice/voice_check_design_2026-11-30.md for the agreement of
     both methods."""
     sr = float(sound.sampling_frequency)
+    samples = _samples(sound)
     voiced_times = frames.times[frames.voiced]
     voiced_f0 = frames.f0[frames.voiced]
     n = int(round(HARMONIC_WINDOW_SECONDS * sr))
     starts = np.round(voiced_times * sr).astype(int) - n // 2
-    keep = (starts >= 0) & (starts + n <= _samples(sound).size)
+    keep = (starts >= 0) & (starts + n <= samples.size)
     starts, voiced_f0 = starts[keep], voiced_f0[keep]
     if starts.size == 0:
         return None
-    rows = _samples(sound)[starts[:, None] + np.arange(n)[None, :]] * np.hanning(n)[None, :]
-    magnitude = np.abs(np.fft.rfft(rows, n=HARMONIC_FFT_POINTS, axis=1))
     freqs = np.fft.rfftfreq(HARMONIC_FFT_POINTS, 1.0 / sr)
     differences = []
-    for row, f0 in zip(magnitude, voiced_f0):
-        h1 = _peak(row, freqs, f0)
-        h2 = _peak(row, freqs, 2.0 * f0)
-        if h1 > 0 and h2 > 0:
-            differences.append(20.0 * math.log10(h1 / h2))
+    for at, rows in _frame_batches(samples, starts, n):
+        magnitude = np.abs(np.fft.rfft(rows, n=HARMONIC_FFT_POINTS, axis=1))
+        for row, f0 in zip(magnitude, voiced_f0[at:at + FRAME_BATCH]):
+            h1 = _peak(row, freqs, f0)
+            h2 = _peak(row, freqs, 2.0 * f0)
+            if h1 > 0 and h2 > 0:
+                differences.append(20.0 * math.log10(h1 / h2))
     return float(np.median(differences)) if differences else None
 
 
