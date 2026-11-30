@@ -28,6 +28,8 @@ source again before relying on one (rebuild rule 10).
 | garminconnect | 0.3.17 | >=3.12 | https://pypi.org/project/garminconnect/ (needs curl_cffi, requests, ua-generator) |
 | numpy | 2.5.3 | >=3.12 | https://pypi.org/project/numpy/ (services/stats.py) |
 | pandas | 3.0.6 | >=3.11 | https://pypi.org/project/pandas/ (services/stats.py) |
+| praat-parselmouth | 0.4.7 (embeds Praat 6.1.38) | cp312 manylinux2014 wheel, 10.7 MB | https://pypi.org/project/praat-parselmouth/ (services/voice/; wheel fetched for cp312 manylinux on 2026-11-30) |
+| soundfile | 0.14.0 | manylinux_2_28 wheel with libsndfile inside, 1.3 MB; needs cffi, which garminconnect already brings | https://pypi.org/project/soundfile/ (services/voice/audio.py: WAV in, FLAC kept; fetched 2026-11-30) |
 | tzdata | 2026.5 | | https://pypi.org/project/tzdata/ (zoneinfo data in a slim image) |
 | pytest (dev) | 9.1.1 | >=3.10 | https://pypi.org/project/pytest/ |
 | httpx (dev) | 0.28.1 | >=3.8 | https://pypi.org/project/httpx/ (FastAPI's TestClient). Starlette 1.7 warns that TestClient on httpx is deprecated in favour of httpx2 (2.13.1); a warning only, revisit in Phase 2 |

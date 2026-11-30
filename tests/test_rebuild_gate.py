@@ -195,6 +195,24 @@ def test_a_voice_library_is_found_by_its_name_not_by_a_longer_one():
         "requirements.txt: soundfile", "requirements.txt: imageio-ffmpeg"]
 
 
+def test_the_engine_may_carry_praat_and_soundfile_and_nothing_else_of_the_four():
+    """The owner's decision of 2026-11-30: the voice check moves into the phone
+    app, so the engine reads a take with Praat. The Streamlit app's file still
+    carries none of the four, and scipy and ffmpeg stay out of both."""
+    engine = "fastapi==0.142.2\npraat-parselmouth==0.4.7\nsoundfile==0.14.0\n"
+    assert gate.voice_lib_hits({"requirements-engine.txt": engine}) == []
+    assert gate.voice_lib_hits({"requirements.txt": engine}) == [
+        "requirements.txt: praat-parselmouth", "requirements.txt: soundfile"]
+    assert gate.voice_lib_hits({"requirements-engine.txt": engine + "scipy==1.17.1\nimageio-ffmpeg==0.6.0\n"}) == [
+        "requirements-engine.txt: scipy", "requirements-engine.txt: imageio-ffmpeg"]
+
+
+def test_the_real_requirement_files_carry_no_voice_library_they_may_not():
+    files = {name: (gate.REPO_ROOT / name).read_text(encoding="utf-8")
+             for name in gate.VOICE_REQUIREMENT_FILES if (gate.REPO_ROOT / name).exists()}
+    assert gate.voice_lib_hits(files) == []
+
+
 def test_the_phone_checks_count_until_the_owner_confirms_each(tmp_path, monkeypatch):
     checks = tmp_path / "owner_checks.json"
     monkeypatch.setattr(gate, "OWNER_CHECKS", checks)

@@ -486,6 +486,14 @@ VOICE_REF_ALLOW = {
     "tests/test_voice_app_moved_out.py": "the test that keeps the voice app out names what it keeps out",
 }
 VOICE_LIBS = ("praat-parselmouth", "scipy", "soundfile", "imageio-ffmpeg")
+#: The engine may carry these two since 2026-11-30. The owner asked for the voice check to
+#: move into the phone app ("How difficult would to bring this into Health and use the same
+#: Supabase ?", then "Commit and push and start step 2"), and services/voice/ reads a
+#: recorded take with Praat. Phase 1 took the voice app's Streamlit screens out; that
+#: stands: requirements.txt still carries none of the four, and no file carries scipy or
+#: ffmpeg.
+ENGINE_VOICE_LIBS = ("praat-parselmouth", "soundfile")
+ENGINE_REQUIREMENTS = "requirements-engine.txt"
 VOICE_REQUIREMENT_FILES = ("requirements.txt", "requirements-engine.txt")
 P1_DEVICE_CHECKS = {
     "health_three_tabs": "the health app opens with three tabs (Home, Training, Insights) and no Voice Training",
@@ -511,12 +519,13 @@ def voice_ref_hits(files: dict[str, str]) -> list[str]:
 
 
 def voice_lib_hits(files: dict[str, str]) -> list[str]:
-    """"path: library" for each voice-only library a requirements file names."""
+    """"path: library" for each voice-only library a requirements file names.
+    The engine's file may name ENGINE_VOICE_LIBS (the voice check)."""
     hits = []
     for rel, text in files.items():
         for line in text.splitlines():
             name = re.split(r"[\s<>=!~;\[#]", line.strip(), maxsplit=1)[0].lower()
-            if name in VOICE_LIBS:
+            if name in VOICE_LIBS and not (rel == ENGINE_REQUIREMENTS and name in ENGINE_VOICE_LIBS):
                 hits.append(f"{rel}: {name}")
     return hits
 
