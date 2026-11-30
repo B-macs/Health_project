@@ -30,6 +30,12 @@ A TAKE SENT TWICE IS ONE TAKE (rebuild rule 4). The phone mints the take's id.
 A take that is already stored answers as it was stored and is not measured
 again.
 
+A TAKE RECORDED AGAIN IS A NEW TAKE. A stored take with a note (limited) may
+be recorded again in the same check, under a new id. The NEWEST take of a
+kind is then the check's take: the page shows it, and the newest room take is
+the one the takes after it are judged against. The older take stays stored
+with its sound; a later analysis reads the newest of each kind per check.
+
 THE DAY IS THE PHONE'S (rebuild rule 3). `today` and the take's own day come
 from the caller; nothing here reads a clock. `now` is the instant the route
 read, used only to stamp the row.
@@ -172,7 +178,7 @@ def capture_findings(capture: dict, facts: dict) -> tuple[list[str], list[str]]:
     reasons: list[str] = []
     warnings: list[str] = []
     if capture.get("bluetooth") is True:
-        reasons.append("a Bluetooth microphone was used; disconnect it and use the phone's own microphone")
+        reasons.append("a headset or Bluetooth microphone was used; disconnect it and use the phone's own microphone")
     if capture.get("voice_processing_off") is not True:
         warnings.append("the phone did not confirm that its voice processing was off, "
                         "so the level of this take cannot be compared with other takes")
@@ -225,8 +231,9 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
     except audio.AudioError as exc:
         return _rejected(take_id, kind, [str(exc)])
 
-    session_rows = [r for r in rows if r["session_id"] == session_id]
-    room = next((r for r in session_rows if r["kind"] == vc.KIND_ROOM), None)
+    # The check's room take is its newest one (rows are oldest first): a room take
+    # recorded again replaces the first for every take after it.
+    room = next((r for r in reversed(rows) if r["session_id"] == session_id and r["kind"] == vc.KIND_ROOM), None)
     room_noise = room["record"]["measures"].get("noise_dbfs") if room else None
     group = _PITCH_GROUP.get(kind)
     usual_pitch = stats.expected_pitch(

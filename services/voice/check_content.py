@@ -69,7 +69,7 @@ the SAME every time matters for a comparison of one voice with itself."""
 DISTANCE = (
     "Hold the phone upright in front of your mouth, with the screen toward you. "
     "Set the distance with your free hand: thumb on your chin, little finger on the bottom edge of the phone. "
-    "Take the hand away and keep the phone there for the whole take."
+    "Take the hand away and keep the phone there until the recording ends."
 )
 DISTANCE_RULE = "one_hand_span_chin_to_phone"
 

@@ -28,9 +28,13 @@ import parselmouth
 from parselmouth.praat import call
 
 TARGET_SR = 44100
-MAX_TAKE_SECONDS = 120.0
-"""A take longer than this is refused before it is decoded. The longest take
-of a voice check is a reading of about half a minute."""
+MAX_TAKE_SECONDS = 75.0
+"""A take longer than this is refused before it is decoded. The phone ends a
+reading by itself at 60 s (check_content.TAKES), and a reading takes about
+half a minute. The limit guards the engine's memory: measured 2026-11-30, the
+analysis of a 60 s reading needs about 280 MB over the engine's own, and the
+need grows with the length (the cepstrum of the voiced sound is the largest
+part); the engine has 1 GiB."""
 
 
 class AudioError(ValueError):

@@ -259,6 +259,22 @@ def test_the_room_take_judges_the_later_takes_of_its_check(env, takes):
     assert other_check["status"] == "usable"
 
 
+def test_a_take_recorded_again_is_the_checks_take_from_then_on(env, takes):
+    """The newest take of a kind is the check's take. A room take recorded
+    again replaces the first for the takes after it (with the first, loud room
+    the vowel is rejected: the test above), and the page shows the newest.
+    The older take stays stored, with its sound."""
+    loud_room = _b64(synth.room(3.0, seed=4, level_dbfs=-28.0))
+    assert env.take("room", loud_room, take_id="take-room-1").json()["status"] == "usable"
+    again = env.take("room", takes["room"], take_id="take-room-2").json()
+    assert again["status"] == "usable" and again["stored"] and not again["already_stored"]
+    assert env.take("vowel", takes["vowel"]).json()["status"] == "usable"
+    body = env.check()
+    assert body["takes"][0]["take_id"] == "take-room-2" and body["session_id"] == SESSION
+    assert sorted(r["take_id"] for r in env.rows() if r["kind"] == "room") == ["take-room-1", "take-room-2"]
+    assert len(env.kept) == 3
+
+
 def test_a_complete_check_is_done_and_counts_one_day(env, takes):
     for kind in content.KINDS:
         assert env.take(kind, takes[kind]).json()["status"] == "usable", kind
