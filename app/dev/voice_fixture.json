@@ -1,0 +1,69 @@
+{
+  "date": "2026-10-20",
+  "session_id": null,
+  "done": false,
+  "distance": "Hold the phone upright in front of your mouth, with the screen toward you. Set the distance with your free hand: thumb on your chin, little finger on the bottom edge of the phone. Take the hand away and keep the phone there until the recording ends.",
+  "takes": [
+    {
+      "kind": "room",
+      "title": "The room",
+      "position": "Sit or stand where you will record, with the phone at its distance.",
+      "task": "Stay silent until the recording stops.",
+      "text": null,
+      "language": null,
+      "min_seconds": 3.0,
+      "max_seconds": 3.0,
+      "stops_itself": true,
+      "status": "to_record",
+      "warnings": [],
+      "take_id": null
+    },
+    {
+      "kind": "vowel",
+      "title": "A held \"aah\"",
+      "position": "Sit or stand upright, with the phone at its distance.",
+      "task": "Breathe in. Say \"aah\" at your everyday pitch and loudness for about 5 seconds. Stop before you run out of air.",
+      "text": null,
+      "language": null,
+      "min_seconds": 3.5,
+      "max_seconds": 8.0,
+      "stops_itself": false,
+      "status": "to_record",
+      "warnings": [],
+      "take_id": null
+    },
+    {
+      "kind": "reading",
+      "title": "Reading, everyday voice",
+      "position": "Sit or stand upright, with the phone at its distance.",
+      "task": "Read the text in your everyday voice, as you speak to one person across a table.",
+      "text": "Einst stritten sich Nordwind und Sonne, wer von ihnen beiden wohl der Stärkere wäre, als ein Wanderer, der in einen warmen Mantel gehüllt war, des Weges daherkam. Sie wurden einig, dass derjenige für den Stärkeren gelten sollte, der den Wanderer zwingen würde, seinen Mantel abzunehmen. Der Nordwind blies mit aller Macht, aber je mehr er blies, desto fester hüllte sich der Wanderer in seinen Mantel ein.",
+      "language": "de",
+      "min_seconds": 12.0,
+      "max_seconds": 60.0,
+      "stops_itself": false,
+      "status": "to_record",
+      "warnings": [],
+      "take_id": null
+    },
+    {
+      "kind": "reading_carried",
+      "title": "Reading, carried voice",
+      "position": "Sit or stand upright, with the phone at the same distance as before.",
+      "task": "Read the same text again for a listener on the far side of a busy room. Carry your voice; do not shout. Stop if your throat hurts.",
+      "text": "Einst stritten sich Nordwind und Sonne, wer von ihnen beiden wohl der Stärkere wäre, als ein Wanderer, der in einen warmen Mantel gehüllt war, des Weges daherkam. Sie wurden einig, dass derjenige für den Stärkeren gelten sollte, der den Wanderer zwingen würde, seinen Mantel abzunehmen. Der Nordwind blies mit aller Macht, aber je mehr er blies, desto fester hüllte sich der Wanderer in seinen Mantel ein.",
+      "language": "de",
+      "min_seconds": 12.0,
+      "max_seconds": 60.0,
+      "stops_itself": false,
+      "status": "to_record",
+      "warnings": [],
+      "take_id": null
+    }
+  ],
+  "baseline": {
+    "days": 0,
+    "needed": 5
+  },
+  "content_version": "voice_check_content_v1"
+}

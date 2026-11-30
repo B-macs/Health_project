@@ -6,7 +6,7 @@
 //   shows with "Showing saved data".
 import type { Page } from '@playwright/test'
 import { S } from '../src/strings'
-import { controlled, expect, onboard, openTab, setEngineDown, test, openTraining } from './helpers'
+import { controlled, expect, kept, onboard, openTab, setEngineDown, test, openTraining } from './helpers'
 
 async function engineCard(page: Page) {
   const card = page.getByTestId('engine')
@@ -79,6 +79,8 @@ const SCREENS: {
     before: async (page) => {
       await openTraining(page)
       await expect(page.getByRole('button', { name: S.session.start })).toBeVisible()
+      // Shown is not yet kept: the engine goes down only when the phone holds the answers.
+      await kept(page, ['/api/training/week', '/api/training/day', '/api/training/session'])
     },
     shows: async (page) => {
       await expect(page.getByRole('button', { name: S.session.start })).toBeVisible()

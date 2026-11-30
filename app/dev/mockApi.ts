@@ -32,6 +32,10 @@
 // - the "+" menu: the accessory session (the engine-made session as its own kind), one
 //   yoga flow, and two Garmin activities; a yoga flow or an activity is logged once (the
 //   same save sent again answers as it did, another save is told it is already logged).
+// - the voice check (2026-11-30): GET /api/voice/check answers the engine's own plan
+//   (dev/voice_fixture.json) with this run's stored recordings laid over it; POST
+//   /api/voice/takes stores a recording once by its id and answers usable (`e2e_week` with
+//   voice_reject: the first held vowel is rejected once; voice_limited: stored as limited).
 // - Insights (Phase 8): the engine's own answers over made-up data (dev/insights_fixture.json,
 //   made by scripts/make_insights_fixture.py): Strength for each series (`e2e_week` with
 //   no_reference: the engine's refusal before the reference is stored), Metabolism for each
@@ -283,6 +287,7 @@ function handler(req: IncomingMessage, res: ServerResponse, next: () => void): v
       return send(200, fx.dailyPlan(local, scenarioOf(req), url.searchParams.get('date'), runOf(req).eveningSwaps))
     }
     if (url.pathname === '/api/training/egym') return send(200, fx.egymPlan(local))
+    if (url.pathname === '/api/voice/check') return send(200, fx.voiceCheck(local, runOf(req)))
     if (url.pathname === '/api/training/yoga') return send(200, fx.yogaCatalogue())
     if (url.pathname === '/api/training/outdoor') {
       if (scenarioOf(req).has('garmin_busy')) return send(409, { error: 'sync_running' })
@@ -401,6 +406,9 @@ function handler(req: IncomingMessage, res: ServerResponse, next: () => void): v
           if (b.action_id) run.applied.push(b.action_id)
         }
         return send(200, { stored: true })
+      }
+      if (url.pathname === '/api/voice/takes' && req.method === 'POST') {
+        return send(200, fx.voiceTake(body as Parameters<typeof fx.voiceTake>[0], runOf(req), scenarioOf(req)))
       }
       if (url.pathname === '/api/training/yoga' && req.method === 'POST') {
         const b = body as { slug: string; session_id: string }

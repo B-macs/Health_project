@@ -1267,6 +1267,58 @@ export const S = {
     alertsNotReady: 'The alerts are not set up on the server yet.',
     alertsFailed: 'The alerts could not be turned on. Try again with a connection.',
   },
+  // The voice check (2026-11-30): its tile on Training and its page. Each recording's own
+  // words (its title, the body position, the task, the reading text) and the reasons for a
+  // recording to be done again come from the engine; the words here are the page's own.
+  voice: {
+    title: 'Voice check',
+    back: 'Training',
+    tileOpen: 'Four short recordings, about 3 minutes',
+    tileDone: 'Done today',
+    tileStarted: (done: number, of: number) => `${done} of ${of} recorded today`,
+    // The days with a complete check: five of them set the owner's own normal range, against
+    // which a later change is judged (the engine's count, services/voice_session.py).
+    range: (days: number, needed: number) =>
+      days >= needed ? `Your own normal range is set (${days} days)` : `Day ${days} of ${needed} for your own normal range`,
+    intro: 'Record in a quiet room with no headphones connected. Use the same room and the same time of day each time.',
+    distance: 'Phone distance',
+    recordingOf: (n: number, of: number) => `Recording ${n} of ${of}`,
+    readThis: 'Read this text',
+    record: 'Record',
+    stop: 'Stop',
+    stopAfter: (seconds: number) => `Stop after ${seconds} s`,
+    recordingNow: 'Recording',
+    stopsItself: 'The recording stops by itself.',
+    meter: 'Sound level',
+    seconds: (s: number) => `${s} s`,
+    checking: 'Checking the recording…',
+    limited: 'Recorded, with a note',
+    rejected: 'Record this one again',
+    keep: 'Keep it and go on',
+    again: 'Record again',
+    held: 'Saved on the phone. It is sent and checked when the phone is online.',
+    goOn: 'Go on',
+    refused: 'The engine did not take this recording. Record it again.',
+    doneTitle: 'Voice check saved',
+    doneLine: 'All four recordings are stored with their sound.',
+    // Some recordings still wait for the engine's answer: the page does not call them stored.
+    doneWaitingTitle: 'Voice check recorded',
+    doneWaiting: (n: number) => n === 1
+      ? 'One recording waits on the phone. It is sent and checked when the phone is online.'
+      : `${n} recordings wait on the phone. They are sent and checked when the phone is online.`,
+    done: 'Done',
+    another: 'Do another check',
+    needsEngine: 'The voice check loads from the engine. Open it again when the phone is online.',
+    status: {
+      to_record: 'To record', sent: 'Not checked yet', usable: 'Recorded', limited: 'Recorded, with a note',
+    } as Record<string, string>,
+    faults: {
+      not_supported: 'This phone cannot record raw sound in the app.',
+      mic_refused: 'The microphone is not allowed. Tap Record and choose Allow. If the phone does not ask, allow the microphone in the iPhone Settings.',
+      bluetooth: 'A headset or Bluetooth microphone is connected. Disconnect it and use the phone’s own microphone.',
+      no_sound: 'No sound came from the microphone. Record again.',
+    } as Record<string, string>,
+  },
   notYet: 'This screen comes with the next phases.',
   screenFailed: 'This screen could not be shown. The other screens still work, and the debug log in Settings has the reason.',
   units: { bytes: ['B', 'KB', 'MB', 'GB', 'TB'] },
