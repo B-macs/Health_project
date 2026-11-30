@@ -6869,6 +6869,41 @@ class Repository:
             rows[row["taken_at"]] = row
         return self._write_store_only_rows("inbody_scans", rows)
 
+    # ─── The voice check's takes (2026-11-30) ─────────────────────────────
+    #: The private Storage bucket that keeps each stored take's sound as FLAC.
+    VOICE_AUDIO_BUCKET = "voice-audio"
+
+    def get_voice_takes(self) -> list[dict]:
+        """Every stored voice take, oldest first, with `record` decoded (the
+        take row of services/voice/take_table.py). An unreadable row raises:
+        the screen says so rather than "no takes"."""
+        rows = []
+        for row in self._store_only_rows("voice_takes"):
+            rows.append({**row, "record": json.loads(row["record"])})
+        return sorted(rows, key=lambda r: (r["captured_on"], r["stored_at"], r["take_id"]))
+
+    def save_voice_take(self, row: dict) -> None:
+        """Store one take by its id (the same take sent twice is one row):
+        Supabase first and waited for, then the local copy. `row["record"]`
+        is the take row as a dict; it is stored as JSON text."""
+        stored = {**row, "record": json.dumps(row["record"], allow_nan=False, sort_keys=True)}
+        self._write_store_only_rows("voice_takes", {stored["take_id"]: stored})
+
+    def keep_voice_audio(self, name: str, data: bytes) -> None:
+        """Keep one take's sound in the private bucket under `name` (sent
+        again, it replaces itself). Raises when it could not be kept: the
+        caller must not store the take's row without its sound."""
+        if not self.supabase_record or self._sb is None:
+            raise RuntimeError("voice audio is kept in Supabase Storage; this mode cannot keep it")
+        storage = backup.Storage(self._sb, bucket=self.VOICE_AUDIO_BUCKET)
+        if not Repository._voice_bucket_ready:
+            storage.ensure_bucket()
+            Repository._voice_bucket_ready = True
+        storage.upload(name, data, content_type="audio/flac")
+
+    #: The bucket is asked for once per process, not once per take.
+    _voice_bucket_ready = False
+
     # ─── In-progress training checkpoint (local mirror) ──────────────────
     #  The durable copy lives in Notion under set_config("training_progress").
     #  One set_config is a find-then-write PAIR — a Notion query plus a page

@@ -424,6 +424,7 @@ _ANY_ROW_FILTER = {
     "sheet1_legacy_biometrics": "date=neq.__none__",
     "scale_readings": "taken_at=neq.__none__",
     "inbody_scans": "taken_at=neq.__none__",
+    "voice_takes": "take_id=neq.__none__",
     "config": "key=neq.__none__",
     "datastore_meta": "key=neq.__none__",
 }

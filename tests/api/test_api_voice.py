@@ -1,0 +1,317 @@
+"""The voice check through the engine API (2026-11-30).
+
+Through the real Repository over a fake Supabase (tests/_record_store.py),
+with the kept sound caught in memory instead of Supabase Storage. Made-up
+voices only (tests/voice_synth.py); no network.
+
+What it pins:
+
+- GET /api/voice/check asks for the four takes in order, with their words,
+  and says where today's check stands;
+- a take that passes is stored once, with its sound kept lossless BEFORE its
+  row, and a take sent twice is one take;
+- a rejected take stores nothing and says why;
+- the recorder's own report decides too: Bluetooth is refused, voice
+  processing that was not confirmed off and lost samples make a take limited;
+- the room take judges the later takes of its check;
+- the take's day is the phone's, and a check is never a training session;
+- the engine does not import Praat when it starts.
+"""
+
+from __future__ import annotations
+
+import base64
+import io
+import json
+import subprocess
+import sys
+from datetime import date, timedelta
+from pathlib import Path
+
+import numpy as np
+import pytest
+
+pytest.importorskip("fastapi")
+
+from fastapi.testclient import TestClient  # noqa: E402
+
+from healthapi.deps import get_repository  # noqa: E402
+from healthapi.main import create_app  # noqa: E402
+from services import record_cache, supabase_store  # noqa: E402
+from services import voice_session as vs  # noqa: E402
+from services.voice import check_content as content  # noqa: E402
+from tests import voice_synth as synth  # noqa: E402
+from tests._record_store import FakeStore, new_local_copy, record_repo  # noqa: E402
+
+KEY = "test-engine-key"
+TODAY = date(2026, 12, 1)
+SESSION = "01JDVOICECHECK0000000000A"
+ROOT = Path(__file__).resolve().parents[2]
+
+GOOD_CAPTURE = {"device": "iPhone Microphone", "voice_processing_off": True, "bluetooth": False,
+                "track_settings": {"echoCancellation": False, "sampleRate": 48000, "channelCount": 1},
+                "context_sample_rate_hz": 48000, "app_version": "test"}
+
+
+def _b64(samples: np.ndarray) -> str:
+    return base64.b64encode(synth.wav_bytes(samples, rate=48000)).decode("ascii")
+
+
+@pytest.fixture(scope="module")
+def takes() -> dict[str, str]:
+    """One good take of each kind, as the phone sends it."""
+    reading, _ = synth.reading(stretches=(1.6,) * 8)
+    return {
+        "room": _b64(synth.room(3.0, seed=9)),
+        "vowel": _b64(synth.vowel(seconds=4.0)),
+        "reading": _b64(reading),
+        "reading_carried": _b64(1.8 * reading),
+    }
+
+
+@pytest.fixture(autouse=True)
+def _empty_outbox():
+    supabase_store.OUTBOX.drain()
+    yield
+    supabase_store.OUTBOX.drain()
+
+
+class Env:
+    def __init__(self, path: str, monkeypatch):
+        self.store = FakeStore()
+        self.repo = record_repo(path, self.store)
+        self.kept: dict[str, bytes] = {}
+        self.keep_calls = 0
+        self.monkeypatch = monkeypatch
+        monkeypatch.setattr(self.repo, "keep_voice_audio", self._keep)
+        monkeypatch.setenv("HEALTH_ENGINE_KEY", KEY)
+        monkeypatch.delenv("HEALTH_PROBES", raising=False)
+
+    def _keep(self, name: str, data: bytes) -> None:
+        self.keep_calls += 1
+        self.kept[name] = data
+
+    def call(self, method: str, path: str, body=None, local: date | None = TODAY):
+        app = create_app(startup=False)
+        app.dependency_overrides[get_repository] = lambda: self.repo
+        headers = {"X-Engine-Key": KEY}
+        if local is not None:
+            headers["X-Local-Date"] = local.isoformat()
+        with TestClient(app) as c:
+            return c.get(path, headers=headers) if method == "get" else c.post(path, json=body, headers=headers)
+
+    def check(self, local: date = TODAY) -> dict:
+        r = self.call("get", "/api/voice/check", local=local)
+        assert r.status_code == 200, r.text
+        return r.json()
+
+    def take(self, kind: str, audio: str, *, take_id: str | None = None, session: str = SESSION,
+             capture: dict | None = None, local: date = TODAY, clock: float | None = None):
+        conditions = dict(GOOD_CAPTURE if capture is None else capture)
+        if clock is not None:
+            conditions["clock_seconds"] = clock
+        return self.call("post", "/api/voice/takes", local=local, body={
+            "session_id": session, "take_id": take_id or f"take-{kind}-{local.isoformat()}",
+            "kind": kind, "captured_at": f"{local.isoformat()}T18:30:00+01:00",
+            "capture": conditions, "audio_wav_base64": audio})
+
+    def rows(self) -> list[dict]:
+        return self.store.select_all("voice_takes")
+
+
+@pytest.fixture
+def env(tmp_path, monkeypatch):
+    path = new_local_copy(tmp_path)
+    yield Env(path, monkeypatch)
+    record_cache.forget(path)
+
+
+# ── what a check asks for ───────────────────────────────────────────────────
+
+def test_a_check_asks_for_four_takes_in_order_with_their_words(env):
+    body = env.check()
+    assert [t["kind"] for t in body["takes"]] == ["room", "vowel", "reading", "reading_carried"]
+    assert all(t["status"] == "to_record" and t["take_id"] is None for t in body["takes"])
+    assert body["session_id"] is None and body["done"] is False
+    assert body["baseline"] == {"days": 0, "needed": vs.BASELINE_DAYS}
+    assert body["distance"] == content.DISTANCE and body["content_version"] == content.CONTENT_VERSION
+    room, vowel, reading, carried = body["takes"]
+    assert room["stops_itself"] and room["text"] is None
+    assert reading["text"] == carried["text"] == content.READING_TEXT and reading["language"] == "de"
+    assert reading["min_seconds"] >= 12 and vowel["max_seconds"] <= 8
+
+
+def test_the_check_needs_the_phones_day(env):
+    assert env.call("get", "/api/voice/check", local=None).status_code == 400
+
+
+# ── a take that passes ──────────────────────────────────────────────────────
+
+def test_a_good_take_is_stored_with_its_sound_kept_lossless(env, takes):
+    import soundfile as sf
+
+    r = env.take("vowel", takes["vowel"])
+    assert r.status_code == 200, r.text
+    body = r.json()
+    assert body == {"take_id": "take-vowel-2026-12-01", "kind": "vowel", "status": "usable",
+                    "reasons": [], "warnings": [], "stored": True, "already_stored": False}
+    (row,) = env.rows()
+    assert row["session_id"] == SESSION and row["captured_on"] == "2026-12-01" and row["status"] == "usable"
+    record = json.loads(row["record"])
+    assert record["measures"]["pitch_median_hz"] > 100 and record["measures"]["level_dbfs"] < 0
+    assert record["capture"]["voice_processing_off"] is True
+    assert record["capture"]["container"] == "WAV PCM_16" and record["capture"]["source_sample_rate_hz"] == 48000
+    assert record["source"]["distance_rule"] == content.DISTANCE_RULE
+    name = "2026-12-01/01JDVOICECHECK0000000000A/take-vowel-2026-12-01-vowel.flac"
+    assert row["audio_object"] == name and list(env.kept) == [name]
+    sent, _ = sf.read(io.BytesIO(base64.b64decode(takes["vowel"])), dtype="int16")
+    kept, rate = sf.read(io.BytesIO(env.kept[name]), dtype="int16")
+    assert rate == 48000 and np.array_equal(sent, kept)
+
+
+def test_a_take_sent_twice_is_one_take(env, takes):
+    first = env.take("vowel", takes["vowel"]).json()
+    again = env.take("vowel", takes["vowel"]).json()
+    assert first["stored"] and not first["already_stored"]
+    assert again["stored"] and again["already_stored"] and again["status"] == first["status"]
+    assert len(env.rows()) == 1 and env.keep_calls == 1
+
+
+def test_the_sound_is_kept_before_the_row_and_a_failed_keep_stores_nothing(env, takes):
+    """A row without its sound is what the voice app had: measures that no
+    later analysis can read again. The phone keeps the take and sends it again."""
+    def broken(_name, _data):
+        raise RuntimeError("storage did not answer")
+    env.monkeypatch.setattr(env.repo, "keep_voice_audio", broken)
+    app = create_app(startup=False)
+    app.dependency_overrides[get_repository] = lambda: env.repo
+    with TestClient(app, raise_server_exceptions=False) as c:
+        r = c.post("/api/voice/takes", headers={"X-Engine-Key": KEY, "X-Local-Date": TODAY.isoformat()},
+                   json={"session_id": SESSION, "take_id": "take-vowel-1", "kind": "vowel",
+                         "capture": GOOD_CAPTURE, "audio_wav_base64": takes["vowel"]})
+    assert r.status_code == 500 and r.json() == {"error": "internal"}
+    assert env.rows() == []
+
+
+# ── a take that does not pass ───────────────────────────────────────────────
+
+def test_a_rejected_take_stores_nothing_and_says_why(env):
+    r = env.take("vowel", _b64(synth.vowel(seconds=0.8)))
+    body = r.json()
+    assert r.status_code == 200 and body["status"] == "rejected" and not body["stored"]
+    assert any("needs" in reason for reason in body["reasons"])
+    assert env.rows() == [] and env.kept == {}
+
+
+def test_what_is_not_a_recording_is_rejected_in_plain_words(env):
+    body = env.take("vowel", base64.b64encode(b"this is not a recording").decode()).json()
+    assert body["status"] == "rejected" and body["reasons"] == ["the recording could not be read as a sound file"]
+    assert env.rows() == []
+
+
+def test_a_wrong_request_is_refused(env, takes):
+    assert env.take("vowel", "not base64 !!").status_code == 422
+    assert env.take("vowel", "").status_code == 422
+    assert env.take("humming", takes["vowel"]).status_code == 422
+    assert env.take("vowel", takes["vowel"], take_id="short").status_code == 422
+    assert env.call("post", "/api/voice/takes", local=None, body={
+        "session_id": SESSION, "take_id": "take-vowel-1", "kind": "vowel",
+        "audio_wav_base64": takes["vowel"]}).status_code == 400
+    assert env.rows() == []
+
+
+# ── the recorder's own report ───────────────────────────────────────────────
+
+def test_a_bluetooth_microphone_is_refused(env, takes):
+    body = env.take("vowel", takes["vowel"], capture={**GOOD_CAPTURE, "bluetooth": True}).json()
+    assert body["status"] == "rejected" and "Bluetooth" in body["reasons"][0]
+    assert env.rows() == []
+
+
+@pytest.mark.parametrize("capture", [{}, {"voice_processing_off": False}, {"device": "iPhone Microphone"}])
+def test_voice_processing_not_confirmed_off_makes_a_take_limited(env, takes, capture):
+    """iOS turns its voice processing on unless asked otherwise, so a take
+    that does not SAY it was off cannot have its level compared."""
+    body = env.take("vowel", takes["vowel"], capture=capture).json()
+    assert body["status"] == "limited" and body["stored"]
+    assert any("voice processing" in w for w in body["warnings"])
+    assert json.loads(env.rows()[0]["record"])["quality"]["status"] == "limited"
+
+
+def test_lost_samples_make_a_take_limited(env, takes):
+    """The made-up vowel is 4.41 s of sound at the file's 48 kHz. A clock that
+    ran 6.5 s for it means the phone dropped two seconds on the way."""
+    seconds = synth.vowel(seconds=4.0).size / 48000
+    body = env.take("vowel", takes["vowel"], clock=6.5).json()
+    assert body["status"] == "limited" and any("lost part" in w for w in body["warnings"])
+    ok = env.take("vowel", takes["vowel"], take_id="take-vowel-2", clock=seconds + 0.1).json()
+    assert ok["status"] == "usable", ok
+
+
+# ── the takes of one check ──────────────────────────────────────────────────
+
+def test_the_room_take_judges_the_later_takes_of_its_check(env, takes):
+    loud_room = _b64(synth.room(3.0, seed=4, level_dbfs=-28.0))
+    assert env.take("room", loud_room).json()["status"] == "usable"
+    vowel = env.take("vowel", takes["vowel"]).json()
+    assert vowel["status"] == "rejected" and any("room is too loud" in r for r in vowel["reasons"])
+    other_check = env.take("vowel", takes["vowel"], take_id="take-vowel-other", session="01JDVOICECHECK0000000000B").json()
+    assert other_check["status"] == "usable"
+
+
+def test_a_complete_check_is_done_and_counts_one_day(env, takes):
+    for kind in content.KINDS:
+        assert env.take(kind, takes[kind]).json()["status"] == "usable", kind
+    body = env.check()
+    assert body["done"] and body["session_id"] is None
+    assert [t["status"] for t in body["takes"]] == ["usable"] * 4
+    assert body["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS}
+    assert len(env.rows()) == 4 and len(env.kept) == 4
+    record = json.loads([r for r in env.rows() if r["kind"] == "reading"][0]["record"])
+    assert record["measures"]["noise_source"] == "room_take" and record["language"] == "de"
+    assert record["source"]["reading_id"] == content.READING_ID
+
+
+def test_a_check_in_progress_keeps_its_id_and_shows_what_is_recorded(env, takes):
+    env.take("room", takes["room"])
+    limited = env.take("vowel", takes["vowel"], capture={}).json()
+    body = env.check()
+    assert body["session_id"] == SESSION and not body["done"]
+    assert [t["status"] for t in body["takes"]] == ["usable", "limited", "to_record", "to_record"]
+    assert body["takes"][1]["warnings"] == limited["warnings"] and body["takes"][1]["take_id"] == limited["take_id"]
+    assert body["baseline"]["days"] == 0
+
+
+def test_the_takes_day_is_the_phones_and_the_next_day_starts_empty(env, takes):
+    env.take("vowel", takes["vowel"], local=TODAY)
+    assert env.rows()[0]["captured_on"] == TODAY.isoformat()
+    tomorrow = env.check(local=TODAY + timedelta(days=1))
+    assert tomorrow["session_id"] is None and tomorrow["takes"][1]["status"] == "to_record"
+
+
+def test_a_later_take_is_tracked_in_the_owners_own_pitch_range(env, takes):
+    env.take("vowel", takes["vowel"])
+    env.take("vowel", takes["vowel"], take_id="take-vowel-day2", session="01JDVOICECHECK0000000000B",
+             local=TODAY + timedelta(days=1))
+    first, second = (json.loads(r["record"])["measures"] for r in sorted(env.rows(), key=lambda r: r["captured_on"]))
+    assert first["pitch_range_source"] == "this_take" and second["pitch_range_source"] == "own_pitch"
+    assert second["pitch_median_hz"] == pytest.approx(first["pitch_median_hz"], abs=0.5)
+
+
+def test_a_voice_check_is_never_a_training_session(env, takes):
+    for kind in content.KINDS:
+        env.take(kind, takes[kind])
+    assert env.repo.get_logged_session_dates(TODAY - timedelta(days=7), TODAY + timedelta(days=1)) == set()
+    assert env.store.select_all("training_sessions") == [] and env.store.select_all("training_exercises") == []
+
+
+# ── the engine's start ──────────────────────────────────────────────────────
+
+def test_the_engine_starts_without_importing_praat():
+    """Praat costs import time at every cold start. The routes import it when
+    the first take arrives."""
+    code = ("import sys; sys.path[:0] = [r'%s', r'%s']; import healthapi.main; "
+            "print('parselmouth' in sys.modules, 'soundfile' in sys.modules)" % (ROOT, ROOT / "api"))
+    out = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, timeout=120)
+    assert out.returncode == 0, out.stderr[-500:]
+    assert out.stdout.strip() == "False False"

@@ -59,11 +59,14 @@ class StorageError(RuntimeError):
 
 
 class Storage:
-    """The three Storage calls a backup needs, over the same server key."""
+    """The Storage calls a backup needs, over the same server key. `bucket`
+    is the backups' own unless another private bucket is named (the kept voice
+    takes, services/voice_session.py)."""
 
-    def __init__(self, store: supabase_store.SupabaseStore, http=_http):
+    def __init__(self, store: supabase_store.SupabaseStore, http=_http, bucket: str = BUCKET):
         self._store = store
         self._http = http
+        self._bucket = bucket
 
     def _headers(self, content_type: str = "application/json", **extra) -> dict:
         return self._store._headers({"Content-Type": content_type, **extra})
@@ -71,25 +74,25 @@ class Storage:
     def ensure_bucket(self) -> None:
         status, body = self._http(
             "POST", f"{self._store.url}/storage/v1/bucket", self._headers(),
-            json.dumps({"id": BUCKET, "name": BUCKET, "public": False}).encode())
+            json.dumps({"id": self._bucket, "name": self._bucket, "public": False}).encode())
         # 200 created; 400/409 with "already exists" means it is there.
         if status >= 300 and b"exist" not in body.lower():
-            raise StorageError(f"create bucket {BUCKET}: HTTP {status} {body[:200]!r}")
+            raise StorageError(f"create bucket {self._bucket}: HTTP {status} {body[:200]!r}")
 
-    def upload(self, name: str, data: bytes) -> None:
+    def upload(self, name: str, data: bytes, content_type: str = "application/gzip") -> None:
         status, body = self._http(
-            "POST", f"{self._store.url}/storage/v1/object/{BUCKET}/{name}",
-            self._headers("application/gzip", **{"x-upsert": "true"}), data)
+            "POST", f"{self._store.url}/storage/v1/object/{self._bucket}/{name}",
+            self._headers(content_type, **{"x-upsert": "true"}), data)
         if status >= 300:
             raise StorageError(f"upload {name}: HTTP {status} {body[:200]!r}")
 
     def objects(self) -> list[dict]:
         """Every object in the bucket, as Storage lists it (name, updated_at, ...)."""
         status, body = self._http(
-            "POST", f"{self._store.url}/storage/v1/object/list/{BUCKET}", self._headers(),
+            "POST", f"{self._store.url}/storage/v1/object/list/{self._bucket}", self._headers(),
             json.dumps({"prefix": "", "limit": 1000}).encode())
         if status >= 300:
-            raise StorageError(f"list {BUCKET}: HTTP {status} {body[:200]!r}")
+            raise StorageError(f"list {self._bucket}: HTTP {status} {body[:200]!r}")
         return [o for o in json.loads(body or b"[]") if o.get("name")]
 
     def names(self) -> list[str]:
@@ -98,7 +101,7 @@ class Storage:
     def download(self, name: str) -> bytes:
         """One copy's bytes (the daily data check reads the newest; it changes nothing)."""
         status, body = self._http(
-            "GET", f"{self._store.url}/storage/v1/object/{BUCKET}/{name}",
+            "GET", f"{self._store.url}/storage/v1/object/{self._bucket}/{name}",
             self._store._headers({"Accept": "*/*"}))
         if status >= 300:
             raise StorageError(f"download {name}: HTTP {status} {body[:200]!r}")
@@ -108,7 +111,7 @@ class Storage:
         if not names:
             return
         status, body = self._http(
-            "DELETE", f"{self._store.url}/storage/v1/object/{BUCKET}", self._headers(),
+            "DELETE", f"{self._store.url}/storage/v1/object/{self._bucket}", self._headers(),
             json.dumps({"prefixes": names}).encode())
         if status >= 300:
             raise StorageError(f"delete old copies: HTTP {status} {body[:200]!r}")
