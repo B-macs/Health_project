@@ -1,7 +1,8 @@
 # The engine's runtime on Google Cloud Run (see docs/rebuild/). Exact pins,
 # checked on PyPI on 2026-10-07 and recorded with their sources in
 # docs/rebuild/stack.md. Streamlit is NOT here: the engine never draws a screen.
-# The voice app runs as its own app since rebuild Phase 1 (2026-10-19).
+# The voice app's Streamlit screens left in rebuild Phase 1 (2026-10-19); its voice
+# check came back into the engine on 2026-11-30 (services/voice/).
 # Needs Python 3.12 or newer: garminconnect 0.3.17 and numpy 2.5.3 require it.
 # requirements.txt stays the Streamlit app's file until rebuild Phase 10.
 fastapi==0.142.2
@@ -14,5 +15,11 @@ garminconnect==0.3.17
 # services/stats.py imports both.
 numpy==2.5.3
 pandas==3.0.6
+# The voice check (services/voice/, 2026-11-30). Praat reads a recorded take; soundfile
+# reads the phone's WAV and writes the kept copy as FLAC. Exact pins, the same as the
+# voice app's: a Praat release can move an acoustic measure, and stored take rows must
+# stay comparable. No scipy and no ffmpeg: the phone sends uncompressed sound.
+praat-parselmouth==0.4.7
+soundfile==0.14.0
 # zoneinfo data for HEALTH_TIMEZONE; the slim image has no Python tz database.
 tzdata==2026.5

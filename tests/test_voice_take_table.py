@@ -1,0 +1,69 @@
+# Brought over from B-macs/health-voice-training@4fe534f (tests/test_take_table.py), 2026-11-30.
+# The test bodies are unchanged; the made-up voices come from tests/voice_synth.py.
+"""One row per take, readable later without the code that wrote it."""
+from __future__ import annotations
+
+import csv
+import io
+
+import pytest
+
+from services.voice import voice_check as vc
+from services.voice.take_table import CAPTURE_FIELDS, TAKE_SCHEMA, build_take_record, flatten_record, records_to_csv
+
+
+def _record(**overrides) -> dict:
+    measures = vc.TakeMeasures(kind=vc.KIND_READING, duration_s=22.0, sample_rate_hz=44100.0,
+                               level_dbfs=-31.5, pitch_median_hz=128.0, voiced_seconds=9.5)
+    quality = vc.TakeQuality(status=vc.STATUS_LIMITED, warnings=["the room is a little loud (27 dB between voice and room)"])
+    values = dict(session_id="s1", take_id="s1-2", kind=vc.KIND_READING, measures=measures, quality=quality,
+                  captured_on="2026-12-01", language="de")
+    values.update(overrides)
+    return build_take_record(**values)
+
+
+def test_a_row_names_its_schema_and_the_analysis_that_read_it():
+    record = _record()
+    assert record["schema"] == TAKE_SCHEMA
+    assert record["analysis_version"] == vc.VOICE_CHECK_ANALYSIS_VERSION
+    assert record["quality"]["ruleset"] == vc.VOICE_CHECK_QC_VERSION
+
+
+def test_unknown_capture_conditions_are_stored_as_not_known():
+    """A hand-saved file knows nothing about how it was captured. The row
+    must say so, field by field, and not leave the fields out."""
+    record = _record()
+    assert set(record["capture"]) == set(CAPTURE_FIELDS)
+    assert set(record["capture"].values()) == {None}
+
+
+def test_known_capture_conditions_are_kept_and_unknown_names_are_dropped():
+    record = _record(capture={"distance_cm": 30, "voice_processing_off": True, "favourite_colour": "blue"})
+    assert record["capture"]["distance_cm"] == 30 and record["capture"]["voice_processing_off"] is True
+    assert "favourite_colour" not in record["capture"]
+
+
+def test_the_measures_are_stored_raw_and_the_kind_is_stored_once():
+    record = _record()
+    assert "kind" not in record["measures"]
+    assert record["measures"]["level_dbfs"] == -31.5
+    assert record["measures"]["cpps_db"] is None
+
+
+def test_a_row_holds_no_score_no_norm_and_no_audio():
+    flat = flatten_record(_record(source={"file": "reading.wav", "sample_rate_hz": 48000}))
+    assert not [name for name in flat if any(word in name for word in ("score", "norm", "cutoff", "in_range", "bytes"))]
+
+
+def test_an_unknown_kind_is_refused():
+    with pytest.raises(ValueError):
+        _record(kind="humming")
+
+
+def test_the_csv_has_one_line_per_take_and_joins_lists():
+    text = records_to_csv([_record(), _record(take_id="s1-3", kind=vc.KIND_READING_CARRIED)])
+    rows = list(csv.DictReader(io.StringIO(text)))
+    assert len(rows) == 2
+    assert rows[0]["measures.level_dbfs"] == "-31.5"
+    assert rows[0]["quality.warnings"].startswith("the room is a little loud")
+    assert rows[1]["kind"] == vc.KIND_READING_CARRIED
