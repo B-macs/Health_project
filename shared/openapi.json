@@ -9241,6 +9241,388 @@
         "title": "VerdictOut",
         "type": "object"
       },
+      "VoiceBaseline": {
+        "description": "Days with a complete check, against the days the owner's own noise band needs.",
+        "properties": {
+          "days": {
+            "title": "Days",
+            "type": "integer"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "days",
+          "needed"
+        ],
+        "title": "VoiceBaseline",
+        "type": "object"
+      },
+      "VoiceCapture": {
+        "description": "What the recorder knows about how the take was captured. Every field\nmay be absent: the engine stores \"not known\", never a guess.",
+        "properties": {
+          "app_version": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "App Version"
+          },
+          "bluetooth": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Bluetooth"
+          },
+          "clock_seconds": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Clock Seconds"
+          },
+          "context_sample_rate_hz": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Context Sample Rate Hz"
+          },
+          "device": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Device"
+          },
+          "track_settings": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Track Settings"
+          },
+          "voice_processing_off": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Voice Processing Off"
+          }
+        },
+        "title": "VoiceCapture",
+        "type": "object"
+      },
+      "VoiceCheckOut": {
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/VoiceBaseline"
+          },
+          "content_version": {
+            "title": "Content Version",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "distance": {
+            "title": "Distance",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "takes": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceTakePlan"
+            },
+            "title": "Takes",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "session_id",
+          "done",
+          "distance",
+          "takes",
+          "baseline",
+          "content_version"
+        ],
+        "title": "VoiceCheckOut",
+        "type": "object"
+      },
+      "VoiceTakeIn": {
+        "properties": {
+          "audio_wav_base64": {
+            "title": "Audio Wav Base64",
+            "type": "string"
+          },
+          "capture": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceCapture"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "captured_at": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Captured At"
+          },
+          "kind": {
+            "enum": [
+              "room",
+              "vowel",
+              "reading",
+              "reading_carried"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "session_id": {
+            "maxLength": 64,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "take_id": {
+            "maxLength": 64,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Take Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "take_id",
+          "kind",
+          "audio_wav_base64"
+        ],
+        "title": "VoiceTakeIn",
+        "type": "object"
+      },
+      "VoiceTakeOut": {
+        "properties": {
+          "already_stored": {
+            "title": "Already Stored",
+            "type": "boolean"
+          },
+          "kind": {
+            "enum": [
+              "room",
+              "vowel",
+              "reading",
+              "reading_carried"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "reasons": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Reasons",
+            "type": "array"
+          },
+          "status": {
+            "enum": [
+              "usable",
+              "limited",
+              "rejected"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stored": {
+            "title": "Stored",
+            "type": "boolean"
+          },
+          "take_id": {
+            "title": "Take Id",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "take_id",
+          "kind",
+          "status",
+          "reasons",
+          "warnings",
+          "stored",
+          "already_stored"
+        ],
+        "title": "VoiceTakeOut",
+        "type": "object"
+      },
+      "VoiceTakePlan": {
+        "description": "One take of the check: its words, its length, and where it stands.",
+        "properties": {
+          "kind": {
+            "enum": [
+              "room",
+              "vowel",
+              "reading",
+              "reading_carried"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
+          },
+          "max_seconds": {
+            "title": "Max Seconds",
+            "type": "number"
+          },
+          "min_seconds": {
+            "title": "Min Seconds",
+            "type": "number"
+          },
+          "position": {
+            "title": "Position",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "to_record",
+              "usable",
+              "limited"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "stops_itself": {
+            "title": "Stops Itself",
+            "type": "boolean"
+          },
+          "take_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Take Id"
+          },
+          "task": {
+            "title": "Task",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          },
+          "warnings": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Warnings",
+            "type": "array"
+          }
+        },
+        "required": [
+          "kind",
+          "title",
+          "position",
+          "task",
+          "text",
+          "language",
+          "min_seconds",
+          "max_seconds",
+          "stops_itself",
+          "status",
+          "warnings",
+          "take_id"
+        ],
+        "title": "VoiceTakePlan",
+        "type": "object"
+      },
       "VolumeFull": {
         "properties": {
           "delta": {
@@ -14386,6 +14768,140 @@
           }
         },
         "summary": "Post Yoga"
+      }
+    },
+    "/api/voice/check": {
+      "get": {
+        "operationId": "get_voice_check_api_voice_check_get",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceCheckOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Voice Check"
+      }
+    },
+    "/api/voice/takes": {
+      "post": {
+        "operationId": "post_voice_take_api_voice_takes_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceTakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceTakeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Voice Take"
       }
     }
   }

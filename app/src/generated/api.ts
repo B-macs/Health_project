@@ -994,6 +994,40 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/voice/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Voice Check */
+        get: operations["get_voice_check_api_voice_check_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/takes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voice Take */
+        post: operations["post_voice_take_api_voice_takes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4105,6 +4139,131 @@ export interface components {
             /** Tone */
             tone: string;
         };
+        /**
+         * VoiceBaseline
+         * @description Days with a complete check, against the days the owner's own noise band needs.
+         */
+        VoiceBaseline: {
+            /** Days */
+            days: number;
+            /** Needed */
+            needed: number;
+        };
+        /**
+         * VoiceCapture
+         * @description What the recorder knows about how the take was captured. Every field
+         *     may be absent: the engine stores "not known", never a guess.
+         */
+        VoiceCapture: {
+            /** App Version */
+            app_version?: string | null;
+            /** Bluetooth */
+            bluetooth?: boolean | null;
+            /** Clock Seconds */
+            clock_seconds?: number | null;
+            /** Context Sample Rate Hz */
+            context_sample_rate_hz?: number | null;
+            /** Device */
+            device?: string | null;
+            /** Track Settings */
+            track_settings?: {
+                [key: string]: unknown;
+            } | null;
+            /** Voice Processing Off */
+            voice_processing_off?: boolean | null;
+        };
+        /** VoiceCheckOut */
+        VoiceCheckOut: {
+            baseline: components["schemas"]["VoiceBaseline"];
+            /** Content Version */
+            content_version: string;
+            /** Date */
+            date: string;
+            /** Distance */
+            distance: string;
+            /** Done */
+            done: boolean;
+            /** Session Id */
+            session_id: string | null;
+            /** Takes */
+            takes: components["schemas"]["VoiceTakePlan"][];
+        };
+        /** VoiceTakeIn */
+        VoiceTakeIn: {
+            /** Audio Wav Base64 */
+            audio_wav_base64: string;
+            capture?: components["schemas"]["VoiceCapture"] | null;
+            /** Captured At */
+            captured_at?: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "room" | "vowel" | "reading" | "reading_carried";
+            /** Session Id */
+            session_id: string;
+            /** Take Id */
+            take_id: string;
+        };
+        /** VoiceTakeOut */
+        VoiceTakeOut: {
+            /** Already Stored */
+            already_stored: boolean;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "room" | "vowel" | "reading" | "reading_carried";
+            /** Reasons */
+            reasons: string[];
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "usable" | "limited" | "rejected";
+            /** Stored */
+            stored: boolean;
+            /** Take Id */
+            take_id: string;
+            /** Warnings */
+            warnings: string[];
+        };
+        /**
+         * VoiceTakePlan
+         * @description One take of the check: its words, its length, and where it stands.
+         */
+        VoiceTakePlan: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "room" | "vowel" | "reading" | "reading_carried";
+            /** Language */
+            language: string | null;
+            /** Max Seconds */
+            max_seconds: number;
+            /** Min Seconds */
+            min_seconds: number;
+            /** Position */
+            position: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "to_record" | "usable" | "limited";
+            /** Stops Itself */
+            stops_itself: boolean;
+            /** Take Id */
+            take_id: string | null;
+            /** Task */
+            task: string;
+            /** Text */
+            text: string | null;
+            /** Title */
+            title: string;
+            /** Warnings */
+            warnings: string[];
+        };
         /** VolumeFull */
         VolumeFull: {
             /** Delta */
@@ -6492,6 +6651,74 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoggedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_voice_check_api_voice_check_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voice_take_api_voice_takes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceTakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceTakeOut"];
                 };
             };
             /** @description Validation Error */

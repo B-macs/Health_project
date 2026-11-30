@@ -468,6 +468,29 @@ CREATE TABLE inbody_scans (
     note                TEXT
 );
 
+-- A voice check's takes (2026-11-30, the voice check's move into the phone app).
+-- One row per recorded take that passed its quality check: its measures, the
+-- conditions it was recorded under and the versions of the code that read it
+-- (services/voice/take_table.py), as JSON in `record`. Kept only in Supabase
+-- and its local copy. The sound itself is kept beside it as FLAC in the
+-- private Storage bucket named in services/voice_session.py; `audio_object`
+-- is its name there. A rejected take is asked for again and never stored.
+-- Created in Supabase by scripts/migrate_2026-11-30_voice_takes.sql.
+DROP TABLE IF EXISTS voice_takes CASCADE;
+CREATE TABLE voice_takes (
+    take_id           TEXT PRIMARY KEY,  -- minted by the phone: a take sent twice is one row
+    session_id        TEXT NOT NULL,     -- one voice check, minted by the phone
+    captured_on       TEXT NOT NULL,     -- the phone's own day, 'YYYY-MM-DD'
+    captured_at       TEXT,              -- the phone's clock when the take ended
+    kind              TEXT NOT NULL,     -- room | vowel | reading | reading_carried
+    language          TEXT,              -- of a reading
+    status            TEXT NOT NULL,     -- usable | limited
+    analysis_version  TEXT NOT NULL,     -- never compare rows across two values
+    record            TEXT NOT NULL,     -- the take row as JSON
+    audio_object      TEXT,              -- the kept sound's name in the bucket
+    stored_at         TEXT NOT NULL      -- the engine's clock, UTC
+);
+
 DROP TABLE IF EXISTS sheet1_legacy_biometrics CASCADE;
 CREATE TABLE sheet1_legacy_biometrics (
     date                  TEXT PRIMARY KEY,

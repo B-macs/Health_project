@@ -139,6 +139,8 @@ _ALL_TABLES = [
     "sheet1_legacy_biometrics", "config", "datastore_meta",
     # The Metabolism readings, Supabase-only (fault F15, 2026-10-19).
     "scale_readings", "inbody_scans",
+    # The voice check's takes, Supabase-only (2026-11-30).
+    "voice_takes",
 ]
 
 

@@ -42,6 +42,10 @@ TAKE_SCHEMA = "voice_take_v1"
 
 CAPTURE_FIELDS = (
     "device", "distance_cm", "voice_processing_off", "bluetooth", "container", "source_sample_rate_hz",
+    # Added in Health (2026-11-30), for the phone's recorder: the microphone track's own
+    # settings as the browser reported them, the audio context's rate, the take's length by
+    # the clock (against the samples received), and the app build that recorded it.
+    "track_settings", "context_sample_rate_hz", "clock_seconds", "app_version",
 )
 """What the recorder knows about how a take was captured. Every field may be
 None: a hand-saved file knows none of them, and a row must say "not known"
