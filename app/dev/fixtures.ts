@@ -7,6 +7,7 @@ import type { components } from '../src/generated/api'
 import daily from './daily_fixture.json' with { type: 'json' }
 import egym from './egym_fixture.json' with { type: 'json' }
 import session from './session_fixture.json' with { type: 'json' }
+import voice from './voice_fixture.json' with { type: 'json' }
 
 type Schemas = components['schemas']
 
@@ -319,12 +320,72 @@ export interface WeekRun {
   syncedAt: string | null
   /** The evening swaps of this run (2026-11-19), in the order made. */
   eveningSwaps: [string, string][]
+  /** The voice check of this run (2026-11-30): the recordings the mock stored, by kind, the
+   *  check they belong to, and the recordings it has answered, by their id. */
+  voice: VoiceRun
+}
+
+export interface VoiceRun {
+  session: string | null
+  stored: Record<string, { take_id: string; status: 'usable' | 'limited'; warnings: string[] }>
+  answered: Record<string, Schemas['VoiceTakeOut']>
+  rejectedOnce: boolean
 }
 
 export const newRun = (): WeekRun => ({
   applied: [], swaps: [], carry: false, shift: false, redo: false, flare: false, reasons: {}, yoga: {},
   outdoor: {}, flexStep: null, flexFinished: false, syncedAt: null, eveningSwaps: [],
+  voice: { session: null, stored: {}, answered: {}, rejectedOnce: false },
 })
+
+// ── The voice check (2026-11-30) ─────────────────────────────────────────────
+
+/** The engine's own answer for a day with nothing recorded (dev/voice_fixture.json, made by
+ *  scripts/make_voice_fixture.py), with this run's stored recordings laid over it. */
+export function voiceCheck(local: string, run: WeekRun): Schemas['VoiceCheckOut'] {
+  const base = voice as Schemas['VoiceCheckOut']
+  const takes = base.takes.map((take) => {
+    const stored = run.voice.stored[take.kind]
+    return stored ? { ...take, status: stored.status, warnings: stored.warnings, take_id: stored.take_id } : take
+  })
+  const done = takes.every((take) => take.status !== 'to_record')
+  return {
+    ...base, date: local, takes, done, session_id: done ? null : run.voice.session,
+    baseline: { days: done ? 1 : 0, needed: base.baseline.needed },
+  }
+}
+
+export const VOICE_WARNING = 'the phone did not confirm that its voice processing was off, '
+  + 'so the level of this take cannot be compared with other takes'
+export const VOICE_REASON = 'it holds 0.8 s of voice; it needs 1.5 s'
+
+/** One recording in, as the engine answers it: stored once by its id; `voice_reject` in
+ *  the scenario rejects the first held vowel once, `voice_limited` stores every recording
+ *  as limited with the engine's own warning. */
+export function voiceTake(body: Schemas['VoiceTakeIn'], run: WeekRun, scenario: ReadonlySet<string>): Schemas['VoiceTakeOut'] {
+  const before = run.voice.answered[body.take_id]
+  if (before) return { ...before, already_stored: before.stored }
+  let answer: Schemas['VoiceTakeOut']
+  if (scenario.has('voice_reject') && body.kind === 'vowel' && !run.voice.rejectedOnce) {
+    run.voice.rejectedOnce = true
+    answer = { take_id: body.take_id, kind: body.kind, status: 'rejected', reasons: [VOICE_REASON], warnings: [], stored: false, already_stored: false }
+  } else {
+    const limited = scenario.has('voice_limited')
+    if (Object.keys(run.voice.stored).length >= base_kinds() || run.voice.session !== body.session_id) {
+      run.voice.stored = {}
+    }
+    run.voice.session = body.session_id
+    run.voice.stored[body.kind] = { take_id: body.take_id, status: limited ? 'limited' : 'usable', warnings: limited ? [VOICE_WARNING] : [] }
+    answer = {
+      take_id: body.take_id, kind: body.kind, status: limited ? 'limited' : 'usable', reasons: [],
+      warnings: limited ? [VOICE_WARNING] : [], stored: true, already_stored: false,
+    }
+  }
+  run.voice.answered[body.take_id] = answer
+  return answer
+}
+
+const base_kinds = () => (voice as Schemas['VoiceCheckOut']).takes.length
 
 const BANNER: Schemas['WeekBanner'] = {
   scheduled: 4, completed: 1, progress: 'normal', to_go: 2, streak_weeks: 2, streak_all_ultimate: false,

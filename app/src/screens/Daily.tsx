@@ -23,6 +23,9 @@
 // - Swap with another day (2026-11-19: "If for what ever reason I dont want to do Evening
 //   mobility today or if I dont want to do daily tendon, I should be able to swap with another
 //   day"): the days the engine allows (swap_targets), and the answer through the outbox.
+// - The voice check (2026-11-30: "within training it would be another tile to be performed
+//   similarly like Tendon training"): a third tile, on its own row under the two, so no
+//   tile's words are cut on the iPhone's width. It opens /training/voice (screens/Voice.tsx).
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import type { components } from '../generated/api'
@@ -39,6 +42,7 @@ import { Sheet } from '../ui/Sheet'
 import { Timeline } from '../ui/timeline'
 import { Head } from './Extras'
 import { longDate, trainedToday } from './TrainingTab'
+import { VoiceTile } from './Voice'
 import { waiting } from './Week'
 
 type Schemas = components['schemas']
@@ -99,14 +103,17 @@ export function TrainingTiles({ onTrainingDay, selected }: { onTrainingDay: () =
   const d = daily.data && daily.data.date === picked ? daily.data : null
   const isToday = picked === today
   return (
-    <div className="pair tiles" data-testid="training-tiles">
-      <Tile title={S.daily.trainingDay} testId="tile-training-day" current onOpen={onTrainingDay}
-        line={trainingDayLine(day.data, savedOn, today)} note={null} />
-      <Tile title={secondTileTitle(d)} testId="tile-daily"
-        onOpen={() => go(isToday ? '/training/daily' : `/training/daily/${picked}`)}
-        line={d?.done_today ? (isToday ? S.daily.doneToday : S.daily.doneThatDay)
-          : S.daily.minutes(d?.model_minutes ?? null)}
-        note={isToday ? reminderLine(d?.reminder) : null} />
+    <div className="group tiles" data-testid="training-tiles">
+      <div className="pair">
+        <Tile title={S.daily.trainingDay} testId="tile-training-day" current onOpen={onTrainingDay}
+          line={trainingDayLine(day.data, savedOn, today)} note={null} />
+        <Tile title={secondTileTitle(d)} testId="tile-daily"
+          onOpen={() => go(isToday ? '/training/daily' : `/training/daily/${picked}`)}
+          line={d?.done_today ? (isToday ? S.daily.doneToday : S.daily.doneThatDay)
+            : S.daily.minutes(d?.model_minutes ?? null)}
+          note={isToday ? reminderLine(d?.reminder) : null} />
+      </div>
+      <VoiceTile />
     </div>
   )
 }

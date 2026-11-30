@@ -346,12 +346,24 @@ describe("Training's two tiles", () => {
   // two title right and left of each other".
   it('sit in one row of two, the training day marked as the page they are on', () => {
     const html = draw(<TrainingTiles onTrainingDay={() => undefined} />)
-    expect(html).toMatch(/<div class="pair tiles" data-testid="training-tiles">/)
-    expect((html.match(/class="card tile tile--button"/g) ?? []).length).toBe(2)
+    // The row of two is the first thing in the tiles; the voice tile comes after it.
+    expect(html).toMatch(/<div class="group tiles" data-testid="training-tiles"><div class="pair">/)
+    const row = html.slice(html.indexOf('<div class="pair">'), html.indexOf('data-testid="tile-voice"'))
+    expect((row.match(/class="card tile tile--button"/g) ?? []).length).toBe(2)
     expect(html.indexOf('tile-training-day')).toBeLessThan(html.indexOf('tile-daily'))
     expect(html).toMatch(/data-testid="tile-training-day" aria-current="page"/)
     expect(html).not.toMatch(/data-testid="tile-daily" aria-current/)
     expect(text(html)).toContain(S.daily.trainingDay)
     expect(text(html)).toContain(S.daily.dailyTitle)
+  })
+
+  // The owner, 2026-11-30, on the voice check: "within training it would be another tile to
+  // be performed similarly like Tendon training". It has its own row, so the two session
+  // tiles keep their halves and no tile's words are cut.
+  it('the voice check is a third tile, on its own row under the two', () => {
+    const html = draw(<TrainingTiles onTrainingDay={() => undefined} />)
+    expect(html.indexOf('tile-daily')).toBeLessThan(html.indexOf('tile-voice'))
+    expect(html).toMatch(/<\/div><button class="card tile tile--button tile--wide" data-testid="tile-voice"/)
+    expect(text(html)).toContain(S.voice.title)
   })
 })

@@ -259,6 +259,7 @@ function Shell(p: ShellProps) {
               <Route path="/training/outdoor"><TrainingTab extra="outdoor" /></Route>
               <Route path="/training/accessory"><TrainingTab extra="accessory" /></Route>
               <Route path="/training/egym"><TrainingTab extra="egym" /></Route>
+              <Route path="/training/voice"><TrainingTab extra="voice" /></Route>
               <Route path="/insights"><Insights /></Route>
               <Route path="/insights/strength"><StrengthScreen /></Route>
               <Route path="/insights/metabolism"><MetabolismScreen /></Route>

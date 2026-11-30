@@ -2361,6 +2361,79 @@ button.card {
   box-shadow: inset 0 0 0 var(--hair) var(--f2);
 }
 
+/* ── The voice check (2026-11-30) ──────────────────────────────────────────────── */
+
+/* The four recordings and where each stands. */
+.voice__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voice__list li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--sp-s);
+  font-size: var(--fs-small);
+}
+
+.voice__list li[data-status='to_record'] {
+  color: var(--muted);
+}
+
+.voice__title {
+  font-size: var(--fs-title);
+  font-weight: var(--w-title);
+}
+
+.voice__words {
+  font-size: var(--fs-body);
+  line-height: 1.4;
+}
+
+/* The reading text: read at arm's length while the phone is held at its distance. */
+.voice__text {
+  padding: var(--sp-m);
+  border-radius: var(--r-tile);
+  background: var(--f-soft);
+  font-size: var(--fs-title);
+  line-height: 1.5;
+}
+
+.voice__clock {
+  font-size: var(--fs-title);
+  font-weight: var(--w-number);
+  font-variant-numeric: tabular-nums;
+}
+
+.voice__reasons {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+  margin: 0;
+  padding-left: var(--sp-m);
+  font-size: var(--fs-small);
+}
+
+/* The sound level while a recording runs: a picture of the sound, not a judgement. */
+.meter {
+  height: var(--sp-s);
+  border-radius: var(--r-pill);
+  background: var(--glass-line);
+  overflow: hidden;
+}
+
+.meter > span {
+  display: block;
+  height: 100%;
+  border-radius: var(--r-pill);
+  background: var(--f1);
+}
+
 /* Read by a screen reader, never drawn: the week moves the swipe makes (the owner wants no
  * arrows on the bar, and a screen reader cannot swipe). */
 .sr-only {

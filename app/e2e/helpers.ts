@@ -69,6 +69,29 @@ export async function openTraining(page: Page): Promise<void> {
   await expect(page.getByTestId('week-page')).toBeVisible()
 }
 
+/** Wait until the phone's database holds the engine's answer to each address. A screen shows
+ *  an answer before it keeps it (lib/cache.ts), so a test that reloads the page right after
+ *  it saw the answer can lose it. 2026-11-30: with a third read on Training (the voice
+ *  check's tile), WebKit lost the session's and the week's answers every time. */
+export async function kept(page: Page, paths: string[]): Promise<void> {
+  await expect.poll(() => page.evaluate(async (wanted) => {
+    const keys = await new Promise<string[]>((resolve, reject) => {
+      const open = indexedDB.open('health')
+      open.onerror = () => reject(open.error)
+      open.onsuccess = () => {
+        const db = open.result
+        const read = db.transaction('cache', 'readonly').objectStore('cache').getAllKeys()
+        read.onerror = () => reject(read.error)
+        read.onsuccess = () => {
+          db.close()
+          resolve(read.result.map(String))
+        }
+      }
+    })
+    return wanted.filter((path) => !keys.includes(path))
+  }, paths)).toEqual([])
+}
+
 /** The mock build's test hook, once the app has started (main.tsx installs it). */
 export async function hook(page: Page): Promise<void> {
   await page.waitForFunction(() => window.__health !== undefined, null, { timeout: 20_000 })

@@ -33,6 +33,7 @@ import { Spinner } from '../ui/parts'
 import { Sheet } from '../ui/Sheet'
 import { HomeItems, Timeline } from '../ui/timeline'
 import { DailyOverview, TrainingTiles } from './Daily'
+import { VoiceCheckScreen } from './Voice'
 import { AccessoryOverview, EgymOverview, ExtrasMenu, Outdoor, YogaDetail, YogaList } from './Extras'
 import { SessionFlow } from './Session'
 import { SessionSave } from './SessionSave'
@@ -408,7 +409,7 @@ function WeekPage({ onStart, starting }: { onStart: (plan: Plan, garmin: boolean
 
 /** The screens by address: the daily tendon session and the "+" menu's screens. No
  *  address, or "day": the week page, with the two tiles under its week dates. */
-export type Extra = 'day' | 'daily' | 'yoga' | 'outdoor' | 'accessory' | 'egym'
+export type Extra = 'day' | 'daily' | 'yoga' | 'outdoor' | 'accessory' | 'egym' | 'voice'
 
 export function TrainingTab({ extra, slug, day }: { extra?: Extra; slug?: string; day?: string }) {
   const { store, go } = useApp()
@@ -445,5 +446,6 @@ export function TrainingTab({ extra, slug, day }: { extra?: Extra; slug?: string
   if (extra === 'accessory') return <AccessoryOverview />
   if (extra === 'egym') return <EgymOverview />
   if (extra === 'daily') return <DailyOverview day={day} />
+  if (extra === 'voice') return <VoiceCheckScreen />
   return <WeekPage onStart={(p, garmin) => void start(p, garmin)} starting={starting} />
 }
