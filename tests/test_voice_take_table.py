@@ -71,6 +71,15 @@ def test_the_kind_is_the_checks_take_and_the_task_is_stored_beside_it():
     assert TAKE_SCHEMA == "voice_take_v2"
 
 
+def test_a_pronunciation_take_carries_its_block_and_no_other_take_has_the_key():
+    block = {"ruleset": "pronunciation_v1", "task": "glide", "f2_retention": 0.8}
+    record = _record(kind="glide_fr", language="fr", pronunciation=block,
+                     measures=vc.TakeMeasures(kind=vc.KIND_GLIDE, duration_s=4.0, sample_rate_hz=44100.0))
+    assert record["pronunciation"] == block and record["measured_as"] == vc.KIND_GLIDE
+    assert "pronunciation" not in _record()
+    assert flatten_record(record)["pronunciation.f2_retention"] == 0.8
+
+
 def test_the_csv_has_one_line_per_take_and_joins_lists():
     text = records_to_csv([_record(), _record(take_id="s1-3", kind=vc.KIND_READING_CARRIED)])
     rows = list(csv.DictReader(io.StringIO(text)))

@@ -47,4 +47,4 @@ def test_the_fixture_is_an_empty_day_with_the_engines_own_words():
     assert fixture["distance"] == content.DISTANCE
     assert fixture["takes"][2]["text"] == fixture["takes"][3]["text"] == content.READINGS[first]["text"]
     assert fixture["baseline"] == {"days": 0, "needed": 5, "language": content.READINGS[first]["name"]}
-    assert fixture["about_minutes"] == content.ABOUT_MINUTES
+    assert fixture["about_minutes"] == content.ABOUT_MINUTES[first]

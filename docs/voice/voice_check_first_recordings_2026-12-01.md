@@ -68,9 +68,10 @@ Asked whether both languages go into every check, he chose: *"One language per c
 ## 5. Open
 
 1. The owner's check of the new form on his iPhone: four takes, the English text on the first day and the French text on the next, each take "Recorded".
-2. When German comes back, and whether the check should also measure pronunciation (section 6).
-3. The voice-to-room line (30 dB for "usable"). With the steady room figure an everyday voice stands well clear of it. Watch it over the five baseline days before changing anything.
-4. A tool that measures stored takes again with a newer analysis and stores the result beside the old row.
+2. When German comes back.
+3. For pronunciation (section 7): whether the melody test joins the French check, whether a result is shown after each take, and whether the "throat stayed easy" answer is asked.
+4. The voice-to-room line (30 dB for "usable"). With the steady room figure an everyday voice stands well clear of it. Watch it over the five baseline days before changing anything.
+5. A tool that measures stored takes again with a newer analysis and stores the result beside the old row.
 
 ## 6. Do the texts hold enough of each language?
 
@@ -95,4 +96,39 @@ Why the gaps do not harm these measures:
 - **The text is the same every time.** A measure of one voice against itself needs the same sounds each time more than it needs every sound once.
 - **Past a full reading, the noise is between days.** On the owner's earlier recordings a 3 s sample of speech was twice as unsteady as a full reading, and three windows of a vowel were no steadier than one. So a reading of half a minute is enough sound for one sitting, and after that accuracy comes from the number of check days. Five complete checks per language give his own normal range, and a later change counts as real only when it leaves that range (`services/voice/tracking_stats.py`).
 
-What the check cannot say: whether a single sound is pronounced well. That is a different measurement, with its own texts (each sound several times, in set places of a word) and its own analysis. It is not built.
+What these readings cannot say: whether a single sound is pronounced well. That is a different measurement. The owner asked for it the same day; section 7 says what was added.
+
+## 7. Pronunciation, on French days
+
+Asked whether the check should measure only the voice or pronunciation too, the owner chose: *"Add pronunciation"*.
+
+The voice app already holds the method. Its French grade ladder has eight grades. It measures four of them from a recording and takes the speaker's own answer for the other four, because a phone recording cannot show them.
+
+| The ladder's grade | How the ladder judges it | In the check now |
+| --- | --- | --- |
+| The French "u": lips round, tongue stays | Measured | **A take of a French check** |
+| Pure vowels: no English glide | Measured | **A take of a French check** |
+| French against English: voice quality and pitch | Measured, back to back | Read from the French and the English readings, across check days |
+| Melody: a question rises, an answer settles | Measured, three recordings | Not yet (open) |
+| Tongue home base, return to base, nasal vowels, the R | The speaker's own answer | Not measured: a recording cannot show them |
+
+A French check now has six takes (about 4 minutes): the room, the vowel, the two readings, then:
+
+| Take | What is said | What is read from it |
+| --- | --- | --- |
+| "i" to "u" | One breath: a long "i" as in "si", then the lips round into the French "u" as in "su" | The share of the "i"'s second formant that the "u" keeps. A French "u" keeps about 0.8 of it; an English "oo", where the tongue pulls back, about a third |
+| Eight short words | peau · thé · faux · quai · tôt · fée · seau · ces, with a pause after each | How far each vowel moves between its early and its late part, in Bark, and the middle of the eight. A held vowel moves almost nothing; an English "oh" or "ay" moves about one Bark |
+
+- **A measurement, not a test.** No pass line and no grade: the ladder's thresholds stay in the ladder. The take row holds the raw figures in a `pronunciation` block, and they are read against the owner's own earlier takes. An English "oo" is stored like a French "u"; its figure says which it was.
+- **Only a take that cannot be read is asked for again:** no steady voice, a glide that does not start on an "i", words that run together. One or two missing words are stored with a note.
+- **The words need no speech recogniser.** Every word starts on a voiceless consonant, so the voiced part of a word is its vowel alone.
+- **Eight words, where the ladder's test has four.** The figure is the middle of the words, and more words make it steadier.
+- **The formant ceiling follows the speaker's usual pitch,** not the pitch of the take. It switches at 165 Hz, and a take a little over that must not move every formant it reads.
+- **Not needed for a baseline day.** A French check counts, and moves the turn on, once it holds the room, the vowel and both readings. Without the two takes it stays open on its day, and the page asks for them.
+- **English has no such take.** It is the owner's own language, and the French readings are compared with the English ones.
+
+Checked on real sound: on the kept held vowel of 2026-12-01 the formant tracker read a steady vowel at the values an "aah" has, and the vowel moved a small fraction of a Bark over its length. No French take of the two new kinds has been recorded yet.
+
+Code: `services/voice/pronunciation.py`, the two tasks in `services/voice/voice_check.py` (`KIND_GLIDE`, `KIND_WORDS`), the takes in `services/voice/check_content.py` (`PRONUNCIATION_TAKES`). Tests: `tests/test_voice_pronunciation.py` on made-up vowels with known formants (`tests/formant_synth.py`), `tests/api/test_api_voice.py`.
+
+What the ladder has and the check does not: the pass marks and the grades; the rule of one test a day; the "throat stayed easy" answer, without which the ladder counts no pass; and the practice cards. Those are training. They stay in the voice app until the training moves.

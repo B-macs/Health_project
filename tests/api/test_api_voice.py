@@ -21,6 +21,10 @@ What it pins:
   under the first content is not today's check;
 - the taps at the ends of a take are kept in its sound and left out of its
   measures;
+- a French check also asks for two pronunciation takes; each is stored with
+  what was measured, a French sound and an English one alike; a take the
+  engine cannot read is asked for again; a French check with its readings
+  counts as a day and stays open for the two takes;
 - the take's day is the phone's, and a check is never a training session;
 - the engine does not import Praat when it starts.
 """
@@ -47,6 +51,7 @@ from healthapi.main import create_app  # noqa: E402
 from services import record_cache, supabase_store  # noqa: E402
 from services import voice_session as vs  # noqa: E402
 from services.voice import check_content as content  # noqa: E402
+from tests import formant_synth as formants  # noqa: E402
 from tests import voice_synth as synth  # noqa: E402
 from tests._record_store import FakeStore, new_local_copy, record_repo  # noqa: E402
 
@@ -60,8 +65,28 @@ GOOD_CAPTURE = {"device": "iPhone Microphone", "voice_processing_off": True, "bl
                 "context_sample_rate_hz": 48000, "app_version": "test"}
 
 
-def _b64(samples: np.ndarray) -> str:
-    return base64.b64encode(synth.wav_bytes(samples, rate=48000)).decode("ascii")
+def _b64(samples: np.ndarray, rate: int = 48000) -> str:
+    return base64.b64encode(synth.wav_bytes(samples, rate=rate)).decode("ascii")
+
+
+def _glide(end=formants.Y) -> str:
+    """A made-up "i" that becomes another vowel on one breath, as the phone sends it."""
+    pad = formants.silence(0.5)
+    return _b64(formants.join(pad, formants.synth_vowel(formants.glide(formants.I, end, 1.6, 2.0), 3.6), pad), rate=formants.SR)
+
+
+def _word_list(*vowels) -> str:
+    """Made-up one-syllable words with a pause after each. A vowel given as a
+    pair glides from the first to the second, as an English vowel does."""
+    gap = formants.silence(0.4)
+    pieces = [gap]
+    for vowel in vowels:
+        start, end = vowel if isinstance(vowel, list) else (vowel, vowel)
+        pieces += [formants.synth_vowel(formants.glide(start, end, 0.10, 0.28), 0.32), gap]
+    return _b64(formants.join(*pieces), rate=formants.SR)
+
+
+FRENCH_WORDS = (formants.O, formants.E) * 4
 
 
 @pytest.fixture(scope="module")
@@ -76,6 +101,8 @@ def takes() -> dict[str, str]:
         "reading_en": everyday, "reading_carried_en": carried,
         # The German takes of the first content (2026-11-30), set aside on 2026-12-01.
         "reading": everyday, "reading_carried": carried,
+        # The two pronunciation takes of a French check.
+        "glide_fr": _glide(), "words_fr": _word_list(*FRENCH_WORDS),
     }
 
 
@@ -141,7 +168,7 @@ def env(tmp_path, monkeypatch):
 def test_a_check_asks_for_its_takes_in_order_with_their_words(env):
     body = env.check()
     assert [t["kind"] for t in body["takes"]] == ["room", "vowel", "reading_en", "reading_carried_en"]
-    assert body["about_minutes"] == content.ABOUT_MINUTES == 3
+    assert body["about_minutes"] == content.ABOUT_MINUTES["en"] == 3
     assert all(t["status"] == "to_record" and t["take_id"] is None for t in body["takes"])
     assert body["session_id"] is None and body["done"] is False
     assert body["baseline"] == {"days": 0, "needed": vs.BASELINE_DAYS, "language": "English"}
@@ -432,6 +459,121 @@ def test_a_second_check_on_a_day_reads_the_days_language(env, takes):
     assert body["session_id"] == "01JDVOICECHECK0000000000C" and not body["done"]
     assert [t["kind"] for t in body["takes"]] == list(content.kinds_for("en"))
     assert [t["status"] for t in body["takes"]] == ["usable", "to_record", "to_record", "to_record"]
+
+
+# ── pronunciation, on French days ───────────────────────────────────────────
+
+FRENCH_DAY = TODAY + timedelta(days=1)
+
+
+@pytest.fixture
+def french_day(env, takes):
+    """An English check yesterday, so that today reads French."""
+    _whole_check(env, takes, "en", TODAY, "01JDVOICECHECK0000000000A")
+    return FRENCH_DAY
+
+
+def _french(env, kind: str, audio: str, take_id: str):
+    return env.take(kind, audio, take_id=take_id, session="01JDVOICECHECK0000000000F", local=FRENCH_DAY)
+
+
+def _stored(env, take_id: str) -> dict:
+    return json.loads(next(r for r in env.rows() if r["take_id"] == take_id)["record"])
+
+
+def test_a_french_check_also_asks_for_the_two_pronunciation_takes(env, takes, french_day):
+    """The owner, 2026-12-01: "Add pronunciation"."""
+    body = env.check(local=french_day)
+    assert [t["kind"] for t in body["takes"]] == [
+        "room", "vowel", "reading_fr", "reading_carried_fr", "glide_fr", "words_fr"]
+    assert body["about_minutes"] == 4
+    glide, words = body["takes"][4:]
+    assert glide["title"] == 'French, "i" to "u"' and "si → su" in glide["text"] and glide["language"] == "fr"
+    assert words["title"] == "French, eight short words" and words["text"].startswith("peau · thé")
+    assert not glide["stops_itself"] and glide["max_seconds"] <= 8 and words["max_seconds"] <= 20
+    english = env.check(local=TODAY)
+    assert [t["kind"] for t in english["takes"]] == list(content.kinds_for("en"))
+
+
+def test_a_french_u_is_stored_with_what_was_measured(env, takes, french_day):
+    body = _french(env, "glide_fr", takes["glide_fr"], "take-glide-1").json()
+    assert body["status"] == "usable" and body["stored"] and body["kind"] == "glide_fr"
+    record = _stored(env, "take-glide-1")
+    spoken = record["pronunciation"]
+    assert (spoken["ruleset"], spoken["task"]) == ("pronunciation_v1", "glide")
+    assert spoken["f2_retention"] == pytest.approx(0.80, abs=0.04)
+    assert spoken["i_f2_hz"] == pytest.approx(2250, rel=0.05)
+    assert (record["kind"], record["measured_as"], record["language"]) == ("glide_fr", "glide", "fr")
+    assert record["source"]["reading_id"] == "fr_i_to_u_glide_v1"
+    assert record["measures"]["level_dbfs"] < 0 and record["measures"]["voiced_seconds"] > 3
+    assert any("take-glide-1-glide_fr.flac" in name for name in env.kept)
+
+
+def test_an_english_oo_is_stored_like_a_french_u(env, takes, french_day):
+    """A measurement, not a test: the tongue that pulled back is a result. Its
+    number says so, and nothing in the answer calls it a failure."""
+    body = _french(env, "glide_fr", _glide(end=formants.U), "take-glide-oo").json()
+    assert body["status"] == "usable" and body["stored"] and body["reasons"] == [] and body["warnings"] == []
+    assert _stored(env, "take-glide-oo")["pronunciation"]["f2_retention"] == pytest.approx(0.36, abs=0.05)
+
+
+def test_a_glide_the_engine_cannot_read_is_asked_for_again(env, takes, french_day):
+    pad = formants.silence(0.5)
+    not_an_i = _b64(formants.join(pad, formants.synth_vowel(formants.steady(formants.O), 3.6), pad), rate=formants.SR)
+    body = _french(env, "glide_fr", not_an_i, "take-glide-o").json()
+    assert body["status"] == "rejected" and not body["stored"]
+    assert body["reasons"] == ['the start did not sound like an "i"; begin on a long "i" as in "si", '
+                               'then round your lips into the "u"']
+    assert not [r for r in env.rows() if r["take_id"] == "take-glide-o"]
+    assert not [name for name in env.kept if "take-glide-o" in name]
+
+
+def test_the_words_are_stored_with_how_far_each_vowel_moved(env, takes, french_day):
+    held = _french(env, "words_fr", takes["words_fr"], "take-words-held").json()
+    glided = _french(env, "words_fr", _word_list(*([formants.O, formants.OU_OFFGLIDE], [formants.E, formants.EI_OFFGLIDE]) * 4),
+                     "take-words-glided").json()
+    assert held["status"] == glided["status"] == "usable"
+    french, english = _stored(env, "take-words-held")["pronunciation"], _stored(env, "take-words-glided")["pronunciation"]
+    assert french["words_measured"] == english["words_measured"] == french["words_expected"] == 8
+    assert french["median_drift_bark"] < 0.2 and english["median_drift_bark"] > 0.8
+    assert len(french["words"]) == 8 and _stored(env, "take-words-held")["measured_as"] == "words"
+
+
+def test_words_that_run_together_are_asked_for_again(env, takes, french_day):
+    gap = formants.silence(0.4)
+    one_long = _b64(formants.join(gap, formants.synth_vowel(formants.steady(formants.O), 2.5), gap), rate=formants.SR)
+    body = _french(env, "words_fr", one_long, "take-words-one").json()
+    assert body["status"] == "rejected" and not body["stored"]
+    assert body["reasons"] == ["no separate words were found, and the list has 8; say each word once, "
+                               "with a short pause after each"]
+
+
+def test_a_list_with_a_word_missing_is_stored_with_a_note(env, takes, french_day):
+    body = _french(env, "words_fr", _word_list(*FRENCH_WORDS[:7]), "take-words-seven").json()
+    assert body["status"] == "limited" and body["stored"]
+    assert body["warnings"] == ["it holds 7 of the 8 words"]
+    assert _stored(env, "take-words-seven")["pronunciation"]["words_measured"] == 7
+
+
+def test_a_french_check_with_its_readings_counts_and_stays_open_for_the_two_takes(env, takes, french_day):
+    for kind in ("room", "vowel", "reading_fr", "reading_carried_fr"):
+        assert _french(env, kind, takes[kind], f"take-{kind}-fr").json()["status"] == "usable", kind
+    body = env.check(local=french_day)
+    assert body["session_id"] == "01JDVOICECHECK0000000000F" and not body["done"]
+    assert [t["status"] for t in body["takes"]] == ["usable"] * 4 + ["to_record"] * 2
+    assert body["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS, "language": "French"}
+    # Left like that, the turn has still moved on: the next check day reads English.
+    assert [t["kind"] for t in env.check(local=french_day + timedelta(days=1))["takes"]] == list(content.kinds_for("en"))
+    for kind in ("glide_fr", "words_fr"):
+        assert _french(env, kind, takes[kind], f"take-{kind}-fr").json()["status"] == "usable", kind
+    done = env.check(local=french_day)
+    assert done["done"] and done["session_id"] is None and [t["status"] for t in done["takes"]] == ["usable"] * 6
+
+
+def test_no_other_take_carries_a_pronunciation_block(env, takes):
+    env.take("vowel", takes["vowel"])
+    env.take("reading_en", takes["reading_en"])
+    assert all("pronunciation" not in json.loads(r["record"]) for r in env.rows())
 
 
 # ── the taps at the ends of a take ──────────────────────────────────────────

@@ -10,7 +10,7 @@ Why it was built is in `voice_check_design_2026-11-30.md` (the review of the voi
 
 ## 1. What a voice check is
 
-Four takes, in this order (`services/voice/check_content.py`). Since 2026-12-01 the two reading takes are in English on one check day and in French on the next:
+Four takes, in this order (`services/voice/check_content.py`). Since 2026-12-01 the two reading takes are in English on one check day and in French on the next, and a French check has two more takes for pronunciation (`voice_check_first_recordings_2026-12-01.md`, section 7):
 
 | Take | Length | What it gives |
 | --- | --- | --- |
@@ -86,7 +86,7 @@ Before any level is trusted across days: confirm there is no gain ramp in the fi
 ## 8. How to re-run
 
 ```
-python -m pytest tests/test_voice_check.py tests/test_voice_quiet_voice.py tests/test_voice_memory.py tests/test_voice_parity.py tests/test_voice_audio.py tests/test_voice_session.py tests/api/test_api_voice.py
+python -m pytest tests/test_voice_check.py tests/test_voice_quiet_voice.py tests/test_voice_pronunciation.py tests/test_voice_memory.py tests/test_voice_parity.py tests/test_voice_audio.py tests/test_voice_session.py tests/api/test_api_voice.py
 cd app && pnpm exec vitest run src/lib/recorder.test.ts src/lib/voice.test.ts src/screens/voice.test.tsx
 cd app && pnpm exec playwright test voice.spec.ts --project chromium
 python scripts/make_voice_fixture.py        # after a change to the takes' words: the mock engine's plan

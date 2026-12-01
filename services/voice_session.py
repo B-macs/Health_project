@@ -45,6 +45,14 @@ so a check left unfinished is asked for again in the same language, and both
 languages get the same number of complete checks. A day keeps the language
 its check started reading, also for a second check on that day.
 
+A FRENCH CHECK ALSO MEASURES PRONUNCIATION (the owner, 2026-12-01: "Add
+pronunciation"): two more takes after its readings, read by
+services/voice/pronunciation.py. They do not decide whose turn it is and
+they are not needed for a baseline day: a check counts once it holds the
+room, the vowel and both readings. A check that lacks them is still open
+on its own day, and the page asks for them. A take the pronunciation module
+cannot read is rejected in its plain words and stored nowhere.
+
 A TAKE'S KIND CARRIES ITS LANGUAGE ("reading_fr"). A take is MEASURED as one
 of the analysis's four tasks (the take's `measure_as`), and stored under its
 own kind, so takes grouped by kind never mix two languages.
@@ -80,8 +88,11 @@ STATUS_REJECTED = "rejected"
 #: What a take is called when its pitch is compared with earlier takes: every
 #: reading, in any language, shares one usual speaking pitch (the range it sets
 #: is wide, 0.60 to 1.90 times that pitch); the held vowel has its own.
+#: The glide is two held vowels and shares the vowel's pitch; the words are speech.
 _PITCH_GROUP = {content.TASK_VOWEL: "vowel", content.TASK_READING: "speech",
-                content.TASK_READING_CARRIED: "speech"}
+                content.TASK_READING_CARRIED: "speech", content.TASK_GLIDE: "vowel",
+                content.TASK_WORDS: "speech"}
+_PRONUNCIATION_TASKS = (content.TASK_GLIDE, content.TASK_WORDS)
 
 TAP_SECONDS = 0.25
 """What the measures leave out at each end of a take: the tap that started it
@@ -205,9 +216,8 @@ def check_state(repo, today: date) -> dict:
 
     The takes asked for are those of today's language (day_language).
     Today's check is the one today's newest stored take belongs to. Once it
-    holds the room, the vowel and both readings of one language it is
-    finished, and the next recording starts a new check (`session_id` is then
-    None: the phone mints one).
+    holds every take of today's plan it is finished, and the next recording
+    starts a new check (`session_id` is then None: the phone mints one).
 
     A check finished in a language no check reads now (the first content's
     German check) is finished too, but it is not today's check in the form a
@@ -216,6 +226,11 @@ def check_state(repo, today: date) -> dict:
     records its own. A check that was still open when the content changed
     goes on with the takes it has.
 
+    `done` needs every take of today's plan, the pronunciation takes of a
+    French check included. A French check with its readings and without
+    them is still open on its day; it has already counted as a baseline day
+    and has moved the turn on.
+
     `baseline` counts the days of today's language only, and names it."""
     rows = repo.get_voice_takes()
     todays = _takes_on(rows, today)
@@ -223,10 +238,14 @@ def check_state(repo, today: date) -> dict:
     stored = {r["kind"]: r for r in todays if r["session_id"] == session_id}
     language = day_language(rows, today)
     takes = content.takes_for(language)
-    finished = _is_complete(set(stored))
-    done = finished and set(stored) >= {take["kind"] for take in takes}
-    if finished and not done:
+    # A check that read another language than today's (the first content's German check) is
+    # over: none of its takes is shown, and the next recording starts a new check.
+    read = _check_language(set(stored))
+    other = read is not None and read != language
+    if other:
         stored = {}
+    done = set(stored) >= {take["kind"] for take in takes}
+    finished = done or other
     return {
         "date": today.isoformat(),
         "session_id": None if finished else session_id,
@@ -236,7 +255,7 @@ def check_state(repo, today: date) -> dict:
         "baseline": {"days": _complete_days(rows, language), "needed": BASELINE_DAYS,
                      "language": content.READINGS[language]["name"]},
         "content_version": content.CONTENT_VERSION,
-        "about_minutes": content.ABOUT_MINUTES,
+        "about_minutes": content.ABOUT_MINUTES[language],
     }
 
 
@@ -324,7 +343,7 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
             return _answer(row, stored=True, already=True)
 
     # Praat is imported here, not when the engine starts (services/voice/__init__.py).
-    from services.voice import audio, take_table
+    from services.voice import audio, pronunciation, take_table
     from services.voice import tracking_stats as stats
     from services.voice import voice_check as vc
 
@@ -353,6 +372,19 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
     quality.warnings.extend(warnings)
     if quality.reasons:
         return _rejected(take_id, kind, list(quality.reasons))
+
+    spoken = None
+    if task in _PRONUNCIATION_TASKS:
+        prepared = vc.prepare(measured_part)
+        try:
+            spoken = pronunciation.measure(task, prepared, vc.voiced_frames(prepared, usual_pitch),
+                                           items=take.get("items"), usual_pitch_hz=usual_pitch)
+        except pronunciation.MeasurementError as exc:
+            return _rejected(take_id, kind, [str(exc)])
+        if spoken.get("words_measured", 0) < spoken.get("words_expected", 0):
+            quality.warnings.append(f"it holds {spoken['words_measured']} of the "
+                                    f"{spoken['words_expected']} words")
+
     if quality.warnings and quality.status == vc.STATUS_USABLE:
         quality.status = vc.STATUS_LIMITED
 
@@ -366,6 +398,7 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
                 "reading_id": take["reading_id"],
                 "ends_left_out_s": TAP_SECONDS if measured_part is not sound else 0.0},
         capture=conditions,
+        pronunciation=spoken,
     )
     name = audio_object_name(today.isoformat(), session_id, take_id, kind)
     repo.keep_voice_audio(name, audio.flac_from_wav(data))

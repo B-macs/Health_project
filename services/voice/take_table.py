@@ -41,7 +41,9 @@ from services.voice.voice_check import (
 TAKE_SCHEMA = "voice_take_v2"
 """v2 (2026-12-01): `kind` names the check's take ("reading_fr"), which may be
 more than how it was measured, and `measured_as` holds the analysis's task
-("reading"). In a v1 row the two were one field."""
+("reading"). In a v1 row the two were one field. A pronunciation take also
+carries a `pronunciation` block (services/voice/pronunciation.py); no other
+take has the key."""
 
 CAPTURE_FIELDS = (
     "device", "distance_cm", "voice_processing_off", "bluetooth", "container", "source_sample_rate_hz",
@@ -70,6 +72,7 @@ def build_take_record(
     language: str | None = None,
     source: Mapping[str, Any] | None = None,
     capture: Mapping[str, Any] | None = None,
+    pronunciation: Mapping[str, Any] | None = None,
 ) -> dict:
     """`captured_on` is the speaker's local calendar day (YYYY-MM-DD) as the
     recorder gave it; this module never works a date out for itself.
@@ -82,7 +85,7 @@ def build_take_record(
     if measures.kind not in TAKE_KINDS:
         raise ValueError(f"Unknown take kind: {measures.kind!r}")
     capture = capture or {}
-    return {
+    record = {
         "schema": TAKE_SCHEMA,
         "analysis_version": VOICE_CHECK_ANALYSIS_VERSION,
         "session_id": session_id,
@@ -97,6 +100,9 @@ def build_take_record(
         "quality": quality.as_dict(),
         "measures": {k: v for k, v in measures.as_dict().items() if k != "kind"},
     }
+    if pronunciation is not None:
+        record["pronunciation"] = dict(pronunciation)
+    return record
 
 
 # DETERMINISTIC: a single-level copy of a record, lists joined with " | ".

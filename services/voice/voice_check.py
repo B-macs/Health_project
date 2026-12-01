@@ -96,7 +96,14 @@ KIND_ROOM = "room"
 KIND_VOWEL = "vowel"
 KIND_READING = "reading"
 KIND_READING_CARRIED = "reading_carried"
-TAKE_KINDS = (KIND_ROOM, KIND_VOWEL, KIND_READING, KIND_READING_CARRIED)
+KIND_GLIDE = "glide"
+KIND_WORDS = "words"
+"""The two pronunciation tasks (2026-12-01): one vowel that glides into another on
+one breath, and a list of short words with a pause after each. This module
+gives them the measures every voiced take has (level, pitch, the room under
+them) and judges them as recordings; what they say about pronunciation is
+read by services/voice/pronunciation.py."""
+TAKE_KINDS = (KIND_ROOM, KIND_VOWEL, KIND_READING, KIND_READING_CARRIED, KIND_GLIDE, KIND_WORDS)
 SPEECH_KINDS = (KIND_READING, KIND_READING_CARRIED)
 
 PITCH_STEP_SECONDS = 0.010
@@ -173,8 +180,13 @@ MIN_NOISE_SECONDS = 0.20
 # needs far more speech than the 3 s the first protocol used (Nylen et al.
 # 2025). Every verdict stores VOICE_CHECK_QC_VERSION, so a changed line shows
 # in the history instead of silently re-judging old takes.
-MIN_VOICED_SECONDS_REJECT = {KIND_VOWEL: 1.5, KIND_READING: 3.0, KIND_READING_CARRIED: 3.0}
-MIN_VOICED_SECONDS_USABLE = {KIND_VOWEL: 3.0, KIND_READING: 8.0, KIND_READING_CARRIED: 8.0}
+MIN_VOICED_SECONDS_REJECT = {KIND_VOWEL: 1.5, KIND_READING: 3.0, KIND_READING_CARRIED: 3.0,
+                             KIND_GLIDE: 2.0, KIND_WORDS: 0.8}
+MIN_VOICED_SECONDS_USABLE = {KIND_VOWEL: 3.0, KIND_READING: 8.0, KIND_READING_CARRIED: 8.0,
+                             KIND_GLIDE: 3.0, KIND_WORDS: 1.2}
+# The glide is two vowels of about 2 s each on one breath. The words are short by their
+# nature (a list of one-syllable words holds 2 to 3 s of voice), and whether enough of
+# them were found is the pronunciation module's own check.
 MIN_SNR_DB_REJECT = 20.0
 MIN_SNR_DB_USABLE = 30.0
 MIN_LEVEL_DBFS = -60.0
