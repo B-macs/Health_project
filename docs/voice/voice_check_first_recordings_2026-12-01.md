@@ -69,7 +69,7 @@ Asked whether both languages go into every check, he chose: *"One language per c
 
 1. The owner's check of the new form on his iPhone: four takes, the English text on the first day and the French text on the next, each take "Recorded".
 2. When German comes back.
-3. For pronunciation (section 7): whether a result is shown after each take, and whether the "throat stayed easy" answer is asked.
+3. Whether a result is shown after each take. The Voice page (section 8) shows every measure; my recommendation is no.
 4. The voice-to-room line (30 dB for "usable"). With the steady room figure an everyday voice stands well clear of it. Watch it over the five baseline days before changing anything.
 5. A tool that measures stored takes again with a newer analysis and stores the result beside the old row.
 
@@ -139,4 +139,26 @@ Checked on real sound: on the kept held vowel of 2026-12-01 the formant tracker 
 
 Code: `services/voice/pronunciation.py`, the five tasks in `services/voice/voice_check.py` (`KIND_GLIDE`, `KIND_WORDS`, `KIND_HUM`, `KIND_QUESTION`, `KIND_ANSWER`), the takes in `services/voice/check_content.py` (`PRONUNCIATION_TAKES`). Tests: `tests/test_voice_pronunciation.py` on made-up vowels with known formants (`tests/formant_synth.py`), `tests/api/test_api_voice.py`.
 
-What the ladder has and the check does not: the pass marks and the grades; the rule of one test a day; the "throat stayed easy" answer, without which the ladder counts no pass; and the practice cards. Those are training. They stay in the voice app until the training moves.
+What the ladder has and the check does not: the pass marks and the grades; the rule of one test a day; and the practice cards. The ladder counts no pass without the "throat stayed easy" answer; the check asks the same question at its end since the same day (section 8), and decides nothing with it. Those are training. They stay in the voice app until the training moves.
+
+## 8. The question at the end of a check, and the voice on Today
+
+Asked whether each check should end with "Did your throat stay easy?", the owner chose: *"Yes, add it"*.
+
+| What | How |
+|---|---|
+| When | On the check's last page, once every recording of the check is recorded |
+| The answers | The voice app's own three: "Easy, no tightness", "A little tight", "Tight or sore" |
+| Where it is kept | One answer per check, beside its recordings (table `voice_check_answers`); a later answer replaces the first |
+| What it decides | Nothing. A check counts, and the turn of the languages moves on, with an answer or without one |
+
+The voice app's ladder counts a test only when the throat stayed easy. The check keeps the answer so that it can be set beside the measures of the same check, for example a carried voice that gets louder while the answer moves from easy to tight.
+
+The same day the owner asked where the voice app's other metrics were. Only the recording had moved into Health: every take was stored with its measures, and no screen showed them. Asked whether Today should get a voice card that leads with how the voice carries, opening a page with every measure per language: *"Yes, build it"*.
+
+- **The card on Today** shows the newest check day and its language: how much louder, how much more upper tone and how much higher in pitch the carried reading is than the everyday reading, and the language's day count. Level and a flatter spectrum, not pitch, carry speech in noise (Lu & Cooke 2009, `voice_check_design_2026-11-30.md`); the pitch is shown because a voice pushed up in pitch is working harder.
+- **The Voice page** shows every measure, one language at a time: how the voice carries, the everyday reading, the carried reading, the held "aah", and on French days pronunciation and melody, each over the check days, and the throat answers.
+- **The owner's own range** is the first five days of each measure in each language. Until then the numbers show with no judgement. After it, a day is "usual for you", "higher than usual" or "lower than usual", and a line says whether the days since the first five differ from them (`tracking_stats.judge_change`). These are differences, never better or worse.
+- **What counts:** only takes recorded without a note, of the current analysis, one value per day. A take with a note is stored and left out of the numbers.
+- **Not moved, on purpose:** the voice app's Voice Quality score (half the hoarseness index, half the breathiness estimate), its three group cards and its six-axis profile. Over the first five sessions both indexes moved about 2 points with no change in the voice, more than the 0.95 a clinician notices. Jitter, shimmer and GNE are not measured: two halves of one vowel did not agree on them well enough.
+- **Still only in the voice app:** the VHI-10 questionnaire, the training cards and the French ladder.
