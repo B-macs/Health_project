@@ -53,7 +53,7 @@ def test_nothing_read_at_engine_start_imports_praat(module):
     tree = ast.parse((ROOT / module).read_text(encoding="utf-8"))
     heavy = {"parselmouth", "soundfile", "numpy", "services.voice.voice_check", "services.voice.audio",
              "services.voice.avqi", "services.voice.praat_metrics", "services.voice.window",
-             "services.voice.take_table", "services.voice.tracking_stats"}
+             "services.voice.take_table", "services.voice.tracking_stats", "services.voice.pronunciation"}
     top_level = []
     for node in tree.body:
         if isinstance(node, ast.Import):
@@ -103,10 +103,10 @@ def test_a_check_reads_one_language_and_german_is_set_aside():
     per check and switch between each 1 day english then one day French"."""
     assert content.CHECK_LANGUAGES == ("en", "fr") and content.RETIRED_LANGUAGES == ("de",)
     assert content.kinds_for("en") == ("room", "vowel", "reading_en", "reading_carried_en")
-    assert content.kinds_for("fr") == ("room", "vowel", "reading_fr", "reading_carried_fr")
-    assert [t["language"] for t in content.takes_for("fr")] == [None, None, "fr", "fr"]
+    assert content.kinds_for("fr")[:4] == ("room", "vowel", "reading_fr", "reading_carried_fr")
+    assert [t["language"] for t in content.takes_for("fr")][:4] == [None, None, "fr", "fr"]
     assert content.takes_for("en")[:2] == content.takes_for("fr")[:2] == (content.ROOM_TAKE, content.VOWEL_TAKE)
-    assert content.ABOUT_MINUTES == 3
+    assert content.ABOUT_MINUTES == {"en": 3, "fr": 4}
     assert tuple(t["kind"] for t in content.RETIRED_TAKES) == ("reading", "reading_carried")
     assert {t["language"] for t in content.RETIRED_TAKES} == {"de"}
     assert content.take_for("reading")["reading_id"] == "de_nordwind_und_sonne_three_sentences_v1"
@@ -144,10 +144,47 @@ def test_a_check_is_complete_with_the_room_the_vowel_and_both_readings_of_one_la
         assert vs._check_language(missing) is None and not vs._is_complete(missing), missing
 
 
+def test_a_french_check_also_records_two_pronunciation_takes_and_an_english_one_does_not():
+    """The owner, 2026-12-01: "Add pronunciation". The two takes the voice
+    app's French ladder can measure from a recording, after the readings."""
+    assert content.kinds_for("fr") == ("room", "vowel", "reading_fr", "reading_carried_fr", "glide_fr", "words_fr")
+    assert content.kinds_for("en") == ("room", "vowel", "reading_en", "reading_carried_en")
+    glide, words = content.PRONUNCIATION_TAKES["fr"]
+    assert (glide["measure_as"], words["measure_as"]) == (vc.KIND_GLIDE, vc.KIND_WORDS)
+    assert glide["language"] == words["language"] == "fr"
+    assert "round your lips" in glide["task"] and "si" in glide["text"] and "su" in glide["text"]
+    assert set(content.PRONUNCIATION_TAKES) == {"fr"}
+
+
+def test_the_word_list_is_what_the_engine_can_find_without_a_recogniser():
+    """Every word starts on a voiceless consonant, so its voiced part is its
+    vowel alone; the list holds as many words as the engine looks for; and
+    the two vowels are the two that English glides ("oh", "ay")."""
+    words = content.take_for("words_fr")
+    listed = words["text"].split(" · ")
+    assert len(listed) == words["items"] == 8 and len(set(listed)) == 8
+    assert all(word[0] in "ptfqsc" for word in listed), listed
+    o_words = {"peau", "faux", "tôt", "seau"}
+    e_words = {"thé", "quai", "fée", "ces"}
+    assert set(listed) == o_words | e_words
+    assert "pause" in words["task"] and words["min_seconds"] >= 5
+
+
+def test_the_pronunciation_takes_are_not_needed_for_a_baseline_day():
+    """A French check counts, and moves the turn on, once it holds the room,
+    the vowel and both readings."""
+    readings_only = {"room", "vowel", "reading_fr", "reading_carried_fr"}
+    assert vs._check_language(readings_only) == "fr"
+    assert vs._check_language({"room", "vowel", "glide_fr", "words_fr"}) is None
+    rows = _rows(("2026-12-02", "a", "08:00", tuple(readings_only)))
+    assert vs._complete_days(rows, "fr") == 1 and vs.day_language(rows, date(2026, 12, 3)) == "en"
+
+
 def test_every_reading_shares_one_usual_speaking_pitch_and_the_vowel_has_its_own():
     for kind in ("reading_fr", "reading_carried_fr", "reading_en", "reading_carried_en", "reading", "reading_carried"):
         assert vs._pitch_group(kind) == "speech", kind
-    assert vs._pitch_group("vowel") == "vowel"
+    assert vs._pitch_group("vowel") == vs._pitch_group("glide_fr") == "vowel"
+    assert vs._pitch_group("words_fr") == "speech"
     assert vs._pitch_group("room") is None and vs._pitch_group("humming") is None
 
 

@@ -56,6 +56,31 @@ half a minute for a fluent reader, and well over the 8 s of voice a usable
 reading needs. Only the text being the SAME every time matters for a
 comparison of one voice with itself.
 
+PRONUNCIATION, ON FRENCH DAYS (the owner, 2026-12-01, asked whether the check
+should measure only the voice or pronunciation too: "Add pronunciation").
+A French check records two more takes, after its readings:
+
+  the "i" to "u"   One breath: a long "i" that becomes the French "u" by
+                   rounding the lips. Shows whether the tongue stayed
+                   forward (French) or pulled back (an English "oo").
+  eight words      One-syllable words with the vowels of "peau" and "thé",
+                   each after a voiceless consonant. Shows whether a vowel
+                   holds one shape or glides as in English.
+
+Both come from the voice app's French grade ladder, which measures exactly
+these two skills from a recording and rates the others (tongue tip, nasal
+vowels, the R) by the speaker's own answer, because a phone recording cannot
+show them. services/voice/pronunciation.py reads the two takes. Here they
+are measurements, with no pass line: the ladder's grades stay in the ladder.
+The ladder's test list has four words; the check asks for eight, four of
+each vowel, because the figure is the middle of the words and more words
+make it steadier. English has no such take: it is the owner's own language,
+and the French readings are compared with the English ones.
+
+Unlike the carried reading, these words DO say how: "round your lips",
+"hold each vowel still". The task is the skill itself, so the instruction
+names it, as the ladder's test does.
+
 ONE HELD VOWEL, NOT THREE. Measured on the owner's own recordings: the
 median of three windows of a vowel was no steadier across sessions than one
 window. The noise is between days, so a second and third vowel buy nothing.
@@ -83,19 +108,23 @@ TASK_ROOM = "room"
 TASK_VOWEL = "vowel"
 TASK_READING = "reading"
 TASK_READING_CARRIED = "reading_carried"
-TASKS = (TASK_ROOM, TASK_VOWEL, TASK_READING, TASK_READING_CARRIED)
+TASK_GLIDE = "glide"
+TASK_WORDS = "words"
+TASKS = (TASK_ROOM, TASK_VOWEL, TASK_READING, TASK_READING_CARRIED, TASK_GLIDE, TASK_WORDS)
 
 KIND_ROOM = "room"
 KIND_VOWEL = "vowel"
 
-CONTENT_VERSION = "voice_check_content_v3"
+CONTENT_VERSION = "voice_check_content_v4"
 """Bump when a take's task changes (its text, its length, its distance rule),
 or what a check holds: takes recorded under two versions answer two different
 tasks.
 
 v2 (2026-12-01): a French and an English reading in place of the German one,
 both in every check. No take was ever recorded under v2.
-v3 (the same day): one language per check, English and French in turns."""
+v3 (the same day): one language per check, English and French in turns.
+v4 (the same day): a French check also records two pronunciation takes. No
+take was recorded under v3 either."""
 
 READINGS: dict[str, dict] = {
     "fr": {
@@ -157,9 +186,10 @@ DISTANCE = (
 )
 DISTANCE_RULE = "one_hand_span_chin_to_phone"
 
-ABOUT_MINUTES = 3
-"""What a whole check takes, for the tile's line: a little over a minute of
-recording and the time to read each instruction."""
+ABOUT_MINUTES = {"en": 3, "fr": 4}
+"""What a whole check takes in each language, for the tile's line: a little
+over a minute of recording and the time to read each instruction; a French
+check has two more short takes."""
 
 
 def reading_kind(language: str, carried: bool) -> str:
@@ -222,6 +252,45 @@ VOWEL_TAKE: dict = {
     "stops_itself": False,
 }
 
+PRONUNCIATION_TAKES: dict[str, tuple[dict, ...]] = {
+    "fr": (
+        {
+            "kind": "glide_fr",
+            "measure_as": TASK_GLIDE,
+            "title": "French, \"i\" to \"u\"",
+            "position": "Sit or stand upright, with the phone at its distance.",
+            "task": ("On one breath, say a long \"i\" as in \"si\", then round your lips into the French \"u\" "
+                     "as in \"su\". Keep your tongue where it is. Hold each sound for about 2 seconds."),
+            "text": "iiii → uuuu   (si → su)",
+            "language": "fr",
+            "reading_id": "fr_i_to_u_glide_v1",
+            "items": None,
+            "min_seconds": 3.0,
+            "max_seconds": 8.0,
+            "stops_itself": False,
+        },
+        {
+            "kind": "words_fr",
+            "measure_as": TASK_WORDS,
+            "title": "French, eight short words",
+            "position": "Sit or stand upright, with the phone at its distance.",
+            "task": ("Say each word once, with a short pause after each word. "
+                     "Hold each vowel still to its end."),
+            "text": "peau · thé · faux · quai · tôt · fée · seau · ces",
+            "language": "fr",
+            "reading_id": "fr_eight_pure_vowel_words_v1",
+            "items": 8,
+            "min_seconds": 5.0,
+            "max_seconds": 20.0,
+            "stops_itself": False,
+        },
+    ),
+}
+"""The pronunciation takes of a check, by language, recorded after its
+readings. `items` is the number of words a list holds: the engine looks for
+that many vowels. Every word of the list starts on a voiceless consonant
+(p, t, f, k, s), so the voiced part of a word is its vowel alone."""
+
 READING_LANGUAGES = (*CHECK_LANGUAGES, *RETIRED_LANGUAGES)
 """Every language a reading take exists in: those a check reads now, then
 those set aside."""
@@ -233,7 +302,8 @@ RETIRED_TAKES: tuple[dict, ...] = tuple(
 words, and a recording of one that reaches the engine late is taken in."""
 
 ALL_TAKES: tuple[dict, ...] = (
-    ROOM_TAKE, VOWEL_TAKE, *(take for language in READING_LANGUAGES for take in _READING_TAKES[language]))
+    ROOM_TAKE, VOWEL_TAKE, *(take for language in READING_LANGUAGES for take in _READING_TAKES[language]),
+    *(take for takes in PRONUNCIATION_TAKES.values() for take in takes))
 """Every take the engine knows, in a check now or set aside."""
 
 _BY_KIND = {take["kind"]: take for take in ALL_TAKES}
@@ -241,7 +311,7 @@ _BY_KIND = {take["kind"]: take for take in ALL_TAKES}
 
 def takes_for(language: str) -> tuple[dict, ...]:
     """The takes of a check that reads `language`, in the order they are recorded."""
-    return (ROOM_TAKE, VOWEL_TAKE, *_READING_TAKES[language])
+    return (ROOM_TAKE, VOWEL_TAKE, *_READING_TAKES[language], *PRONUNCIATION_TAKES.get(language, ()))
 
 
 def kinds_for(language: str) -> tuple[str, ...]:
