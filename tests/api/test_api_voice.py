@@ -428,6 +428,36 @@ def test_the_answer_decides_nothing(env, takes):
     assert env.check(local=TODAY + timedelta(days=1))["baseline"]["language"] == "French"
 
 
+# ── the voice results: the card on Home and the Voice page (2026-12-01) ─────
+
+def test_the_results_answer_the_home_card_and_every_figure_of_the_check(env, takes):
+    empty = env.call("get", "/api/voice/results")
+    assert empty.status_code == 200 and empty.json() == {"date": TODAY.isoformat(), "card": None, "languages": []}
+    _whole_check(env, takes, "en", TODAY, SESSION)
+    env.call("post", "/api/voice/answers", _throat("easy"))
+    body = env.call("get", "/api/voice/results").json()
+    card = body["card"]
+    assert (card["date"], card["language"], card["throat"]) == (TODAY.isoformat(), "English", "easy")
+    assert [f["key"] for f in card["figures"]] == ["carry_loudness", "carry_upper_tones", "carry_pitch"]
+    assert card["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS, "language": "English"}
+    [english] = body["languages"]
+    keys = [s["key"] for s in english["series"]]
+    assert keys[:4] == ["carry_loudness", "carry_upper_tones", "carry_pitch", "carry_clarity"]
+    assert "vowel_clarity" in keys and "glide_kept" not in keys
+    stored = {json.loads(r["record"])["kind"]: json.loads(r["record"])["measures"] for r in env.rows()}
+    gain = stored["reading_carried_en"]["level_dbfs"] - stored["reading_en"]["level_dbfs"]
+    assert card["figures"][0]["value"] == pytest.approx(gain)
+
+
+def test_the_results_follow_the_day_home_shows(env, takes):
+    _whole_check(env, takes, "en", TODAY, SESSION)
+    before = env.call("get", f"/api/voice/results?date={(TODAY - timedelta(days=1)).isoformat()}").json()
+    assert before["date"] == (TODAY - timedelta(days=1)).isoformat() and before["card"] is None
+    later = env.call("get", f"/api/voice/results?date={(TODAY + timedelta(days=3)).isoformat()}").json()
+    assert later["date"] == TODAY.isoformat(), "never a day after the phone's own"
+    assert env.call("get", "/api/voice/results", local=None).status_code == 400
+
+
 def test_a_check_in_progress_keeps_its_id_and_shows_what_is_recorded(env, takes):
     env.take("room", takes["room"])
     limited = env.take("vowel", takes["vowel"], capture={}).json()

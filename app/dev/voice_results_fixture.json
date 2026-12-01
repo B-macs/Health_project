@@ -1,0 +1,2811 @@
+{
+  "date": "2026-10-20",
+  "card": {
+    "date": "2026-10-19",
+    "language": "English",
+    "figures": [
+      {
+        "key": "carry_loudness",
+        "date": "2026-10-19",
+        "value": 10.5,
+        "display": "+10.5 dB",
+        "against_range": "higher"
+      },
+      {
+        "key": "carry_upper_tones",
+        "date": "2026-10-19",
+        "value": 6.3,
+        "display": "+6.3 dB",
+        "against_range": "higher"
+      },
+      {
+        "key": "carry_pitch",
+        "date": "2026-10-19",
+        "value": 2.419606,
+        "display": "+2.4 semitones",
+        "against_range": "usual"
+      }
+    ],
+    "baseline": {
+      "days": 6,
+      "needed": 5,
+      "language": "English"
+    },
+    "throat": "easy"
+  },
+  "languages": [
+    {
+      "code": "en",
+      "language": "English",
+      "baseline": {
+        "days": 6,
+        "needed": 5,
+        "language": "English"
+      },
+      "series": [
+        {
+          "key": "carry_loudness",
+          "group": "carry",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carry_loudness",
+            "date": "2026-10-19",
+            "value": 10.5,
+            "display": "+10.5 dB",
+            "against_range": "higher"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 8.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": 8.6
+            },
+            {
+              "date": "2026-10-09",
+              "value": 7.4
+            },
+            {
+              "date": "2026-10-12",
+              "value": 8.2
+            },
+            {
+              "date": "2026-10-14",
+              "value": 7.9
+            },
+            {
+              "date": "2026-10-19",
+              "value": 10.5
+            }
+          ],
+          "band": {
+            "centre": 8.0,
+            "low": 6.330003,
+            "high": 9.669997
+          },
+          "since_baseline": "higher",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 5.808753,
+            "hi": 11.02125,
+            "y_labels": [
+              "11.0",
+              "9.7",
+              "8.4",
+              "7.1",
+              "5.8"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carry_upper_tones",
+          "group": "carry",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carry_upper_tones",
+            "date": "2026-10-19",
+            "value": 6.3,
+            "display": "+6.3 dB",
+            "against_range": "higher"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 4.8
+            },
+            {
+              "date": "2026-10-07",
+              "value": 5.16
+            },
+            {
+              "date": "2026-10-09",
+              "value": 4.44
+            },
+            {
+              "date": "2026-10-12",
+              "value": 4.92
+            },
+            {
+              "date": "2026-10-14",
+              "value": 4.74
+            },
+            {
+              "date": "2026-10-19",
+              "value": 6.3
+            }
+          ],
+          "band": {
+            "centre": 4.8,
+            "low": 3.798002,
+            "high": 5.801998
+          },
+          "since_baseline": "higher",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 3.174001,
+            "hi": 6.924001,
+            "y_labels": [
+              "6.9",
+              "6.0",
+              "5.0",
+              "4.1",
+              "3.2"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carry_pitch",
+          "group": "carry",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "carry_pitch",
+            "date": "2026-10-19",
+            "value": 2.419606,
+            "display": "+2.4 semitones",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 2.419606
+            },
+            {
+              "date": "2026-10-07",
+              "value": 2.419606
+            },
+            {
+              "date": "2026-10-09",
+              "value": 2.419606
+            },
+            {
+              "date": "2026-10-12",
+              "value": 2.419606
+            },
+            {
+              "date": "2026-10-14",
+              "value": 2.419606
+            },
+            {
+              "date": "2026-10-19",
+              "value": 2.419606
+            }
+          ],
+          "band": {
+            "centre": 2.419606,
+            "low": 2.419606,
+            "high": 2.419606
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.169606,
+            "hi": 3.669606,
+            "y_labels": [
+              "3.7",
+              "3.0",
+              "2.4",
+              "1.8",
+              "1.2"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carry_clarity",
+          "group": "carry",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carry_clarity",
+            "date": "2026-10-19",
+            "value": 1.0,
+            "display": "+1.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 1.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": 1.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": 1.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": 1.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": 1.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": 1.0
+            }
+          ],
+          "band": {
+            "centre": 1.0,
+            "low": 1.0,
+            "high": 1.0
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -0.25,
+            "hi": 2.25,
+            "y_labels": [
+              "2.2",
+              "1.6",
+              "1.0",
+              "0.4",
+              "-0.2"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_loudness",
+          "group": "everyday",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_loudness",
+            "date": "2026-10-19",
+            "value": -40.5,
+            "display": "−40.5 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": -42.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": -41.7
+            },
+            {
+              "date": "2026-10-09",
+              "value": -41.4
+            },
+            {
+              "date": "2026-10-12",
+              "value": -41.1
+            },
+            {
+              "date": "2026-10-14",
+              "value": -40.8
+            },
+            {
+              "date": "2026-10-19",
+              "value": -40.5
+            }
+          ],
+          "band": {
+            "centre": -41.4,
+            "low": -43.207825,
+            "high": -39.592175
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -43.9,
+            "hi": -38.9,
+            "y_labels": [
+              "-38.9",
+              "-40.1",
+              "-41.4",
+              "-42.6",
+              "-43.9"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_above_room",
+          "group": "everyday",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_above_room",
+            "date": "2026-10-19",
+            "value": 36.5,
+            "display": "36.5 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 34.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": 34.5
+            },
+            {
+              "date": "2026-10-09",
+              "value": 35.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": 35.5
+            },
+            {
+              "date": "2026-10-14",
+              "value": 36.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": 36.5
+            }
+          ],
+          "band": {
+            "centre": 35.0,
+            "low": 31.986958,
+            "high": 38.013042
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 31.233698,
+            "hi": 38.766302,
+            "y_labels": [
+              "38.8",
+              "36.9",
+              "35.0",
+              "33.1",
+              "31.2"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_pitch",
+          "group": "everyday",
+          "unit": "Hz",
+          "dp": 0,
+          "latest": {
+            "key": "everyday_pitch",
+            "date": "2026-10-19",
+            "value": 123.0,
+            "display": "123 Hz",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 118.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": 119.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": 120.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": 121.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": 122.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": 123.0
+            }
+          ],
+          "band": {
+            "centre": 120.0,
+            "low": 113.973917,
+            "high": 126.026083
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 107.5,
+            "hi": 132.5,
+            "y_labels": [
+              "132",
+              "126",
+              "120",
+              "114",
+              "108"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_pitch_movement",
+          "group": "everyday",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_pitch_movement",
+            "date": "2026-10-19",
+            "value": 2.1,
+            "display": "2.1 semitones",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 2.1
+            },
+            {
+              "date": "2026-10-07",
+              "value": 2.1
+            },
+            {
+              "date": "2026-10-09",
+              "value": 2.1
+            },
+            {
+              "date": "2026-10-12",
+              "value": 2.1
+            },
+            {
+              "date": "2026-10-14",
+              "value": 2.1
+            },
+            {
+              "date": "2026-10-19",
+              "value": 2.1
+            }
+          ],
+          "band": {
+            "centre": 2.1,
+            "low": 2.1,
+            "high": 2.1
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.475,
+            "hi": 2.725,
+            "y_labels": [
+              "2.7",
+              "2.4",
+              "2.1",
+              "1.8",
+              "1.5"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_clarity",
+          "group": "everyday",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_clarity",
+            "date": "2026-10-19",
+            "value": 8.0,
+            "display": "8.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 7.5
+            },
+            {
+              "date": "2026-10-07",
+              "value": 7.6
+            },
+            {
+              "date": "2026-10-09",
+              "value": 7.7
+            },
+            {
+              "date": "2026-10-12",
+              "value": 7.8
+            },
+            {
+              "date": "2026-10-14",
+              "value": 7.9
+            },
+            {
+              "date": "2026-10-19",
+              "value": 8.0
+            }
+          ],
+          "band": {
+            "centre": 7.7,
+            "low": 7.097392,
+            "high": 8.302608
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 6.45,
+            "hi": 8.95,
+            "y_labels": [
+              "9.0",
+              "8.3",
+              "7.7",
+              "7.1",
+              "6.5"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_upper_tones",
+          "group": "everyday",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_upper_tones",
+            "date": "2026-10-19",
+            "value": -21.0,
+            "display": "−21.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": -21.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": -21.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": -21.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": -21.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": -21.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": -21.0
+            }
+          ],
+          "band": {
+            "centre": -21.0,
+            "low": -21.0,
+            "high": -21.0
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -22.875,
+            "hi": -19.125,
+            "y_labels": [
+              "-19.1",
+              "-20.1",
+              "-21.0",
+              "-21.9",
+              "-22.9"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_loudness",
+          "group": "carried",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carried_loudness",
+            "date": "2026-10-19",
+            "value": -30.0,
+            "display": "−30.0 dB",
+            "against_range": "higher"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": -34.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": -33.1
+            },
+            {
+              "date": "2026-10-09",
+              "value": -34.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": -32.9
+            },
+            {
+              "date": "2026-10-14",
+              "value": -32.9
+            },
+            {
+              "date": "2026-10-19",
+              "value": -30.0
+            }
+          ],
+          "band": {
+            "centre": -33.1,
+            "low": -35.27941,
+            "high": -30.92059
+          },
+          "since_baseline": "higher",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -35.939337,
+            "hi": -29.340074,
+            "y_labels": [
+              "-29.3",
+              "-31.0",
+              "-32.6",
+              "-34.3",
+              "-35.9"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_above_room",
+          "group": "carried",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carried_above_room",
+            "date": "2026-10-19",
+            "value": 47.0,
+            "display": "47.0 dB",
+            "against_range": "higher"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 42.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": 43.1
+            },
+            {
+              "date": "2026-10-09",
+              "value": 42.4
+            },
+            {
+              "date": "2026-10-12",
+              "value": 43.7
+            },
+            {
+              "date": "2026-10-14",
+              "value": 43.9
+            },
+            {
+              "date": "2026-10-19",
+              "value": 47.0
+            }
+          ],
+          "band": {
+            "centre": 43.1,
+            "low": 39.987366,
+            "high": 46.212634
+          },
+          "since_baseline": "higher",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 39.110787,
+            "hi": 47.876579,
+            "y_labels": [
+              "47.9",
+              "45.7",
+              "43.5",
+              "41.3",
+              "39.1"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_pitch",
+          "group": "carried",
+          "unit": "Hz",
+          "dp": 0,
+          "latest": {
+            "key": "carried_pitch",
+            "date": "2026-10-19",
+            "value": 141.45,
+            "display": "141 Hz",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 135.7
+            },
+            {
+              "date": "2026-10-07",
+              "value": 136.85
+            },
+            {
+              "date": "2026-10-09",
+              "value": 138.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": 139.15
+            },
+            {
+              "date": "2026-10-14",
+              "value": 140.3
+            },
+            {
+              "date": "2026-10-19",
+              "value": 141.45
+            }
+          ],
+          "band": {
+            "centre": 138.0,
+            "low": 131.070004,
+            "high": 144.929996
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 125.5,
+            "hi": 150.5,
+            "y_labels": [
+              "150",
+              "144",
+              "138",
+              "132",
+              "126"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_pitch_movement",
+          "group": "carried",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "carried_pitch_movement",
+            "date": "2026-10-19",
+            "value": 2.6,
+            "display": "2.6 semitones",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 2.6
+            },
+            {
+              "date": "2026-10-07",
+              "value": 2.6
+            },
+            {
+              "date": "2026-10-09",
+              "value": 2.6
+            },
+            {
+              "date": "2026-10-12",
+              "value": 2.6
+            },
+            {
+              "date": "2026-10-14",
+              "value": 2.6
+            },
+            {
+              "date": "2026-10-19",
+              "value": 2.6
+            }
+          ],
+          "band": {
+            "centre": 2.6,
+            "low": 2.6,
+            "high": 2.6
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.975,
+            "hi": 3.225,
+            "y_labels": [
+              "3.2",
+              "2.9",
+              "2.6",
+              "2.3",
+              "2.0"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_clarity",
+          "group": "carried",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carried_clarity",
+            "date": "2026-10-19",
+            "value": 9.0,
+            "display": "9.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 8.5
+            },
+            {
+              "date": "2026-10-07",
+              "value": 8.6
+            },
+            {
+              "date": "2026-10-09",
+              "value": 8.7
+            },
+            {
+              "date": "2026-10-12",
+              "value": 8.8
+            },
+            {
+              "date": "2026-10-14",
+              "value": 8.9
+            },
+            {
+              "date": "2026-10-19",
+              "value": 9.0
+            }
+          ],
+          "band": {
+            "centre": 8.7,
+            "low": 8.097392,
+            "high": 9.302608
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 7.45,
+            "hi": 9.95,
+            "y_labels": [
+              "9.9",
+              "9.3",
+              "8.7",
+              "8.1",
+              "7.4"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_upper_tones",
+          "group": "carried",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carried_upper_tones",
+            "date": "2026-10-19",
+            "value": -14.7,
+            "display": "−14.7 dB",
+            "against_range": "higher"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": -16.2
+            },
+            {
+              "date": "2026-10-07",
+              "value": -15.84
+            },
+            {
+              "date": "2026-10-09",
+              "value": -16.56
+            },
+            {
+              "date": "2026-10-12",
+              "value": -16.08
+            },
+            {
+              "date": "2026-10-14",
+              "value": -16.26
+            },
+            {
+              "date": "2026-10-19",
+              "value": -14.7
+            }
+          ],
+          "band": {
+            "centre": -16.2,
+            "low": -17.201998,
+            "high": -15.198002
+          },
+          "since_baseline": "higher",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -17.825999,
+            "hi": -14.075999,
+            "y_labels": [
+              "-14.1",
+              "-15.0",
+              "-16.0",
+              "-16.9",
+              "-17.8"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_loudness",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_loudness",
+            "date": "2026-10-19",
+            "value": -38.0,
+            "display": "−38.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": -38.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": -38.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": -38.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": -38.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": -38.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": -38.0
+            }
+          ],
+          "band": {
+            "centre": -38.0,
+            "low": -38.0,
+            "high": -38.0
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -40.5,
+            "hi": -35.5,
+            "y_labels": [
+              "-35.5",
+              "-36.8",
+              "-38.0",
+              "-39.2",
+              "-40.5"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_pitch",
+          "group": "vowel",
+          "unit": "Hz",
+          "dp": 0,
+          "latest": {
+            "key": "vowel_pitch",
+            "date": "2026-10-19",
+            "value": 121.0,
+            "display": "121 Hz",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 116.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": 117.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": 118.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": 119.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": 120.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": 121.0
+            }
+          ],
+          "band": {
+            "centre": 118.0,
+            "low": 111.973917,
+            "high": 124.026083
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 105.5,
+            "hi": 130.5,
+            "y_labels": [
+              "130",
+              "124",
+              "118",
+              "112",
+              "106"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_clarity",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_clarity",
+            "date": "2026-10-19",
+            "value": 12.0,
+            "display": "12.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 11.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": 11.2
+            },
+            {
+              "date": "2026-10-09",
+              "value": 11.4
+            },
+            {
+              "date": "2026-10-12",
+              "value": 11.6
+            },
+            {
+              "date": "2026-10-14",
+              "value": 11.8
+            },
+            {
+              "date": "2026-10-19",
+              "value": 12.0
+            }
+          ],
+          "band": {
+            "centre": 11.4,
+            "low": 10.194783,
+            "high": 12.605217
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 9.893479,
+            "hi": 12.906521,
+            "y_labels": [
+              "12.9",
+              "12.2",
+              "11.4",
+              "10.6",
+              "9.9"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_hnr",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_hnr",
+            "date": "2026-10-19",
+            "value": 19.0,
+            "display": "19.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 19.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": 19.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": 19.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": 19.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": 19.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": 19.0
+            }
+          ],
+          "band": {
+            "centre": 19.0,
+            "low": 19.0,
+            "high": 19.0
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 17.125,
+            "hi": 20.875,
+            "y_labels": [
+              "20.9",
+              "19.9",
+              "19.0",
+              "18.1",
+              "17.1"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_upper_tones",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_upper_tones",
+            "date": "2026-10-19",
+            "value": -23.0,
+            "display": "−23.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": -23.0
+            }
+          ],
+          "band": {
+            "centre": -23.0,
+            "low": -23.0,
+            "high": -23.0
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -24.875,
+            "hi": -21.125,
+            "y_labels": [
+              "-21.1",
+              "-22.1",
+              "-23.0",
+              "-23.9",
+              "-24.9"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_lowest_tone",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_lowest_tone",
+            "date": "2026-10-19",
+            "value": 4.5,
+            "display": "4.5 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 4.5
+            },
+            {
+              "date": "2026-10-07",
+              "value": 4.5
+            },
+            {
+              "date": "2026-10-09",
+              "value": 4.5
+            },
+            {
+              "date": "2026-10-12",
+              "value": 4.5
+            },
+            {
+              "date": "2026-10-14",
+              "value": 4.5
+            },
+            {
+              "date": "2026-10-19",
+              "value": 4.5
+            }
+          ],
+          "band": {
+            "centre": 4.5,
+            "low": 4.5,
+            "high": 4.5
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 2.625,
+            "hi": 6.375,
+            "y_labels": [
+              "6.4",
+              "5.4",
+              "4.5",
+              "3.6",
+              "2.6"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        }
+      ],
+      "throat": [
+        {
+          "date": "2026-10-14",
+          "answer": "slightly_tight"
+        },
+        {
+          "date": "2026-10-19",
+          "answer": "easy"
+        }
+      ]
+    },
+    {
+      "code": "fr",
+      "language": "French",
+      "baseline": {
+        "days": 2,
+        "needed": 5,
+        "language": "French"
+      },
+      "series": [
+        {
+          "key": "carry_loudness",
+          "group": "carry",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carry_loudness",
+            "date": "2026-10-13",
+            "value": 7.0,
+            "display": "+7.0 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 6.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": 7.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 4.875,
+            "hi": 8.625,
+            "y_labels": [
+              "8.6",
+              "7.7",
+              "6.8",
+              "5.8",
+              "4.9"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carry_upper_tones",
+          "group": "carry",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carry_upper_tones",
+            "date": "2026-10-13",
+            "value": 4.2,
+            "display": "+4.2 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 3.9
+            },
+            {
+              "date": "2026-10-13",
+              "value": 4.2
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 2.175,
+            "hi": 5.925,
+            "y_labels": [
+              "5.9",
+              "5.0",
+              "4.0",
+              "3.1",
+              "2.2"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carry_pitch",
+          "group": "carry",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "carry_pitch",
+            "date": "2026-10-13",
+            "value": 2.419606,
+            "display": "+2.4 semitones",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 2.419606
+            },
+            {
+              "date": "2026-10-13",
+              "value": 2.419606
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.169606,
+            "hi": 3.669606,
+            "y_labels": [
+              "3.7",
+              "3.0",
+              "2.4",
+              "1.8",
+              "1.2"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carry_clarity",
+          "group": "carry",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carry_clarity",
+            "date": "2026-10-13",
+            "value": 1.0,
+            "display": "+1.0 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 1.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": 1.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -0.25,
+            "hi": 2.25,
+            "y_labels": [
+              "2.2",
+              "1.6",
+              "1.0",
+              "0.4",
+              "-0.2"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_loudness",
+          "group": "everyday",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_loudness",
+            "date": "2026-10-13",
+            "value": -41.7,
+            "display": "−41.7 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -42.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": -41.7
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -44.35,
+            "hi": -39.35,
+            "y_labels": [
+              "-39.4",
+              "-40.6",
+              "-41.9",
+              "-43.1",
+              "-44.4"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_above_room",
+          "group": "everyday",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_above_room",
+            "date": "2026-10-13",
+            "value": 34.5,
+            "display": "34.5 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 34.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": 34.5
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 31.75,
+            "hi": 36.75,
+            "y_labels": [
+              "36.8",
+              "35.5",
+              "34.2",
+              "33.0",
+              "31.8"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_pitch",
+          "group": "everyday",
+          "unit": "Hz",
+          "dp": 0,
+          "latest": {
+            "key": "everyday_pitch",
+            "date": "2026-10-13",
+            "value": 119.0,
+            "display": "119 Hz",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 118.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": 119.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 106.0,
+            "hi": 131.0,
+            "y_labels": [
+              "131",
+              "125",
+              "118",
+              "112",
+              "106"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_pitch_movement",
+          "group": "everyday",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_pitch_movement",
+            "date": "2026-10-13",
+            "value": 2.1,
+            "display": "2.1 semitones",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 2.1
+            },
+            {
+              "date": "2026-10-13",
+              "value": 2.1
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.475,
+            "hi": 2.725,
+            "y_labels": [
+              "2.7",
+              "2.4",
+              "2.1",
+              "1.8",
+              "1.5"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_clarity",
+          "group": "everyday",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_clarity",
+            "date": "2026-10-13",
+            "value": 7.6,
+            "display": "7.6 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 7.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": 7.6
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 6.3,
+            "hi": 8.8,
+            "y_labels": [
+              "8.8",
+              "8.2",
+              "7.6",
+              "6.9",
+              "6.3"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "everyday_upper_tones",
+          "group": "everyday",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "everyday_upper_tones",
+            "date": "2026-10-13",
+            "value": -21.0,
+            "display": "−21.0 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -21.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": -21.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -22.875,
+            "hi": -19.125,
+            "y_labels": [
+              "-19.1",
+              "-20.1",
+              "-21.0",
+              "-21.9",
+              "-22.9"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_loudness",
+          "group": "carried",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carried_loudness",
+            "date": "2026-10-13",
+            "value": -34.7,
+            "display": "−34.7 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -35.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": -34.7
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -37.6,
+            "hi": -32.6,
+            "y_labels": [
+              "-32.6",
+              "-33.9",
+              "-35.1",
+              "-36.4",
+              "-37.6"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_above_room",
+          "group": "carried",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carried_above_room",
+            "date": "2026-10-13",
+            "value": 41.5,
+            "display": "41.5 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 40.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": 41.5
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 38.5,
+            "hi": 43.5,
+            "y_labels": [
+              "43.5",
+              "42.2",
+              "41.0",
+              "39.8",
+              "38.5"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_pitch",
+          "group": "carried",
+          "unit": "Hz",
+          "dp": 0,
+          "latest": {
+            "key": "carried_pitch",
+            "date": "2026-10-13",
+            "value": 136.85,
+            "display": "137 Hz",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 135.7
+            },
+            {
+              "date": "2026-10-13",
+              "value": 136.85
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 123.775,
+            "hi": 148.775,
+            "y_labels": [
+              "149",
+              "143",
+              "136",
+              "130",
+              "124"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_pitch_movement",
+          "group": "carried",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "carried_pitch_movement",
+            "date": "2026-10-13",
+            "value": 2.6,
+            "display": "2.6 semitones",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 2.6
+            },
+            {
+              "date": "2026-10-13",
+              "value": 2.6
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.975,
+            "hi": 3.225,
+            "y_labels": [
+              "3.2",
+              "2.9",
+              "2.6",
+              "2.3",
+              "2.0"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_clarity",
+          "group": "carried",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carried_clarity",
+            "date": "2026-10-13",
+            "value": 8.6,
+            "display": "8.6 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 8.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": 8.6
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 7.3,
+            "hi": 9.8,
+            "y_labels": [
+              "9.8",
+              "9.2",
+              "8.6",
+              "7.9",
+              "7.3"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "carried_upper_tones",
+          "group": "carried",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "carried_upper_tones",
+            "date": "2026-10-13",
+            "value": -16.8,
+            "display": "−16.8 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -17.1
+            },
+            {
+              "date": "2026-10-13",
+              "value": -16.8
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -18.825,
+            "hi": -15.075,
+            "y_labels": [
+              "-15.1",
+              "-16.0",
+              "-17.0",
+              "-17.9",
+              "-18.8"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_loudness",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_loudness",
+            "date": "2026-10-13",
+            "value": -38.0,
+            "display": "−38.0 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -38.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": -38.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -40.5,
+            "hi": -35.5,
+            "y_labels": [
+              "-35.5",
+              "-36.8",
+              "-38.0",
+              "-39.2",
+              "-40.5"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_pitch",
+          "group": "vowel",
+          "unit": "Hz",
+          "dp": 0,
+          "latest": {
+            "key": "vowel_pitch",
+            "date": "2026-10-13",
+            "value": 117.0,
+            "display": "117 Hz",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 116.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": 117.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 104.0,
+            "hi": 129.0,
+            "y_labels": [
+              "129",
+              "123",
+              "116",
+              "110",
+              "104"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_clarity",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_clarity",
+            "date": "2026-10-13",
+            "value": 11.2,
+            "display": "11.2 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 11.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": 11.2
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 9.85,
+            "hi": 12.35,
+            "y_labels": [
+              "12.3",
+              "11.7",
+              "11.1",
+              "10.5",
+              "9.8"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_hnr",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_hnr",
+            "date": "2026-10-13",
+            "value": 19.0,
+            "display": "19.0 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 19.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": 19.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 17.125,
+            "hi": 20.875,
+            "y_labels": [
+              "20.9",
+              "19.9",
+              "19.0",
+              "18.1",
+              "17.1"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_upper_tones",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_upper_tones",
+            "date": "2026-10-13",
+            "value": -23.0,
+            "display": "−23.0 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": -23.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -24.875,
+            "hi": -21.125,
+            "y_labels": [
+              "-21.1",
+              "-22.1",
+              "-23.0",
+              "-23.9",
+              "-24.9"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "vowel_lowest_tone",
+          "group": "vowel",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "vowel_lowest_tone",
+            "date": "2026-10-13",
+            "value": 4.5,
+            "display": "4.5 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 4.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": 4.5
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 2.625,
+            "hi": 6.375,
+            "y_labels": [
+              "6.4",
+              "5.4",
+              "4.5",
+              "3.6",
+              "2.6"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "glide_kept",
+          "group": "pronunciation",
+          "unit": "%",
+          "dp": 0,
+          "latest": {
+            "key": "glide_kept",
+            "date": "2026-10-13",
+            "value": 60.0,
+            "display": "60%",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 55.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": 60.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 45.0,
+            "hi": 70.0,
+            "y_labels": [
+              "70",
+              "64",
+              "58",
+              "51",
+              "45"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "words_movement",
+          "group": "pronunciation",
+          "unit": "Bark",
+          "dp": 2,
+          "latest": {
+            "key": "words_movement",
+            "date": "2026-10-13",
+            "value": 0.55,
+            "display": "0.55 Bark",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 0.6
+            },
+            {
+              "date": "2026-10-13",
+              "value": 0.55
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 0.2625,
+            "hi": 0.8875,
+            "y_labels": [
+              "0.89",
+              "0.73",
+              "0.57",
+              "0.42",
+              "0.26"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "hum_pitch",
+          "group": "melody",
+          "unit": "Hz",
+          "dp": 0,
+          "latest": {
+            "key": "hum_pitch",
+            "date": "2026-10-13",
+            "value": 112.0,
+            "display": "112 Hz",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 112.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": 112.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 99.5,
+            "hi": 124.5,
+            "y_labels": [
+              "124",
+              "118",
+              "112",
+              "106",
+              "100"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "question_end",
+          "group": "melody",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "question_end",
+            "date": "2026-10-13",
+            "value": 3.7,
+            "display": "+3.7 semitones",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 3.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": 3.7
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 2.35,
+            "hi": 4.85,
+            "y_labels": [
+              "4.8",
+              "4.2",
+              "3.6",
+              "3.0",
+              "2.4"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "question_start",
+          "group": "melody",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "question_start",
+            "date": "2026-10-13",
+            "value": 2.5,
+            "display": "+2.5 semitones",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 2.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": 2.5
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.25,
+            "hi": 3.75,
+            "y_labels": [
+              "3.8",
+              "3.1",
+              "2.5",
+              "1.9",
+              "1.2"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "answer_end",
+          "group": "melody",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "answer_end",
+            "date": "2026-10-13",
+            "value": -2.5,
+            "display": "−2.5 semitones",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -2.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": -2.5
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -3.75,
+            "hi": -1.25,
+            "y_labels": [
+              "-1.2",
+              "-1.9",
+              "-2.5",
+              "-3.1",
+              "-3.8"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "answer_start",
+          "group": "melody",
+          "unit": "semitones",
+          "dp": 1,
+          "latest": {
+            "key": "answer_start",
+            "date": "2026-10-13",
+            "value": 1.5,
+            "display": "+1.5 semitones",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 1.5
+            },
+            {
+              "date": "2026-10-13",
+              "value": 1.5
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 0.25,
+            "hi": 2.75,
+            "y_labels": [
+              "2.8",
+              "2.1",
+              "1.5",
+              "0.9",
+              "0.2"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        }
+      ],
+      "throat": [
+        {
+          "date": "2026-10-13",
+          "answer": "easy"
+        }
+      ]
+    }
+  ]
+}

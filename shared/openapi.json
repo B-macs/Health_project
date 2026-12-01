@@ -9308,6 +9308,64 @@
         "title": "VoiceAnswerOut",
         "type": "object"
       },
+      "VoiceAxis": {
+        "properties": {
+          "hi": {
+            "title": "Hi",
+            "type": "number"
+          },
+          "lo": {
+            "title": "Lo",
+            "type": "number"
+          },
+          "x_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "X Labels",
+            "type": "array"
+          },
+          "y_labels": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Y Labels",
+            "type": "array"
+          }
+        },
+        "required": [
+          "lo",
+          "hi",
+          "y_labels",
+          "x_labels"
+        ],
+        "title": "VoiceAxis",
+        "type": "object"
+      },
+      "VoiceBand": {
+        "description": "The owner's own range of one figure, from its first five days.",
+        "properties": {
+          "centre": {
+            "title": "Centre",
+            "type": "number"
+          },
+          "high": {
+            "title": "High",
+            "type": "number"
+          },
+          "low": {
+            "title": "Low",
+            "type": "number"
+          }
+        },
+        "required": [
+          "centre",
+          "low",
+          "high"
+        ],
+        "title": "VoiceBand",
+        "type": "object"
+      },
       "VoiceBaseline": {
         "description": "Days with a complete check in today's language, against the days the\nowner's own noise band needs. Each language has its own count.",
         "properties": {
@@ -9423,6 +9481,54 @@
         "title": "VoiceCapture",
         "type": "object"
       },
+      "VoiceCard": {
+        "description": "The newest check day with the voice carrying, for Home.",
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/VoiceBaseline"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "figures": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceFigure"
+            },
+            "title": "Figures",
+            "type": "array"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "throat": {
+            "anyOf": [
+              {
+                "enum": [
+                  "easy",
+                  "slightly_tight",
+                  "tight"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Throat"
+          }
+        },
+        "required": [
+          "date",
+          "language",
+          "figures",
+          "baseline",
+          "throat"
+        ],
+        "title": "VoiceCard",
+        "type": "object"
+      },
       "VoiceCheckOut": {
         "properties": {
           "about_minutes": {
@@ -9488,6 +9594,238 @@
           "about_minutes"
         ],
         "title": "VoiceCheckOut",
+        "type": "object"
+      },
+      "VoiceFigure": {
+        "description": "One number of one check, as the screen shows it.",
+        "properties": {
+          "against_range": {
+            "anyOf": [
+              {
+                "enum": [
+                  "usual",
+                  "higher",
+                  "lower"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Against Range"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "display": {
+            "title": "Display",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "key",
+          "date",
+          "value",
+          "display",
+          "against_range"
+        ],
+        "title": "VoiceFigure",
+        "type": "object"
+      },
+      "VoiceLanguageResults": {
+        "properties": {
+          "baseline": {
+            "$ref": "#/components/schemas/VoiceBaseline"
+          },
+          "code": {
+            "title": "Code",
+            "type": "string"
+          },
+          "language": {
+            "title": "Language",
+            "type": "string"
+          },
+          "series": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceSeries"
+            },
+            "title": "Series",
+            "type": "array"
+          },
+          "throat": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceThroatDay"
+            },
+            "title": "Throat",
+            "type": "array"
+          }
+        },
+        "required": [
+          "code",
+          "language",
+          "baseline",
+          "series",
+          "throat"
+        ],
+        "title": "VoiceLanguageResults",
+        "type": "object"
+      },
+      "VoicePoint": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "value": {
+            "title": "Value",
+            "type": "number"
+          }
+        },
+        "required": [
+          "date",
+          "value"
+        ],
+        "title": "VoicePoint",
+        "type": "object"
+      },
+      "VoiceResultsOut": {
+        "properties": {
+          "card": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceCard"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "languages": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceLanguageResults"
+            },
+            "title": "Languages",
+            "type": "array"
+          }
+        },
+        "required": [
+          "date",
+          "card",
+          "languages"
+        ],
+        "title": "VoiceResultsOut",
+        "type": "object"
+      },
+      "VoiceSeries": {
+        "description": "One figure over the check days of one language.",
+        "properties": {
+          "axis": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceAxis"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "band": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceBand"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dp": {
+            "title": "Dp",
+            "type": "integer"
+          },
+          "end": {
+            "title": "End",
+            "type": "string"
+          },
+          "group": {
+            "enum": [
+              "carry",
+              "everyday",
+              "carried",
+              "vowel",
+              "pronunciation",
+              "melody"
+            ],
+            "title": "Group",
+            "type": "string"
+          },
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "latest": {
+            "$ref": "#/components/schemas/VoiceFigure"
+          },
+          "points": {
+            "items": {
+              "$ref": "#/components/schemas/VoicePoint"
+            },
+            "title": "Points",
+            "type": "array"
+          },
+          "since_baseline": {
+            "anyOf": [
+              {
+                "enum": [
+                  "no_change_yet",
+                  "higher",
+                  "lower"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Since Baseline"
+          },
+          "start": {
+            "title": "Start",
+            "type": "string"
+          },
+          "unit": {
+            "title": "Unit",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "group",
+          "unit",
+          "dp",
+          "latest",
+          "points",
+          "band",
+          "since_baseline",
+          "start",
+          "end",
+          "axis"
+        ],
+        "title": "VoiceSeries",
         "type": "object"
       },
       "VoiceTakeIn": {
@@ -9736,6 +10074,29 @@
           "answer"
         ],
         "title": "VoiceThroat",
+        "type": "object"
+      },
+      "VoiceThroatDay": {
+        "properties": {
+          "answer": {
+            "enum": [
+              "easy",
+              "slightly_tight",
+              "tight"
+            ],
+            "title": "Answer",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "answer"
+        ],
+        "title": "VoiceThroatDay",
         "type": "object"
       },
       "VolumeFull": {
@@ -15017,6 +15378,102 @@
           }
         },
         "summary": "Get Voice Check"
+      }
+    },
+    "/api/voice/results": {
+      "get": {
+        "operationId": "get_voice_results_api_voice_results_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Date"
+            }
+          },
+          {
+            "in": "query",
+            "name": "picked_on",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "format": "date",
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Picked On"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceResultsOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Voice Results"
       }
     },
     "/api/voice/takes": {

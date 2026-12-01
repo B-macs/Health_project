@@ -48,6 +48,7 @@ import { SleepArchScreen } from './screens/InsightsSleep'
 import { TrendsScreen } from './screens/InsightsTrends'
 import { WarningsScreen } from './screens/InsightsWarnings'
 import { StrengthScreen } from './screens/InsightsStrength'
+import { VoiceResultsScreen } from './screens/VoiceResults'
 import { Settings, THEMES } from './screens/Settings'
 import { OuraDone, ouraDoneResult } from './screens/OuraDone'
 import { Today } from './screens/Today'
@@ -68,7 +69,7 @@ const TABS: { key: Tab; path: string; icon: () => ReactElement }[] = [
 
 /** The tab an address belongs to: the detail screens are Today's. */
 export function tabOf(location: string): Tab {
-  if (['/readiness', '/sleep', '/strain'].includes(location)) return 'today'
+  if (['/readiness', '/sleep', '/strain', '/voice'].includes(location)) return 'today'
   if (location.startsWith('/training/')) return 'training'
   if (location.startsWith('/insights/')) return 'insights'
   if (location.startsWith('/settings/')) return 'settings'
@@ -250,6 +251,7 @@ function Shell(p: ShellProps) {
               <Route path="/readiness"><ReadinessScreen /></Route>
               <Route path="/sleep"><SleepScreen /></Route>
               <Route path="/strain"><StrainScreen /></Route>
+              <Route path="/voice"><VoiceResultsScreen /></Route>
               <Route path="/training"><TrainingTab /></Route>
               <Route path="/training/day"><TrainingTab extra="day" /></Route>
               <Route path="/training/daily"><TrainingTab extra="daily" /></Route>

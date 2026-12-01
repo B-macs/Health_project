@@ -8,6 +8,7 @@ import daily from './daily_fixture.json' with { type: 'json' }
 import egym from './egym_fixture.json' with { type: 'json' }
 import session from './session_fixture.json' with { type: 'json' }
 import voice from './voice_fixture.json' with { type: 'json' }
+import voiceResults from './voice_results_fixture.json' with { type: 'json' }
 
 type Schemas = components['schemas']
 
@@ -399,6 +400,14 @@ export function voiceTake(body: Schemas['VoiceTakeIn'], run: WeekRun, scenario: 
 }
 
 const base_kinds = () => (voice as Schemas['VoiceCheckOut']).takes.length
+
+/** The voice results for the card on Today and the Voice page (2026-12-01): the engine's own
+ *  answer over made-up checks (dev/voice_results_fixture.json, scripts/make_voice_fixture.py),
+ *  for the day asked; `voice_none` in the scenario answers a store with no check. */
+export function voiceResultsFor(day: string, scenario: ReadonlySet<string>): Schemas['VoiceResultsOut'] {
+  if (scenario.has('voice_none')) return { date: day, card: null, languages: [] }
+  return { ...(voiceResults as Schemas['VoiceResultsOut']), date: day }
+}
 
 const BANNER: Schemas['WeekBanner'] = {
   scheduled: 4, completed: 1, progress: 'normal', to_go: 2, streak_weeks: 2, streak_all_ultimate: false,

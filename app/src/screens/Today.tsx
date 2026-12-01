@@ -7,7 +7,9 @@
 // engine marks with a warning (fair) or an error (low).
 //
 // Every figure, word and sentence is the engine's (GET /api/today, /api/today/week and
-// /api/training/day), read cache-first: the last answer shows at once.
+// /api/training/day), read cache-first: the last answer shows at once. Under the sleep and
+// strain tiles, the voice card (2026-12-01, GET /api/voice/results; screens/VoiceResults.tsx):
+// how the voice carried on the newest check day, opening the Voice page.
 import { useEffect } from 'react'
 import type { components } from '../generated/api'
 import { localDay } from '../lib/api'
@@ -19,6 +21,7 @@ import { Freshness } from '../ui/Freshness'
 import { useSwipe } from '../ui/hooks'
 import { IconBack, IconForward } from '../ui/icons'
 import { Ring, dayOfMonth, longDate, narrowDay } from '../ui/parts'
+import { VoiceCard, useVoiceResults, type VoiceResults } from './VoiceResults'
 
 type Schemas = components['schemas']
 type TodayAnswer = Schemas['TodayOut']
@@ -132,8 +135,9 @@ export function Today() {
     if (answered && pick && answered !== pick.day) showDay(answeredToday ? null : answered)
   }, [answered, answeredToday, pick, showDay])
   const status = useCached<Status>(store, '/api/status', null, ctx)
+  const voice = useVoiceResults()
   return <TodayView view={view} week={week.data} plan={planForDay(plan.data, shownDay)} shownDay={shownDay}
-    notices={status.data?.notices ?? []} />
+    notices={status.data?.notices ?? []} voice={voice.data?.date === shownDay ? voice.data : undefined} />
 }
 
 /** The engine's sync notices (H21-H24): a dead Oura login is an alert, a failed step a caption. */
@@ -149,12 +153,14 @@ function Notices({ notices }: { notices: readonly Schemas['Notice'][] }) {
   )
 }
 
-export function TodayView({ view, week, plan, shownDay, notices = [] }: {
+export function TodayView({ view, week, plan, shownDay, notices = [], voice }: {
   view: View<TodayAnswer>
   week: WeekAnswer | undefined
   plan: DayPlan | undefined
   shownDay: string
   notices?: readonly Schemas['Notice'][]
+  /** The voice results for the day shown; no card while there is no answer for it. */
+  voice?: VoiceResults
 }) {
   const { showDay, go, reduced } = useApp()
   const t = view.data
@@ -224,6 +230,8 @@ export function TodayView({ view, week, plan, shownDay, notices = [] }: {
           )}
         </button>
       </section>
+
+      {voice && <VoiceCard data={voice} />}
 
       {plan && <Plan plan={plan} />}
     </div>

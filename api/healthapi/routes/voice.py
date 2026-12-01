@@ -6,7 +6,9 @@ where today's check stands. POST takes one recorded take, reads and judges
 it, and stores it with its sound when it passes; a rejected take stores
 nothing and the answer says why, so the phone asks for it again at once.
 POST /api/voice/answers stores the answer given at the end of a check ("Did
-your throat stay easy?"), one per check.
+your throat stay easy?"), one per check. GET /api/voice/results answers the
+voice card on Home and the Voice page from the stored takes, for the day Home
+shows (`date` and `picked_on`, as GET /api/today takes them).
 
 The caller's day comes from X-Local-Date (rebuild rule 3): a take belongs to
 the phone's day, never the server's. The take's id is the phone's: the same
@@ -20,13 +22,15 @@ from __future__ import annotations
 
 from datetime import date, datetime, timezone
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query
 
+from services import home, voice_results
 from services import voice_session as vs
 from services.repository import Repository
 
 from ..deps import get_repository, local_today
-from ..schemas_voice import VoiceAnswerIn, VoiceAnswerOut, VoiceCheckOut, VoiceTakeIn, VoiceTakeOut
+from ..schemas_voice import (VoiceAnswerIn, VoiceAnswerOut, VoiceCheckOut, VoiceResultsOut, VoiceTakeIn,
+                             VoiceTakeOut)
 
 router = APIRouter()
 
@@ -70,3 +74,14 @@ def post_voice_answer(
         )
     except vs.AnswerRefused as exc:
         raise HTTPException(status_code=422, detail=f"invalid_answer: {exc.code}") from None
+
+
+@router.get("/api/voice/results", response_model=VoiceResultsOut)
+def get_voice_results(
+    day: date | None = Query(default=None, alias="date"),
+    picked_on: date | None = Query(default=None),
+    today: date = Depends(local_today),
+    repo: Repository = Depends(get_repository),
+) -> dict:
+    shown, _before, _after = home.day_bounds(home.opening_day(day, picked_on, today), today)
+    return voice_results.results(repo, shown)

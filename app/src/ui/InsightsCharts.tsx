@@ -173,11 +173,13 @@ const dayNumber = (iso: string) => Date.parse(`${iso}T00:00:00Z`) / 86_400_000
 
 /** Dated readings inside a period: a line through each run the engine sends (a long gap
  *  is never bridged), a dot per reading, the latest haloed with its value. With no reading
- *  in the period (no scale either) the chart says so. */
-export function DatedLine({ runs, points, start, end, axis, dp, label, emptyWord }: {
+ *  in the period (no scale either) the chart says so. `band`, when the engine sends one, is
+ *  shaded behind the line (a voice figure's own range, 2026-12-01). */
+export function DatedLine({ runs, points, start, end, axis, dp, label, emptyWord, band }: {
   runs: readonly (readonly Dated[])[]; points: readonly Dated[]; start: string; end: string
   axis: { lo: number; hi: number; y_labels: readonly string[]; x_labels: readonly string[] } | null | undefined
   dp: number; label: string; emptyWord: string
+  band?: { low: number; high: number } | null
 }) {
   const lo = dayNumber(start)
   const span = Math.max(1, dayNumber(end) - lo)
@@ -193,6 +195,10 @@ export function DatedLine({ runs, points, start, end, axis, dp, label, emptyWord
   return (
     <svg className="ichart" viewBox={`0 0 ${W} ${H}`} role="img" aria-label={label}>
       <Frame yLabels={axis.y_labels} xLabels={axis.x_labels} />
+      {band && (
+        <rect className="ichart__band" x={LEFT} width={PW} y={yAt(band.high, axis)}
+          height={Math.max(0, yAt(band.low, axis) - yAt(band.high, axis))} />
+      )}
       {runs.filter((run) => run.length > 1).map((run, i) => (
         <polyline key={i} className="ichart__line" points={run.map((p) => `${xAt(p.date).toFixed(1)},${yAt(p.value, axis).toFixed(1)}`).join(' ')} />
       ))}
