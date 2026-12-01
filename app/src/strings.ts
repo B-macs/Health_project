@@ -1161,6 +1161,8 @@ export const S = {
       yoga: 'Yoga',
       outdoor: 'Outdoor activity',
       'heart-rate': 'Heart-rate match',
+      voice_take: 'Voice recording',
+      voice_answer: 'Voice check answer',
       test: 'Test save',
     } as Record<string, string>,
     check: 'Data check',
@@ -1312,6 +1314,16 @@ export const S = {
     doneWaiting: (n: number) => n === 1
       ? 'One recording waits on the phone. It is sent and checked when the phone is online.'
       : `${n} recordings wait on the phone. They are sent and checked when the phone is online.`,
+    // The question at the end of a check (2026-12-01; the owner: "Yes, add it"), with the
+    // voice app's own three answers. The engine keeps the answer beside the check.
+    throatQuestion: 'Did your throat stay easy?',
+    throatAnswers: {
+      easy: 'Easy, no tightness', slightly_tight: 'A little tight', tight: 'Tight or sore',
+    } as Record<string, string>,
+    throatSending: 'Sending your answer…',
+    throatKept: 'Your answer is kept with this check.',
+    throatHeld: 'Your answer is saved on the phone. It is sent when the phone is online.',
+    throatRefused: 'The engine did not take the answer. Choose it again.',
     done: 'Done',
     another: 'Do another check',
     needsEngine: 'The voice check loads from the engine. Open it again when the phone is online.',

@@ -6,9 +6,10 @@ import { HealthDB } from '../db/schema'
 import { drain, enqueue } from './outbox'
 import { ULID } from './ulid'
 import {
-  VOICE_TAKES, VOICE_TAKE_WRITE, answerFor, isoWithOffset, listStatus, nextTake, recorded, sendTake, sessionIdFor,
-  takeBody, takeSent, toRecordAgain, waitingCount,
-  type Local, type VoiceVerdict,
+  THROAT_ANSWERS, VOICE_ANSWERS, VOICE_ANSWER_WRITE, VOICE_TAKES, VOICE_TAKE_WRITE, answerFor, isoWithOffset, listStatus,
+  nextTake, recorded, sendAnswer, sendTake, sessionIdFor, takeBody, takeSent, throatQuestion, throatView, toRecordAgain,
+  waitingCount, writeState,
+  type Local, type ThroatSent, type VoiceCheck, type VoiceVerdict,
 } from './voice'
 import type { Take } from './recorder'
 
@@ -215,5 +216,71 @@ describe('the check’s id', () => {
     fx.voiceTake({ session_id: 'check-00000001', take_id: 'take-00000001', kind: 'room', audio_wav_base64: 'AAAA' }, run, new Set())
     expect(sessionIdFor(fx.voiceCheck(LOCAL, run), 'minted-1')).toBe('check-00000001')
     expect(sessionIdFor(undefined, 'minted-1')).toBe('minted-1')
+  })
+})
+
+describe('the question at the end of a check', () => {
+  const T0 = new Date('2026-12-01T17:40:00Z')
+  const done = (throat: VoiceCheck['throat']): VoiceCheck => ({ ...check(), done: true, session_id: null, throat })
+
+  it('has the voice app’s three answers, in its order', () => {
+    expect(THROAT_ANSWERS).toEqual(['easy', 'slightly_tight', 'tight'])
+  })
+
+  it('is not asked by an engine from before it, nor from an answer kept from then', () => {
+    expect(throatQuestion(undefined, 'visit-1', false)).toBeNull()
+    const old: Partial<VoiceCheck> = { ...check() }
+    delete old.throat
+    expect(throatQuestion(old as VoiceCheck, 'visit-1', false)).toBeNull()
+  })
+
+  it('is about the engine’s finished check, with the answer the engine has', () => {
+    expect(throatQuestion(done({ session_id: 'check-1', answer: null }), 'visit-1', false))
+      .toEqual({ sessionId: 'check-1', stored: null })
+    expect(throatQuestion(done({ session_id: 'check-1', answer: 'tight' }), 'visit-1', false))
+      .toEqual({ sessionId: 'check-1', stored: 'tight' })
+  })
+
+  it('is about this visit’s check while the engine has not finished it: its takes may be on their way', () => {
+    expect(throatQuestion(check(), 'visit-1', false)).toEqual({ sessionId: 'visit-1', stored: null })
+  })
+
+  it('after "Do another check" is about the new check, never the one before it', () => {
+    expect(throatQuestion(done({ session_id: 'check-1', answer: 'easy' }), 'visit-2', true))
+      .toEqual({ sessionId: 'visit-2', stored: null })
+    expect(throatQuestion(done({ session_id: 'visit-2', answer: 'tight' }), 'visit-2', true))
+      .toEqual({ sessionId: 'visit-2', stored: 'tight' })
+  })
+
+  it('goes into the outbox behind the takes, with the check’s id and the phone’s own clock', async () => {
+    const store = new HealthDB(`voice-${Math.random()}`)
+    await sendTake(store, 'check-1', 'room', take, T0)
+    const outboxId = await sendAnswer(store, 'check-1', 'slightly_tight', T0)
+    const rows = await store.outbox.orderBy('seq').toArray()
+    expect(rows.map((r) => r.kind)).toEqual([VOICE_TAKE_WRITE, VOICE_ANSWER_WRITE])
+    expect(rows[1]).toMatchObject({ id: outboxId, method: 'POST', path: VOICE_ANSWERS, state: 'waiting' })
+    expect(rows[1].body).toEqual({ session_id: 'check-1', throat: 'slightly_tight', answered_at: isoWithOffset(T0) })
+    expect(await writeState(store, outboxId, T0)).toBe('on_its_way')
+  })
+
+  it('shows an answer as kept only once the engine has it', () => {
+    const sent: ThroatSent = { sessionId: 'check-1', throat: 'easy', outboxId: 'o-1' }
+    const asked = { sessionId: 'check-1', stored: null }
+    expect(throatView(asked, null, undefined)).toEqual({ chosen: null, line: null })
+    expect(throatView(asked, sent, 'on_its_way')).toEqual({ chosen: 'easy', line: 'sending' })
+    expect(throatView(asked, sent, 'answered')).toEqual({ chosen: 'easy', line: 'sending' })
+    expect(throatView({ ...asked, stored: 'easy' }, sent, 'answered')).toEqual({ chosen: 'easy', line: 'kept' })
+    expect(throatView({ ...asked, stored: 'tight' }, null, undefined)).toEqual({ chosen: 'tight', line: 'kept' })
+  })
+
+  it('says an answer waits on the phone after a failed try, and drops a refused one', () => {
+    const sent: ThroatSent = { sessionId: 'check-1', throat: 'tight', outboxId: 'o-1' }
+    expect(throatView({ sessionId: 'check-1', stored: null }, sent, 'kept')).toEqual({ chosen: 'tight', line: 'held' })
+    expect(throatView({ sessionId: 'check-1', stored: 'easy' }, sent, 'refused')).toEqual({ chosen: 'easy', line: 'refused' })
+  })
+
+  it('never shows an answer given about another check', () => {
+    const sent: ThroatSent = { sessionId: 'check-1', throat: 'tight', outboxId: 'o-1' }
+    expect(throatView({ sessionId: 'check-2', stored: null }, sent, 'on_its_way')).toEqual({ chosen: null, line: null })
   })
 })

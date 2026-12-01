@@ -26,6 +26,9 @@ What it pins:
   read against the check's "mm-hmm"; a take the engine cannot read is asked
   for again; a French check with its readings counts as a day and stays
   open for the pronunciation takes;
+- a finished check asks how the throat felt; the answer is kept with its
+  check, one per check, a later answer replaces the first, an answer about
+  no recording is refused, and the answer decides nothing;
 - the take's day is the phone's, and a check is never a training session;
 - the engine does not import Praat when it starts.
 """
@@ -37,6 +40,7 @@ import io
 import json
 import subprocess
 import sys
+import typing
 from datetime import date, timedelta
 from pathlib import Path
 
@@ -49,6 +53,7 @@ from fastapi.testclient import TestClient  # noqa: E402
 
 from healthapi.deps import get_repository  # noqa: E402
 from healthapi.main import create_app  # noqa: E402
+from healthapi.schemas_voice import ThroatAnswer  # noqa: E402
 from services import record_cache, supabase_store  # noqa: E402
 from services import voice_session as vs  # noqa: E402
 from services.voice import check_content as content  # noqa: E402
@@ -355,6 +360,72 @@ def test_a_complete_check_is_done_and_counts_one_day(env, takes):
     assert by_kind["reading_en"]["language"] == by_kind["reading_carried_en"]["language"] == "en"
     assert json.loads(by_kind["reading_carried_en"]["record"])["measured_as"] == "reading_carried"
     assert by_kind["reading_en"]["audio_object"].endswith("-reading_en.flac")
+
+
+# ── the question at the end of a check (2026-12-01) ─────────────────────────
+
+def _throat(answer: str = "easy", session: str = SESSION) -> dict:
+    return {"session_id": session, "throat": answer, "answered_at": f"{TODAY.isoformat()}T18:40:00+01:00"}
+
+
+def test_the_answers_are_the_voice_apps_own_three():
+    """The voice app's French ladder asks the same question with the same three
+    answers (EASE_OPTIONS), so an answer means the same thing in both."""
+    assert content.THROAT_ANSWERS == typing.get_args(ThroatAnswer) == ("easy", "slightly_tight", "tight")
+
+
+def test_a_finished_check_asks_how_the_throat_felt(env, takes):
+    kinds = content.kinds_for("en")
+    for kind in kinds[:-1]:
+        env.take(kind, takes[kind])
+    assert env.check()["throat"] is None
+    env.take(kinds[-1], takes[kinds[-1]])
+    body = env.check()
+    # The next recording starts a new check, so the finished one is named by the question.
+    assert body["done"] and body["session_id"] is None
+    assert body["throat"] == {"session_id": SESSION, "answer": None}
+
+
+def test_the_answer_is_kept_with_its_check_and_a_later_one_replaces_it(env, takes):
+    _whole_check(env, takes, "en", TODAY, SESSION)
+    r = env.call("post", "/api/voice/answers", _throat("slightly_tight"))
+    assert r.status_code == 200, r.text
+    assert r.json() == {"session_id": SESSION, "throat": "slightly_tight", "stored": True}
+    assert env.check()["throat"] == {"session_id": SESSION, "answer": "slightly_tight"}
+    env.call("post", "/api/voice/answers", _throat("slightly_tight"))
+    env.call("post", "/api/voice/answers", _throat("easy"))
+    [row] = env.store.select_all("voice_check_answers")
+    assert (row["session_id"], row["throat"], row["language"]) == (SESSION, "easy", "en")
+    assert (row["answered_on"], row["answered_at"]) == (TODAY.isoformat(), f"{TODAY.isoformat()}T18:40:00+01:00")
+    assert row["answer_version"] == content.ANSWER_VERSION
+    assert env.check()["throat"]["answer"] == "easy"
+
+
+def test_an_answer_given_the_next_day_is_kept_with_its_check(env, takes):
+    """A phone offline until the next day sends the answer then, on that day."""
+    _whole_check(env, takes, "en", TODAY, SESSION)
+    tomorrow = TODAY + timedelta(days=1)
+    assert env.call("post", "/api/voice/answers", _throat("tight"), local=tomorrow).status_code == 200
+    [row] = env.store.select_all("voice_check_answers")
+    assert row["answered_on"] == tomorrow.isoformat()
+    assert env.check()["throat"] == {"session_id": SESSION, "answer": "tight"}
+    assert env.check(local=tomorrow)["throat"] is None
+
+
+def test_an_answer_needs_a_check_and_one_of_the_three_answers(env, takes):
+    env.take("room", takes["room"])
+    unknown = env.call("post", "/api/voice/answers", _throat(session="01JDVOICECHECKNOTAKES0000"))
+    assert unknown.status_code == 422 and unknown.json()["error"] == "invalid_answer: unknown_check"
+    assert env.call("post", "/api/voice/answers", _throat("fine")).status_code == 422
+    assert env.call("post", "/api/voice/answers", _throat(), local=None).status_code == 400
+    assert env.store.select_all("voice_check_answers") == []
+
+
+def test_the_answer_decides_nothing(env, takes):
+    """A check without an answer counts as a day, and the turn moves on."""
+    _whole_check(env, takes, "en", TODAY, SESSION)
+    assert env.check()["baseline"]["days"] == 1
+    assert env.check(local=TODAY + timedelta(days=1))["baseline"]["language"] == "French"
 
 
 def test_a_check_in_progress_keeps_its_id_and_shows_what_is_recorded(env, takes):

@@ -321,6 +321,55 @@ def test_each_language_counts_its_own_days():
     assert vs._complete_days(rows, "de") == 1
 
 
+# ── the question at the end of a check (2026-12-01) ─────────────────────────
+
+class _Store:
+    """The two reads check_state makes, over made-up rows."""
+
+    def __init__(self, rows: list[dict], answers: list[dict] | None = None):
+        self.rows = [{**r, "status": "usable", "record": {"quality": {"warnings": [], "reasons": []}}} for r in rows]
+        self.answers = answers if answers is not None else []
+
+    def get_voice_takes(self) -> list[dict]:
+        return self.rows
+
+    def get_voice_check_answers(self) -> list[dict]:
+        return self.answers
+
+
+def test_the_question_waits_for_every_take_of_the_checks_plan():
+    """A French check counts as a day with its readings, and is asked about
+    only once its pronunciation takes are recorded too."""
+    day = date(2026, 12, 3)
+    earlier = _rows(("2026-12-02", "a", "08:00", EN))
+    readings = earlier + _rows(("2026-12-03", "b", "08:00", FR[:4]))
+    assert vs.check_state(_Store(readings), day)["throat"] is None
+    whole = earlier + _rows(("2026-12-03", "b", "08:00", FR))
+    assert vs.check_state(_Store(whole), day)["throat"] == {"session_id": "b", "answer": None}
+
+
+def test_the_question_is_about_the_days_newest_check_and_shows_its_own_answer():
+    day = date(2026, 12, 2)
+    rows = _rows(("2026-12-02", "a", "08:00", EN), ("2026-12-02", "c", "19:00", EN))
+    answers = [{"session_id": "a", "throat": "tight"}]
+    assert vs.check_state(_Store(rows, answers), day)["throat"] == {"session_id": "c", "answer": None}
+    answers.append({"session_id": "c", "throat": "easy"})
+    assert vs.check_state(_Store(rows, answers), day)["throat"] == {"session_id": "c", "answer": "easy"}
+
+
+def test_a_check_in_another_language_is_not_asked_about():
+    """The first content's German check is over and is not today's check."""
+    rows = _rows(("2026-12-01", "g", "10:00", GERMAN))
+    assert vs.check_state(_Store(rows), date(2026, 12, 1))["throat"] is None
+
+
+def test_the_question_s_answers_are_screen_free_words():
+    """The phone holds the words; the engine sends and stores the answer's
+    name, the voice app's own."""
+    assert content.THROAT_ANSWERS == ("easy", "slightly_tight", "tight")
+    assert all(re.fullmatch(r"[a-z_]+", answer) for answer in content.THROAT_ANSWERS)
+
+
 # ── the recorder's own report ───────────────────────────────────────────────
 
 def test_a_confirmed_raw_take_has_nothing_against_it():

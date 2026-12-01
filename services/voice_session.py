@@ -69,6 +69,16 @@ THE DAY IS THE PHONE'S (rebuild rule 3). `today` and the take's own day come
 from the caller; nothing here reads a clock. `now` is the instant the route
 read, used only to stamp the row.
 
+A CHECK ENDS WITH A QUESTION (the owner, 2026-12-01, asked whether each
+check should end with "Did your throat stay easy?": "Yes, add it"). Once
+today's check holds every take of its plan, the answer names it (`throat`:
+its id and the answer given, or none yet), because the next recording
+starts a new check and the finished one's id is no longer `session_id`. The
+answers are the voice app's own three (check_content.THROAT_ANSWERS). One
+answer per check, kept beside its recordings (voice_check_answers); a later
+answer about the same check replaces the first. It decides nothing: a check
+counts, and the turn moves on, with an answer or without one.
+
 NOTHING HERE COUNTS AS TRAINING. A voice check is not a session: it is in no
 training table, so strain, the load ratio, logged days and the failed-week
 rule never see it.
@@ -117,6 +127,11 @@ class TakeRefused(ValueError):
     def __init__(self, code: str):
         super().__init__(code)
         self.code = code
+
+
+class AnswerRefused(TakeRefused):
+    """An answer at the end of a check that cannot be stored: not one of the
+    answers, or about a check with no stored take."""
 
 
 def audio_object_name(captured_on: str, session_id: str, take_id: str, kind: str) -> str:
@@ -236,7 +251,12 @@ def check_state(repo, today: date) -> dict:
     them is still open on its day; it has already counted as a baseline day
     and has moved the turn on.
 
-    `baseline` counts the days of today's language only, and names it."""
+    `baseline` counts the days of today's language only, and names it.
+
+    `throat` is the question at the end of today's check: once the check holds
+    every take of its plan, its id and the answer given about it (null while
+    none is); null while the check is not finished, and after a check in
+    another language."""
     rows = repo.get_voice_takes()
     todays = _takes_on(rows, today)
     session_id = _latest_session(todays)
@@ -251,6 +271,10 @@ def check_state(repo, today: date) -> dict:
         stored = {}
     done = set(stored) >= {take["kind"] for take in takes}
     finished = done or other
+    throat = None
+    if done:
+        given = next((a for a in repo.get_voice_check_answers() if a["session_id"] == session_id), None)
+        throat = {"session_id": session_id, "answer": given["throat"] if given else None}
     return {
         "date": today.isoformat(),
         "session_id": None if finished else session_id,
@@ -261,6 +285,7 @@ def check_state(repo, today: date) -> dict:
                      "language": content.READINGS[language]["name"]},
         "content_version": content.CONTENT_VERSION,
         "about_minutes": content.ABOUT_MINUTES[language],
+        "throat": throat,
     }
 
 
@@ -427,3 +452,30 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
     }
     repo.save_voice_take(row)
     return _answer(row, stored=True, already=False)
+
+
+def answer_check(repo, *, today: date, now: datetime, session_id: str, throat: str,
+                 answered_at: str | None) -> dict:
+    """Store the answer given at the end of a check: how the throat felt during it.
+
+    Refused (AnswerRefused) when the answer is not one of
+    check_content.THROAT_ANSWERS, or when no take is stored under the check's
+    id: an answer belongs to recordings. The phone's outbox sends in order, so
+    the check's takes reach the engine before its answer. `today` is the day
+    the answer was given (the phone's), which may be later than the check's
+    own day when the phone was offline. A later answer about the same check
+    replaces the first, and the same answer sent twice is one row."""
+    if throat not in content.THROAT_ANSWERS:
+        raise AnswerRefused("unknown_answer")
+    if not session_id:
+        raise AnswerRefused("answer_without_check")
+    takes = [r for r in repo.get_voice_takes() if r["session_id"] == session_id]
+    if not takes:
+        raise AnswerRefused("unknown_check")
+    languages = [r["language"] for r in takes if r["language"]]
+    repo.save_voice_check_answer({
+        "session_id": session_id, "answered_on": today.isoformat(), "answered_at": answered_at,
+        "language": languages[-1] if languages else None, "throat": throat,
+        "answer_version": content.ANSWER_VERSION, "stored_at": now.isoformat(timespec="seconds"),
+    })
+    return {"session_id": session_id, "throat": throat, "stored": True}

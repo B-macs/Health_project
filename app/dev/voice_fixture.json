@@ -67,5 +67,6 @@
     "language": "English"
   },
   "content_version": "voice_check_content_v5",
-  "about_minutes": 3
+  "about_minutes": 3,
+  "throat": null
 }

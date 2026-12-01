@@ -1,9 +1,12 @@
-"""GET /api/voice/check and POST /api/voice/takes: the voice check (services/voice_session.py).
+"""GET /api/voice/check, POST /api/voice/takes and POST /api/voice/answers: the voice check
+(services/voice_session.py).
 
 GET answers what a check asks for (the takes in order, with their words) and
 where today's check stands. POST takes one recorded take, reads and judges
 it, and stores it with its sound when it passes; a rejected take stores
 nothing and the answer says why, so the phone asks for it again at once.
+POST /api/voice/answers stores the answer given at the end of a check ("Did
+your throat stay easy?"), one per check.
 
 The caller's day comes from X-Local-Date (rebuild rule 3): a take belongs to
 the phone's day, never the server's. The take's id is the phone's: the same
@@ -23,7 +26,7 @@ from services import voice_session as vs
 from services.repository import Repository
 
 from ..deps import get_repository, local_today
-from ..schemas_voice import VoiceCheckOut, VoiceTakeIn, VoiceTakeOut
+from ..schemas_voice import VoiceAnswerIn, VoiceAnswerOut, VoiceCheckOut, VoiceTakeIn, VoiceTakeOut
 
 router = APIRouter()
 
@@ -52,3 +55,18 @@ def post_voice_take(
         )
     except vs.TakeRefused as exc:
         raise HTTPException(status_code=422, detail=f"invalid_take: {exc.code}") from None
+
+
+@router.post("/api/voice/answers", response_model=VoiceAnswerOut)
+def post_voice_answer(
+    body: VoiceAnswerIn,
+    today: date = Depends(local_today),
+    repo: Repository = Depends(get_repository),
+) -> dict:
+    try:
+        return vs.answer_check(
+            repo, today=today, now=datetime.now(timezone.utc), session_id=body.session_id,
+            throat=body.throat, answered_at=body.answered_at,
+        )
+    except vs.AnswerRefused as exc:
+        raise HTTPException(status_code=422, detail=f"invalid_answer: {exc.code}") from None

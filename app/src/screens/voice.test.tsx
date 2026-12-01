@@ -26,6 +26,7 @@ const nothing = () => undefined
 function body(over: Partial<VoiceBodyProps> = {}): string {
   const props: VoiceBodyProps = {
     check: fx.voiceCheck(LOCAL, fx.newRun()), local: {}, phase: { at: 'ready' }, loading: false,
+    throat: null, onThroat: nothing,
     onRecord: nothing, onStop: nothing, onKeep: nothing, onAgain: nothing, onGoOn: nothing, onDone: nothing, onAnother: nothing,
     ...over,
   }
@@ -279,6 +280,50 @@ describe('the voice check when every recording is recorded', () => {
     expect(S.voice.range(2, 5, 'French')).toBe('French: day 2 of 5 for your own normal range')
     expect(S.voice.range(5, 5, 'English')).toBe('English: your own normal range is set (5 days)')
     expect(S.voice.range(1, 5, null)).toBe('Day 1 of 5 for your own normal range')
+  })
+})
+
+describe('the question at the end of a check', () => {
+  const all = () => usable(KINDS)
+  const pressed = (html: string) =>
+    [...html.matchAll(/aria-pressed="true"[^>]*data-testid="voice-throat-([a-z_]+)"/g)].map((m) => m[1])
+
+  it('asks how the throat felt, with the voice app’s three answers and none chosen', () => {
+    const html = body({ local: all(), throat: { chosen: null, line: null } })
+    expect(html).toMatch(/data-testid="voice-throat"/)
+    expect(text(html)).toContain(S.voice.throatQuestion)
+    for (const answer of ['easy', 'slightly_tight', 'tight']) {
+      expect(html).toContain(`data-testid="voice-throat-${answer}"`)
+      expect(text(html)).toContain(S.voice.throatAnswers[answer])
+    }
+    expect(pressed(html)).toEqual([])
+    expect(html).not.toMatch(/data-testid="voice-throat-line"/)
+  })
+
+  it('shows the answer chosen, and says when it is kept', () => {
+    const html = body({ local: all(), throat: { chosen: 'slightly_tight', line: 'kept' } })
+    expect(pressed(html)).toEqual(['slightly_tight'])
+    expect(text(html)).toContain(S.voice.throatKept)
+  })
+
+  it('never calls an answer kept while it is on its way or waits on the phone', () => {
+    const sending = body({ local: all(), throat: { chosen: 'easy', line: 'sending' } })
+    expect(text(sending)).toContain(S.voice.throatSending)
+    expect(text(sending)).not.toContain(S.voice.throatKept)
+    const held = body({ local: all(), throat: { chosen: 'easy', line: 'held' } })
+    expect(text(held)).toContain(S.voice.throatHeld)
+    expect(text(held)).not.toContain(S.voice.throatKept)
+  })
+
+  it('asks again when the engine did not take the answer', () => {
+    const html = body({ local: all(), throat: { chosen: null, line: 'refused' } })
+    expect(text(html)).toContain(S.voice.throatRefused)
+    expect(pressed(html)).toEqual([])
+  })
+
+  it('is not on the page while recordings are still to do, nor when the engine does not ask it', () => {
+    expect(body({ throat: { chosen: null, line: null } })).not.toMatch(/data-testid="voice-throat"/)
+    expect(body({ local: all(), throat: null })).not.toMatch(/data-testid="voice-throat"/)
   })
 })
 

@@ -25,6 +25,10 @@
 //   read the room's answer as the verdict of the "aah" recorded after it).
 // - The recorder itself is lib/recorder.ts. The sound level bar is a picture of the samples,
 //   not a judgement.
+// - A check ends with a question, "Did your throat stay easy?" (2026-12-01; the owner: "Yes,
+//   add it"), with the voice app's own three answers. The answer goes through the outbox
+//   behind the check's takes, and is shown as kept only once the engine has it. It decides
+//   nothing: the check counts with or without it.
 // - A voice check is not training: it never marks a day trained and never counts in strain.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
@@ -34,8 +38,10 @@ import { useCached } from '../lib/cache'
 import { RecorderError, startRecording, type RecorderFault, type Recording } from '../lib/recorder'
 import { ulid } from '../lib/ulid'
 import {
-  VOICE_CHECK, listStatus, nextTake, sendTake, sessionIdFor, takeSent, toRecordAgain, waitingCount,
-  type Local, type TakeKind, type TakeSent, type VoiceCheck, type VoiceTakePlan, type VoiceVerdict, type Waiting,
+  THROAT_ANSWERS, VOICE_CHECK, listStatus, nextTake, sendAnswer, sendTake, sessionIdFor, takeSent, throatQuestion,
+  throatView, toRecordAgain, waitingCount, writeState,
+  type Local, type TakeKind, type TakeSent, type ThroatAnswer, type ThroatLine, type ThroatSent, type VoiceCheck,
+  type VoiceTakePlan, type VoiceVerdict, type Waiting,
 } from '../lib/voice'
 import { S } from '../strings'
 import { Freshness } from '../ui/Freshness'
@@ -145,11 +151,46 @@ function TakeList({ check, local }: { check: VoiceCheck; local: Local }) {
   )
 }
 
+/** The question at the end of the check as the page shows it: the answer shown as chosen,
+ *  and the line under it (lib: throatView). */
+export interface ThroatShown {
+  chosen: ThroatAnswer | null
+  line: ThroatLine
+}
+
+function Throat({ shown, onAnswer }: { shown: ThroatShown; onAnswer: (answer: ThroatAnswer) => void }) {
+  return (
+    <section className="card group" data-testid="voice-throat">
+      <h3 className="voice__title">{S.voice.throatQuestion}</h3>
+      <div className="group">
+        {THROAT_ANSWERS.map((answer) => (
+          <button
+            key={answer}
+            className={`btn btn--gym ${shown.chosen === answer ? 'btn--primary' : 'btn--glass'}`}
+            aria-pressed={shown.chosen === answer}
+            data-testid={`voice-throat-${answer}`}
+            onClick={() => onAnswer(answer)}
+          >
+            {S.voice.throatAnswers[answer]}
+          </button>
+        ))}
+      </div>
+      {shown.line === 'sending' && <p className="caption sending" data-testid="voice-throat-line"><Spinner />{S.voice.throatSending}</p>}
+      {shown.line === 'kept' && <p className="caption" data-testid="voice-throat-line">{S.voice.throatKept}</p>}
+      {shown.line === 'held' && <p className="note" data-testid="voice-throat-line">{S.voice.throatHeld}</p>}
+      {shown.line === 'refused' && <p className="alert" data-testid="voice-throat-line">{S.voice.throatRefused}</p>}
+    </section>
+  )
+}
+
 export interface VoiceBodyProps {
   check: VoiceCheck | undefined
   local: Local
   phase: Phase
   loading: boolean
+  /** The question at the end of the check; null when it is not asked. */
+  throat: ThroatShown | null
+  onThroat: (answer: ThroatAnswer) => void
   onRecord: () => void
   onStop: () => void
   onKeep: () => void
@@ -242,6 +283,7 @@ export function VoiceCheckBody(p: VoiceBodyProps) {
           <p className="caption" data-testid="voice-done-line">{waiting > 0 ? S.voice.doneWaiting(waiting) : S.voice.doneLine}</p>
           <p className="note">{S.voice.range(check.baseline.days, check.baseline.needed, check.baseline.language)}</p>
         </section>
+        {p.throat && <Throat shown={p.throat} onAnswer={p.onThroat} />}
         <TakeList check={check} local={local} />
         <div className="pair">
           <button className="btn btn--glass btn--gym" data-testid="voice-another" onClick={p.onAnother}>{S.voice.another}</button>
@@ -295,6 +337,7 @@ export function VoiceCheckScreen() {
   const [local, setLocal] = useState<Local>({})
   const [waiting, setWaiting] = useState<WaitingTakes>({})
   const [phase, setPhase] = useState<Phase>({ at: 'ready' })
+  const [throatSent, setThroatSent] = useState<ThroatSent | null>(null)
   const recording = useRef<Recording | null>(null)
   const started = useRef(0)
   const current = useRef<VoiceTakePlan | null>(null)
@@ -303,6 +346,12 @@ export function VoiceCheckScreen() {
     ? { ...engine, session_id: null, done: false, takes: engine.takes.map((t) => ({ ...t, status: 'to_record' as const, warnings: [], take_id: null })) }
     : engine
   const sessionId = sessionIdFor(check, minted)
+  const question = throatQuestion(engine, sessionId, another)
+  // Where the answer given in this visit stands, by its outbox item.
+  const throatState = useLiveQuery(
+    async () => (throatSent ? writeState(store, throatSent.outboxId) : undefined),
+    [store, throatSent],
+  )
   // Where every waiting recording stands, by its outbox item: an answer is read only
   // against the item it was sent as.
   const news = useLiveQuery(async () => {
@@ -385,6 +434,21 @@ export function VoiceCheckScreen() {
     }
   }, [news, waiting, phase, readAgain])
 
+  // The engine took the answer: read the check again, so the answer shows as kept. Once per
+  // answer, whatever the read itself changes.
+  const reread = useRef<string | null>(null)
+  useEffect(() => {
+    if (!throatSent || throatState !== 'answered' || reread.current === throatSent.outboxId) return
+    reread.current = throatSent.outboxId
+    readAgain()
+  }, [throatSent, throatState, readAgain])
+
+  const answerThroat = async (throat: ThroatAnswer) => {
+    if (!question) return
+    const outboxId = await sendAnswer(store, question.sessionId, throat)
+    setThroatSent({ sessionId: question.sessionId, throat, outboxId })
+  }
+
   // No answer and no failed try: the recording stays in the outbox, and the page goes on.
   const checking = phase.at === 'checking' ? phase.kind : null
   useEffect(() => {
@@ -406,6 +470,8 @@ export function VoiceCheckScreen() {
       <Freshness view={view} />
       <VoiceCheckBody
         check={check} local={local} phase={phase} loading={view.state === 'loading'}
+        throat={question ? throatView(question, throatSent, throatState) : null}
+        onThroat={(answer) => void answerThroat(answer)}
         onRecord={() => void record()} onStop={() => void stop()}
         onKeep={() => setPhase({ at: 'ready' })}
         // A stored (limited) recording counts as recorded; recording it again makes it to do.
@@ -419,6 +485,7 @@ export function VoiceCheckScreen() {
           setMinted(ulid())
           setLocal({})
           setWaiting({})
+          setThroatSent(null)
           setAnother(true)
           setPhase({ at: 'ready' })
         }}

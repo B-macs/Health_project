@@ -330,12 +330,14 @@ export interface VoiceRun {
   stored: Record<string, { take_id: string; status: 'usable' | 'limited'; warnings: string[] }>
   answered: Record<string, Schemas['VoiceTakeOut']>
   rejectedOnce: boolean
+  /** The answers to "Did your throat stay easy?", by check (2026-12-01). */
+  throat: Record<string, Schemas['VoiceAnswerIn']['throat']>
 }
 
 export const newRun = (): WeekRun => ({
   applied: [], swaps: [], carry: false, shift: false, redo: false, flare: false, reasons: {}, yoga: {},
   outdoor: {}, flexStep: null, flexFinished: false, syncedAt: null, eveningSwaps: [],
-  voice: { session: null, stored: {}, answered: {}, rejectedOnce: false },
+  voice: { session: null, stored: {}, answered: {}, rejectedOnce: false, throat: {} },
 })
 
 // ── The voice check (2026-11-30) ─────────────────────────────────────────────
@@ -349,10 +351,21 @@ export function voiceCheck(local: string, run: WeekRun): Schemas['VoiceCheckOut'
     return stored ? { ...take, status: stored.status, warnings: stored.warnings, take_id: stored.take_id } : take
   })
   const done = takes.every((take) => take.status !== 'to_record')
+  const session = run.voice.session
   return {
-    ...base, date: local, takes, done, session_id: done ? null : run.voice.session,
+    ...base, date: local, takes, done, session_id: done ? null : session,
     baseline: { ...base.baseline, days: done ? 1 : 0 },
+    // The question at the end of a check: asked about the finished check, as the engine asks it.
+    throat: done && session ? { session_id: session, answer: run.voice.throat[session] ?? null } : null,
   }
+}
+
+/** The answer at the end of a check, as the engine keeps it: one per check, a later one
+ *  replacing the first; refused for a check with no recording, as the engine refuses it. */
+export function voiceAnswer(body: Schemas['VoiceAnswerIn'], run: WeekRun): Schemas['VoiceAnswerOut'] | null {
+  if (body.session_id !== run.voice.session) return null
+  run.voice.throat[body.session_id] = body.throat
+  return { session_id: body.session_id, throat: body.throat, stored: true }
 }
 
 export const VOICE_WARNING = 'the phone did not confirm that its voice processing was off, '

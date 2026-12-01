@@ -6889,6 +6889,18 @@ class Repository:
         stored = {**row, "record": json.dumps(row["record"], allow_nan=False, sort_keys=True)}
         self._write_store_only_rows("voice_takes", {stored["take_id"]: stored})
 
+    def get_voice_check_answers(self) -> list[dict]:
+        """Every answer given at the end of a voice check, one per check (its
+        session_id). An unreadable table raises, as for the takes."""
+        return sorted(self._store_only_rows("voice_check_answers"),
+                      key=lambda r: (r["answered_on"], r["stored_at"], r["session_id"]))
+
+    def save_voice_check_answer(self, row: dict) -> None:
+        """Store the answer about one check by the check's id: Supabase first
+        and waited for, then the local copy. A later answer about the same
+        check replaces the first."""
+        self._write_store_only_rows("voice_check_answers", {row["session_id"]: dict(row)})
+
     def keep_voice_audio(self, name: str, data: bytes) -> None:
         """Keep one take's sound in the private bucket under `name` (sent
         again, it replaces itself). Raises when it could not be kept: the

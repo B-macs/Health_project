@@ -9241,6 +9241,73 @@
         "title": "VerdictOut",
         "type": "object"
       },
+      "VoiceAnswerIn": {
+        "description": "The answer given at the end of a check. The check's id is the phone's: the\nsame answer sent twice is one row, and a later answer replaces the first.",
+        "properties": {
+          "answered_at": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answered At"
+          },
+          "session_id": {
+            "maxLength": 64,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Session Id",
+            "type": "string"
+          },
+          "throat": {
+            "enum": [
+              "easy",
+              "slightly_tight",
+              "tight"
+            ],
+            "title": "Throat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "throat"
+        ],
+        "title": "VoiceAnswerIn",
+        "type": "object"
+      },
+      "VoiceAnswerOut": {
+        "properties": {
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          },
+          "stored": {
+            "title": "Stored",
+            "type": "boolean"
+          },
+          "throat": {
+            "enum": [
+              "easy",
+              "slightly_tight",
+              "tight"
+            ],
+            "title": "Throat",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "throat",
+          "stored"
+        ],
+        "title": "VoiceAnswerOut",
+        "type": "object"
+      },
       "VoiceBaseline": {
         "description": "Days with a complete check in today's language, against the days the\nowner's own noise band needs. Each language has its own count.",
         "properties": {
@@ -9398,6 +9465,16 @@
             },
             "title": "Takes",
             "type": "array"
+          },
+          "throat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceThroat"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "required": [
@@ -9628,6 +9705,37 @@
           "take_id"
         ],
         "title": "VoiceTakePlan",
+        "type": "object"
+      },
+      "VoiceThroat": {
+        "description": "The question at the end of today's check, once it holds every take.",
+        "properties": {
+          "answer": {
+            "anyOf": [
+              {
+                "enum": [
+                  "easy",
+                  "slightly_tight",
+                  "tight"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Answer"
+          },
+          "session_id": {
+            "title": "Session Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "answer"
+        ],
+        "title": "VoiceThroat",
         "type": "object"
       },
       "VolumeFull": {
@@ -14775,6 +14883,78 @@
           }
         },
         "summary": "Post Yoga"
+      }
+    },
+    "/api/voice/answers": {
+      "post": {
+        "operationId": "post_voice_answer_api_voice_answers_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceAnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Voice Answer"
       }
     },
     "/api/voice/check": {
