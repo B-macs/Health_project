@@ -4,7 +4,7 @@ The voice check is now part of the Health phone app. It records four short takes
 
 Why it was built is in `voice_check_design_2026-11-30.md` (the review of the voice app's measurements). That note's section 6 lists what a recorder must do; this note is that recorder.
 
-**Status: built and tested, not live.** The engine must not start with the table `voice_takes` registered while Supabase does not have it. The owner pastes `scripts/migrate_2026-11-30_voice_takes.sql` into the Supabase SQL editor first; then the branch goes to `main` and is deployed.
+**Status: live since 2026-12-01 (engine revision 66 (`health-engine-00066-ttr`, from c8608e8) and Worker f2210565); not yet tested on the iPhone.** The engine must not start with the table `voice_takes` registered while Supabase does not have it, so the owner pasted `scripts/migrate_2026-11-30_voice_takes.sql` into the Supabase SQL editor first. No recording has reached the live engine yet: the first one is his.
 
 ## 1. What a voice check is
 
