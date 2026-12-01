@@ -1,11 +1,13 @@
-"""Pronunciation in the voice check: what a recording can show of two French sounds.
+"""Pronunciation in the voice check: what a recording can show of French pronunciation.
 
 ## Where this comes from
 
 The owner asked for the check to measure pronunciation too (2026-12-01:
-"Add pronunciation"). The voice app already holds the method: its French
-grade ladder (B-macs/health-voice-training, analysis/french_grades.py) reads
-two pronunciation skills from one short recording each.
+"Add pronunciation", then "Yes, add melody"). The voice app already holds
+the method: its French grade ladder (B-macs/health-voice-training,
+analysis/french_grades.py) measures four skills from recordings. Three are
+takes of the French check and are read here; the fourth, French against
+English, is read from the two languages' readings across check days.
 
   - The French "u" made from an "i". The second formant (F2) follows how far
     forward the tongue body is. A French "u" is an "i" with rounded lips:
@@ -17,11 +19,20 @@ two pronunciation skills from one short recording each.
     a vowel moves between its early and its late part, on the Bark scale.
     Every word starts on a voiceless consonant, so the voiced stretch of a
     word is its vowel alone and no speech recogniser is needed to find it.
+  - Melody from the easy pitch. Three takes: an easy "mm-hmm" (the anchor:
+    the speaker's own easy pitch), a question said without inversion, and
+    its answer. A French question of this kind rises at its end and the
+    answer settles; the documented pattern of English speakers in French is
+    a flatter contour. Both sentences should start near the anchor; the
+    voice app records the owner's own report of a lifted starting pitch in
+    French. Read as (start, middle, end) pitch of each sentence: the middle
+    of its first fifth, of all of it, and of its last tenth; the end against
+    the middle in semitones; the start against the anchor in semitones.
 
 The ladder judges four other skills by the speaker's own answer, because a
-phone recording cannot show them: where the tongue tip rests, the nasal
-vowels, and the R. They are not measured here either. Pretending otherwise
-would measure the microphone.
+phone recording cannot show them: where the tongue tip rests and how it
+returns, the nasal vowels, and the R. They are not measured here either.
+Pretending otherwise would measure the microphone.
 
 ## What is different here
 
@@ -34,6 +45,9 @@ would measure the microphone.
   - The formant ceiling follows the speaker's USUAL pitch when it is known,
     not the pitch of the take. The ceiling switches at 165 Hz, and a take
     that happens to sit just over it must not move every formant it reads.
+  - A question and an answer keep pitch frames up to MELODY_SLIP_SEMITONES
+    from their own middle, where every other take keeps 9 semitones: the
+    end of a question may rise far, and the rise is the measure.
 
 ## A take that cannot be measured
 
@@ -51,12 +65,16 @@ import numpy as np
 import parselmouth
 from parselmouth.praat import call
 
-from services.voice.voice_check import KIND_GLIDE, KIND_WORDS, PITCH_STEP_SECONDS, VoicedFrames
+from services.voice.voice_check import (
+    KIND_ANSWER, KIND_GLIDE, KIND_HUM, KIND_QUESTION, KIND_WORDS, PITCH_SLIP_SEMITONES, PITCH_STEP_SECONDS,
+    VoicedFrames, voiced_frames,
+)
 
 PRONUNCIATION_VERSION = "pronunciation_v1"
 """Stored with every measured take. Bump when a measure here changes."""
 
-TASKS = (KIND_GLIDE, KIND_WORDS)
+TASKS = (KIND_GLIDE, KIND_WORDS, KIND_HUM, KIND_QUESTION, KIND_ANSWER)
+SENTENCES = (KIND_QUESTION, KIND_ANSWER)
 
 FORMANT_CEILING_LOW_VOICE_HZ = 5000.0
 FORMANT_CEILING_HIGH_VOICE_HZ = 5500.0
@@ -78,6 +96,17 @@ WORDS_MAY_BE_MISSING = 2
 """How many words of the list a take may lack and still be measured. A vowel
 said very short is not found; one or two missing words leave a median over
 the rest, and the take row says how many were measured."""
+
+
+HUM_MIN_SECONDS = 0.2
+SENTENCE_MIN_SECONDS = 0.5
+"""How much voice the "mm-hmm" and a sentence need, as the voice app has them."""
+MELODY_SLIP_SEMITONES = 11.0
+"""How far a pitch frame of a question or an answer may sit from the take's own
+middle before it counts as a tracker slip. Every other take keeps 9 semitones
+(voice_check.PITCH_SLIP_SEMITONES). A French question can end high over its
+middle, and with 9 the top of a large rise was dropped and the rise read short.
+An octave slip is 12 semitones and is still dropped."""
 
 
 class MeasurementError(ValueError):
@@ -213,17 +242,73 @@ def measure_words(sound: parselmouth.Sound, frames: VoicedFrames, words: int,
     }
 
 
+# DETERMINISTIC: signed pitch interval in semitones; positive when `hz` is above `reference_hz`.
+def semitones(hz: float, reference_hz: float) -> float:
+    return 12.0 * math.log2(hz / reference_hz)
+
+
+# DETERMINISTIC: the voiced frames a task is read on.
+def voiced_frames_for(task: str, sound: parselmouth.Sound, usual_pitch_hz: float | None = None) -> VoicedFrames:
+    """voice_check.voiced_frames, with the slip guard of the task: wider for a
+    question and an answer (MELODY_SLIP_SEMITONES)."""
+    slip = MELODY_SLIP_SEMITONES if task in SENTENCES else PITCH_SLIP_SEMITONES
+    return voiced_frames(sound, usual_pitch_hz, slip_semitones=slip)
+
+
+def _voiced_f0(frames: VoicedFrames) -> np.ndarray:
+    """The pitch of the voiced frames, in time order."""
+    return frames.f0[frames.voiced]
+
+
+# DETERMINISTIC: the easy pitch of an "mm-hmm"; raises MeasurementError when none was heard.
+def measure_hum(frames: VoicedFrames) -> dict:
+    f0 = _voiced_f0(frames)
+    if f0.size * PITCH_STEP_SECONDS < HUM_MIN_SECONDS:
+        raise MeasurementError("no \"mm-hmm\" was heard; say an easy \"mm-hmm\", as if you agree with someone")
+    return {"pitch_hz": float(np.median(f0)), "voiced_seconds": f0.size * PITCH_STEP_SECONDS}
+
+
+# DETERMINISTIC: the melody of one sentence against its own middle and the check's anchor; raises MeasurementError when too little was heard.
+def measure_sentence(frames: VoicedFrames, what: str, anchor_hz: float | None = None) -> dict:
+    """(start, middle, end) pitch of a sentence, as the voice app reads it:
+    the middle of the first fifth of its voiced frames, of all of them, and of
+    the last tenth (at least five frames each). `end_rise_st` is the end
+    against the middle; `start_above_anchor_st` the start against the check's
+    "mm-hmm", None when the check holds none."""
+    f0 = _voiced_f0(frames)
+    n = f0.size
+    if n * PITCH_STEP_SECONDS < SENTENCE_MIN_SECONDS:
+        raise MeasurementError(f"too little of the {what} was heard; say the whole sentence at an easy "
+                               "speaking volume")
+    start = float(np.median(f0[: max(5, n // 5)]))
+    middle = float(np.median(f0))
+    end = float(np.median(f0[-max(5, n // 10):]))
+    anchored = anchor_hz is not None and math.isfinite(anchor_hz) and anchor_hz > 0
+    return {
+        "start_hz": start, "middle_hz": middle, "end_hz": end,
+        "end_rise_st": semitones(end, middle),
+        "anchor_hz": float(anchor_hz) if anchored else None,
+        "start_above_anchor_st": semitones(start, anchor_hz) if anchored else None,
+        "voiced_seconds": n * PITCH_STEP_SECONDS,
+    }
+
+
 # DETERMINISTIC: the pronunciation block of one take; raises MeasurementError when the take cannot be read.
 def measure(task: str, sound: parselmouth.Sound, frames: VoicedFrames, *, items: int | None = None,
-            usual_pitch_hz: float | None = None) -> dict:
+            usual_pitch_hz: float | None = None, anchor_hz: float | None = None) -> dict:
     """`sound` is the prepared take (voice_check.prepare) and `frames` its
-    voiced frames. `items` is the number of words the take's list holds."""
+    voiced frames (voiced_frames_for). `items` is the number of words the
+    take's list holds; `anchor_hz` the pitch of the check's "mm-hmm"."""
     if task == KIND_GLIDE:
         measures = measure_glide(sound, frames, usual_pitch_hz)
     elif task == KIND_WORDS:
         if not items:
             raise ValueError("a words take needs the number of words in its list")
         measures = measure_words(sound, frames, items, usual_pitch_hz)
+    elif task == KIND_HUM:
+        measures = measure_hum(frames)
+    elif task in SENTENCES:
+        measures = measure_sentence(frames, task, anchor_hz)
     else:
         raise ValueError(f"Not a pronunciation task: {task!r}")
     return {"ruleset": PRONUNCIATION_VERSION, "task": task, **measures}

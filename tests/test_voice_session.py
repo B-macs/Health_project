@@ -75,10 +75,10 @@ def test_every_take_has_its_words_and_a_length_the_quality_check_can_pass():
             assert measured >= vc.MIN_VOICED_SECONDS_REJECT[take["measure_as"]], take["kind"]
 
 
-def test_the_room_take_stops_itself_and_the_others_are_stopped_by_hand():
-    room = content.ROOM_TAKE
-    assert room["stops_itself"] and room["min_seconds"] == room["max_seconds"]
-    assert not any(take["stops_itself"] for take in content.ALL_TAKES if take["kind"] != "room")
+def test_the_room_and_the_mm_hmm_stop_themselves_and_the_others_are_stopped_by_hand():
+    by_itself = {take["kind"]: take for take in content.ALL_TAKES if take["stops_itself"]}
+    assert set(by_itself) == {"room", "hum_fr"}
+    assert all(take["min_seconds"] == take["max_seconds"] == 3.0 for take in by_itself.values())
 
 
 @pytest.mark.parametrize("language", content.READING_LANGUAGES)
@@ -106,7 +106,7 @@ def test_a_check_reads_one_language_and_german_is_set_aside():
     assert content.kinds_for("fr")[:4] == ("room", "vowel", "reading_fr", "reading_carried_fr")
     assert [t["language"] for t in content.takes_for("fr")][:4] == [None, None, "fr", "fr"]
     assert content.takes_for("en")[:2] == content.takes_for("fr")[:2] == (content.ROOM_TAKE, content.VOWEL_TAKE)
-    assert content.ABOUT_MINUTES == {"en": 3, "fr": 4}
+    assert content.ABOUT_MINUTES == {"en": 3, "fr": 5}
     assert tuple(t["kind"] for t in content.RETIRED_TAKES) == ("reading", "reading_carried")
     assert {t["language"] for t in content.RETIRED_TAKES} == {"de"}
     assert content.take_for("reading")["reading_id"] == "de_nordwind_und_sonne_three_sentences_v1"
@@ -144,16 +144,43 @@ def test_a_check_is_complete_with_the_room_the_vowel_and_both_readings_of_one_la
         assert vs._check_language(missing) is None and not vs._is_complete(missing), missing
 
 
-def test_a_french_check_also_records_two_pronunciation_takes_and_an_english_one_does_not():
-    """The owner, 2026-12-01: "Add pronunciation". The two takes the voice
-    app's French ladder can measure from a recording, after the readings."""
-    assert content.kinds_for("fr") == ("room", "vowel", "reading_fr", "reading_carried_fr", "glide_fr", "words_fr")
+def test_a_french_check_also_records_the_pronunciation_takes_and_an_english_one_does_not():
+    """The owner, 2026-12-01: "Add pronunciation", then "Yes, add melody". The
+    takes the voice app's French ladder measures from recordings, after the
+    readings."""
+    assert content.kinds_for("fr") == ("room", "vowel", "reading_fr", "reading_carried_fr", "glide_fr",
+                                       "words_fr", "hum_fr", "question_fr", "answer_fr")
     assert content.kinds_for("en") == ("room", "vowel", "reading_en", "reading_carried_en")
-    glide, words = content.PRONUNCIATION_TAKES["fr"]
-    assert (glide["measure_as"], words["measure_as"]) == (vc.KIND_GLIDE, vc.KIND_WORDS)
-    assert glide["language"] == words["language"] == "fr"
+    glide, words, hum, question, answer = content.PRONUNCIATION_TAKES["fr"]
+    assert [t["measure_as"] for t in (glide, words, hum, question, answer)] == [
+        vc.KIND_GLIDE, vc.KIND_WORDS, vc.KIND_HUM, vc.KIND_QUESTION, vc.KIND_ANSWER]
+    assert {t["language"] for t in (glide, words, hum, question, answer)} == {"fr"}
     assert "round your lips" in glide["task"] and "si" in glide["text"] and "su" in glide["text"]
     assert set(content.PRONUNCIATION_TAKES) == {"fr"}
+
+
+def test_the_melody_sentences_are_the_voice_apps_and_do_not_say_where_to_start():
+    """A question without inversion and its answer (the ladder's grade 7). The
+    words say to let the end rise or come down, as the ladder's test does, and
+    nothing about the starting pitch: that is the habit the takes measure."""
+    hum, question, answer = (content.take_for(kind) for kind in ("hum_fr", "question_fr", "answer_fr"))
+    assert hum["text"] == "mm-hmm" and "agree" in hum["task"]
+    assert question["text"] == "Tu viens avec nous demain matin\u00a0?", "no line break before the question mark"
+    assert answer["text"] == "Oui, je viens avec vous demain matin."
+    assert "rise at the end" in question["task"] and "come down at the end" in answer["task"]
+    for take in (question, answer):
+        assert not re.search(r"start|pitch|mm-hmm|same|higher|lower", take["task"], re.I), take["kind"]
+
+
+def test_a_sentence_is_read_against_the_checks_newest_mm_hmm():
+    def hum(session, at, pitch):
+        return {"session_id": session, "kind": "hum_fr", "stored_at": at,
+                "record": {"pronunciation": {"task": "hum", "pitch_hz": pitch}}}
+    rows = [hum("a", "1", 108.0), hum("b", "2", 150.0), hum("a", "3", 112.0),
+            {"session_id": "a", "kind": "reading_fr", "stored_at": "4", "record": {}}]
+    assert vs._check_anchor(rows, "a") == 112.0
+    assert vs._check_anchor(rows, "b") == 150.0
+    assert vs._check_anchor(rows, "c") is None
 
 
 def test_the_word_list_is_what_the_engine_can_find_without_a_recogniser():
@@ -184,7 +211,8 @@ def test_every_reading_shares_one_usual_speaking_pitch_and_the_vowel_has_its_own
     for kind in ("reading_fr", "reading_carried_fr", "reading_en", "reading_carried_en", "reading", "reading_carried"):
         assert vs._pitch_group(kind) == "speech", kind
     assert vs._pitch_group("vowel") == vs._pitch_group("glide_fr") == "vowel"
-    assert vs._pitch_group("words_fr") == "speech"
+    assert vs._pitch_group("words_fr") == vs._pitch_group("hum_fr") == "speech"
+    assert vs._pitch_group("question_fr") == vs._pitch_group("answer_fr") == "speech"
     assert vs._pitch_group("room") is None and vs._pitch_group("humming") is None
 
 

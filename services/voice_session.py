@@ -46,8 +46,10 @@ languages get the same number of complete checks. A day keeps the language
 its check started reading, also for a second check on that day.
 
 A FRENCH CHECK ALSO MEASURES PRONUNCIATION (the owner, 2026-12-01: "Add
-pronunciation"): two more takes after its readings, read by
-services/voice/pronunciation.py. They do not decide whose turn it is and
+pronunciation", then "Yes, add melody"): five more takes after its
+readings, read by services/voice/pronunciation.py. A question and an
+answer are read against the check's newest "mm-hmm", as every take is read
+against the check's newest room. They do not decide whose turn it is and
 they are not needed for a baseline day: a check counts once it holds the
 room, the vowel and both readings. A check that lacks them is still open
 on its own day, and the page asks for them. A take the pronunciation module
@@ -91,8 +93,11 @@ STATUS_REJECTED = "rejected"
 #: The glide is two held vowels and shares the vowel's pitch; the words are speech.
 _PITCH_GROUP = {content.TASK_VOWEL: "vowel", content.TASK_READING: "speech",
                 content.TASK_READING_CARRIED: "speech", content.TASK_GLIDE: "vowel",
-                content.TASK_WORDS: "speech"}
-_PRONUNCIATION_TASKS = (content.TASK_GLIDE, content.TASK_WORDS)
+                content.TASK_WORDS: "speech", content.TASK_HUM: "speech",
+                content.TASK_QUESTION: "speech", content.TASK_ANSWER: "speech"}
+_PRONUNCIATION_TASKS = (content.TASK_GLIDE, content.TASK_WORDS, content.TASK_HUM,
+                        content.TASK_QUESTION, content.TASK_ANSWER)
+_SENTENCES = (content.TASK_QUESTION, content.TASK_ANSWER)
 
 TAP_SECONDS = 0.25
 """What the measures leave out at each end of a take: the tap that started it
@@ -312,6 +317,16 @@ def capture_findings(capture: dict, facts: dict) -> tuple[list[str], list[str]]:
     return reasons, warnings
 
 
+def _check_anchor(rows: list[dict], session_id: str) -> float | None:
+    """The pitch of the check's newest "mm-hmm": the anchor a question and an
+    answer start from. None when the check holds none."""
+    for row in reversed(rows):
+        take = content.take_for(row["kind"])
+        if row["session_id"] == session_id and take and take["measure_as"] == content.TASK_HUM:
+            return (row["record"].get("pronunciation") or {}).get("pitch_hz")
+    return None
+
+
 def decode_wav(audio_wav_base64: str) -> bytes:
     if not audio_wav_base64:
         raise TakeRefused("no_audio")
@@ -376,9 +391,11 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
     spoken = None
     if task in _PRONUNCIATION_TASKS:
         prepared = vc.prepare(measured_part)
+        anchor = _check_anchor(rows, session_id) if task in _SENTENCES else None
         try:
-            spoken = pronunciation.measure(task, prepared, vc.voiced_frames(prepared, usual_pitch),
-                                           items=take.get("items"), usual_pitch_hz=usual_pitch)
+            frames = pronunciation.voiced_frames_for(task, prepared, usual_pitch or anchor)
+            spoken = pronunciation.measure(task, prepared, frames, items=take.get("items"),
+                                           usual_pitch_hz=usual_pitch, anchor_hz=anchor)
         except pronunciation.MeasurementError as exc:
             return _rejected(take_id, kind, [str(exc)])
         if spoken.get("words_measured", 0) < spoken.get("words_expected", 0):

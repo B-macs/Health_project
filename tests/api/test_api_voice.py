@@ -21,10 +21,11 @@ What it pins:
   under the first content is not today's check;
 - the taps at the ends of a take are kept in its sound and left out of its
   measures;
-- a French check also asks for two pronunciation takes; each is stored with
-  what was measured, a French sound and an English one alike; a take the
-  engine cannot read is asked for again; a French check with its readings
-  counts as a day and stays open for the two takes;
+- a French check also asks for five pronunciation takes; each is stored with
+  what was measured, a French sound and an English one alike; a question is
+  read against the check's "mm-hmm"; a take the engine cannot read is asked
+  for again; a French check with its readings counts as a day and stays
+  open for the pronunciation takes;
 - the take's day is the phone's, and a check is never a training session;
 - the engine does not import Praat when it starts.
 """
@@ -89,6 +90,28 @@ def _word_list(*vowels) -> str:
 FRENCH_WORDS = (formants.O, formants.E) * 4
 
 
+def _hum(hz: float = 110.0) -> str:
+    """A made-up easy "mm-hmm" at `hz`, as the phone sends it."""
+    pad = formants.silence(1.0)
+    return _b64(formants.join(pad, formants.synth_vowel(formants.steady(formants.U), 0.8, f0=hz), pad),
+                rate=formants.SR)
+
+
+def _sentence(contour) -> str:
+    """A made-up sentence: one voiced stretch whose pitch follows `contour`."""
+    pad = formants.silence(0.5)
+    return _b64(formants.join(pad, formants.synth_vowel(formants.steady(formants.E), 1.8, f0=contour), pad),
+                rate=formants.SR)
+
+
+def _question(start_hz: float = 140.0, rise_hz: float = 40.0) -> str:
+    return _sentence(lambda frac: start_hz + rise_hz * np.clip((frac - 0.8) / 0.2, 0.0, 1.0))
+
+
+def _answer(start_hz: float = 115.0, end_hz: float = 95.0) -> str:
+    return _sentence(formants.linear_f0(start_hz, end_hz))
+
+
 @pytest.fixture(scope="module")
 def takes() -> dict[str, str]:
     """One good take of each kind, as the phone sends it."""
@@ -103,6 +126,7 @@ def takes() -> dict[str, str]:
         "reading": everyday, "reading_carried": carried,
         # The two pronunciation takes of a French check.
         "glide_fr": _glide(), "words_fr": _word_list(*FRENCH_WORDS),
+        "hum_fr": _hum(), "question_fr": _question(), "answer_fr": _answer(),
     }
 
 
@@ -481,13 +505,17 @@ def _stored(env, take_id: str) -> dict:
     return json.loads(next(r for r in env.rows() if r["take_id"] == take_id)["record"])
 
 
-def test_a_french_check_also_asks_for_the_two_pronunciation_takes(env, takes, french_day):
-    """The owner, 2026-12-01: "Add pronunciation"."""
+def test_a_french_check_also_asks_for_the_pronunciation_takes(env, takes, french_day):
+    """The owner, 2026-12-01: "Add pronunciation", then "Yes, add melody"."""
     body = env.check(local=french_day)
     assert [t["kind"] for t in body["takes"]] == [
-        "room", "vowel", "reading_fr", "reading_carried_fr", "glide_fr", "words_fr"]
-    assert body["about_minutes"] == 4
-    glide, words = body["takes"][4:]
+        "room", "vowel", "reading_fr", "reading_carried_fr", "glide_fr", "words_fr",
+        "hum_fr", "question_fr", "answer_fr"]
+    assert body["about_minutes"] == 5
+    glide, words, hum, question, answer = body["takes"][4:]
+    assert hum["title"] == 'An easy "mm-hmm"' and hum["stops_itself"] and hum["max_seconds"] == 3
+    assert question["title"] == "French, a question" and question["text"].endswith("matin\u00a0?")
+    assert answer["title"] == "French, the answer" and answer["text"] == "Oui, je viens avec vous demain matin."
     assert glide["title"] == 'French, "i" to "u"' and "si → su" in glide["text"] and glide["language"] == "fr"
     assert words["title"] == "French, eight short words" and words["text"].startswith("peau · thé")
     assert not glide["stops_itself"] and glide["max_seconds"] <= 8 and words["max_seconds"] <= 20
@@ -555,19 +583,48 @@ def test_a_list_with_a_word_missing_is_stored_with_a_note(env, takes, french_day
     assert _stored(env, "take-words-seven")["pronunciation"]["words_measured"] == 7
 
 
-def test_a_french_check_with_its_readings_counts_and_stays_open_for_the_two_takes(env, takes, french_day):
+def test_a_french_check_with_its_readings_counts_and_stays_open_for_the_pronunciation_takes(env, takes, french_day):
     for kind in ("room", "vowel", "reading_fr", "reading_carried_fr"):
         assert _french(env, kind, takes[kind], f"take-{kind}-fr").json()["status"] == "usable", kind
     body = env.check(local=french_day)
     assert body["session_id"] == "01JDVOICECHECK0000000000F" and not body["done"]
-    assert [t["status"] for t in body["takes"]] == ["usable"] * 4 + ["to_record"] * 2
+    assert [t["status"] for t in body["takes"]] == ["usable"] * 4 + ["to_record"] * 5
     assert body["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS, "language": "French"}
     # Left like that, the turn has still moved on: the next check day reads English.
     assert [t["kind"] for t in env.check(local=french_day + timedelta(days=1))["takes"]] == list(content.kinds_for("en"))
-    for kind in ("glide_fr", "words_fr"):
+    for kind in ("glide_fr", "words_fr", "hum_fr", "question_fr", "answer_fr"):
         assert _french(env, kind, takes[kind], f"take-{kind}-fr").json()["status"] == "usable", kind
     done = env.check(local=french_day)
-    assert done["done"] and done["session_id"] is None and [t["status"] for t in done["takes"]] == ["usable"] * 6
+    assert done["done"] and done["session_id"] is None and [t["status"] for t in done["takes"]] == ["usable"] * 9
+
+
+def test_a_question_is_read_against_the_checks_mm_hmm(env, takes, french_day):
+    """Its rise at the end and its start against the "mm-hmm" recorded just
+    before it in the same check."""
+    hum = _french(env, "hum_fr", _hum(110.0), "take-hum-1").json()
+    assert hum["status"] == "usable" and hum["stored"]
+    assert _stored(env, "take-hum-1")["pronunciation"]["pitch_hz"] == pytest.approx(110.0, abs=1.0)
+    body = _french(env, "question_fr", _question(140.0, 40.0), "take-question-1").json()
+    assert body["status"] == "usable" and body["stored"]
+    spoken = _stored(env, "take-question-1")["pronunciation"]
+    assert spoken["task"] == "question" and spoken["anchor_hz"] == pytest.approx(110.0, abs=1.0)
+    assert spoken["start_above_anchor_st"] == pytest.approx(4.18, abs=0.3)
+    assert spoken["end_rise_st"] == pytest.approx(3.4, abs=0.4)
+    answer = _french(env, "answer_fr", takes["answer_fr"], "take-answer-1").json()
+    assert answer["status"] == "usable"
+    assert _stored(env, "take-answer-1")["pronunciation"]["end_rise_st"] < -1.0
+
+
+def test_a_question_without_a_mm_hmm_in_its_check_has_no_start_comparison(env, takes, french_day):
+    assert _french(env, "question_fr", takes["question_fr"], "take-question-2").json()["stored"]
+    spoken = _stored(env, "take-question-2")["pronunciation"]
+    assert spoken["anchor_hz"] is None and spoken["start_above_anchor_st"] is None
+
+
+def test_a_silent_mm_hmm_is_asked_for_again(env, takes, french_day):
+    body = _french(env, "hum_fr", _b64(formants.join(formants.silence(3.0)), rate=formants.SR), "take-hum-0").json()
+    assert body["status"] == "rejected" and not body["stored"] and body["reasons"]
+    assert not [r for r in env.rows() if r["take_id"] == "take-hum-0"]
 
 
 def test_no_other_take_carries_a_pronunciation_block(env, takes):

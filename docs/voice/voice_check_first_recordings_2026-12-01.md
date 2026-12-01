@@ -69,7 +69,7 @@ Asked whether both languages go into every check, he chose: *"One language per c
 
 1. The owner's check of the new form on his iPhone: four takes, the English text on the first day and the French text on the next, each take "Recorded".
 2. When German comes back.
-3. For pronunciation (section 7): whether the melody test joins the French check, whether a result is shown after each take, and whether the "throat stayed easy" answer is asked.
+3. For pronunciation (section 7): whether a result is shown after each take, and whether the "throat stayed easy" answer is asked.
 4. The voice-to-room line (30 dB for "usable"). With the steady room figure an everyday voice stands well clear of it. Watch it over the five baseline days before changing anything.
 5. A tool that measures stored takes again with a newer analysis and stores the result beside the old row.
 
@@ -100,7 +100,7 @@ What these readings cannot say: whether a single sound is pronounced well. That 
 
 ## 7. Pronunciation, on French days
 
-Asked whether the check should measure only the voice or pronunciation too, the owner chose: *"Add pronunciation"*.
+Asked whether the check should measure only the voice or pronunciation too, the owner chose: *"Add pronunciation"*. Asked then about the melody test: *"Yes, add melody"*.
 
 The voice app already holds the method. Its French grade ladder has eight grades. It measures four of them from a recording and takes the speaker's own answer for the other four, because a phone recording cannot show them.
 
@@ -109,15 +109,20 @@ The voice app already holds the method. Its French grade ladder has eight grades
 | The French "u": lips round, tongue stays | Measured | **A take of a French check** |
 | Pure vowels: no English glide | Measured | **A take of a French check** |
 | French against English: voice quality and pitch | Measured, back to back | Read from the French and the English readings, across check days |
-| Melody: a question rises, an answer settles | Measured, three recordings | Not yet (open) |
+| Melody: a question rises, an answer settles | Measured, three recordings | **Three takes of a French check** |
 | Tongue home base, return to base, nasal vowels, the R | The speaker's own answer | Not measured: a recording cannot show them |
 
-A French check now has six takes (about 4 minutes): the room, the vowel, the two readings, then:
+A French check now has nine takes (about 5 minutes): the room, the vowel, the two readings, then:
 
 | Take | What is said | What is read from it |
 | --- | --- | --- |
 | "i" to "u" | One breath: a long "i" as in "si", then the lips round into the French "u" as in "su" | The share of the "i"'s second formant that the "u" keeps. A French "u" keeps about 0.8 of it; an English "oo", where the tongue pulls back, about a third |
 | Eight short words | peau · thé · faux · quai · tôt · fée · seau · ces, with a pause after each | How far each vowel moves between its early and its late part, in Bark, and the middle of the eight. A held vowel moves almost nothing; an English "oh" or "ay" moves about one Bark |
+| An easy "mm-hmm" | A hum of agreement; the recording stops by itself after 3 seconds | Your easy pitch: the anchor of the two sentences after it |
+| A question | "Tu viens avec nous demain matin ?", asked without inversion | How far its end rises over the middle of the sentence, in semitones, and where it starts against the "mm-hmm" |
+| The answer | "Oui, je viens avec vous demain matin." | How far its end comes down, and where it starts against the "mm-hmm" |
+
+The melody takes are the ladder's grade 7, with its own sentences. A French question without inversion rises at its end and the answer comes down; the documented pattern of English speakers in French is a flatter contour. Where a sentence starts against the "mm-hmm" reads the habit the voice app records from the owner's own report: a lifted starting pitch in French.
 
 - **A measurement, not a test.** No pass line and no grade: the ladder's thresholds stay in the ladder. The take row holds the raw figures in a `pronunciation` block, and they are read against the owner's own earlier takes. An English "oo" is stored like a French "u"; its figure says which it was.
 - **Only a take that cannot be read is asked for again:** no steady voice, a glide that does not start on an "i", words that run together. One or two missing words are stored with a note.
@@ -126,9 +131,12 @@ A French check now has six takes (about 4 minutes): the room, the vowel, the two
 - **The formant ceiling follows the speaker's usual pitch,** not the pitch of the take. It switches at 165 Hz, and a take a little over that must not move every formant it reads.
 - **Not needed for a baseline day.** A French check counts, and moves the turn on, once it holds the room, the vowel and both readings. Without the two takes it stays open on its day, and the page asks for them.
 - **English has no such take.** It is the owner's own language, and the French readings are compared with the English ones.
+- **The words do not say where to start a sentence.** They say to let the end rise or come down, as the ladder's test does. Where a sentence starts is the habit measured.
+- **A question can rise far.** Its pitch frames may sit up to 11 semitones from the sentence's middle before they count as a tracker slip; every other take keeps 9. With 9, the top of a large rise was dropped and the rise read short (a test pins it). An octave slip, 12 semitones, is still dropped.
+- **The "mm-hmm" of the same check is the anchor,** its newest one, as the room of the same check is under every take. A question with no "mm-hmm" in its check is stored without the start comparison.
 
-Checked on real sound: on the kept held vowel of 2026-12-01 the formant tracker read a steady vowel at the values an "aah" has, and the vowel moved a small fraction of a Bark over its length. No French take of the two new kinds has been recorded yet.
+Checked on real sound: on the kept held vowel of 2026-12-01 the formant tracker read a steady vowel at the values an "aah" has, and the vowel moved a small fraction of a Bark over its length. No French take of the new kinds has been recorded yet.
 
-Code: `services/voice/pronunciation.py`, the two tasks in `services/voice/voice_check.py` (`KIND_GLIDE`, `KIND_WORDS`), the takes in `services/voice/check_content.py` (`PRONUNCIATION_TAKES`). Tests: `tests/test_voice_pronunciation.py` on made-up vowels with known formants (`tests/formant_synth.py`), `tests/api/test_api_voice.py`.
+Code: `services/voice/pronunciation.py`, the five tasks in `services/voice/voice_check.py` (`KIND_GLIDE`, `KIND_WORDS`, `KIND_HUM`, `KIND_QUESTION`, `KIND_ANSWER`), the takes in `services/voice/check_content.py` (`PRONUNCIATION_TAKES`). Tests: `tests/test_voice_pronunciation.py` on made-up vowels with known formants (`tests/formant_synth.py`), `tests/api/test_api_voice.py`.
 
 What the ladder has and the check does not: the pass marks and the grades; the rule of one test a day; the "throat stayed easy" answer, without which the ladder counts no pass; and the practice cards. Those are training. They stay in the voice app until the training moves.

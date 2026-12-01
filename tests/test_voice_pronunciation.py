@@ -1,4 +1,4 @@
-"""The two pronunciation measures of the French check (services/voice/pronunciation.py).
+"""The pronunciation measures of the French check (services/voice/pronunciation.py).
 
 Run against tests/formant_synth.py, so every expected value is known: the
 synthesiser was told the formants and the pitch. Each test asks whether the
@@ -22,7 +22,7 @@ import pytest
 from services.voice import pronunciation as pron
 from services.voice import voice_check as vc
 from tests.formant_synth import (
-    E, EI_OFFGLIDE, I, O, OU_OFFGLIDE, SR, U, Y, glide, silence, steady, synth_vowel, to_sound,
+    E, EI_OFFGLIDE, I, O, OU_OFFGLIDE, SR, U, Y, glide, linear_f0, silence, steady, synth_vowel, to_sound,
 )
 
 PAD = silence(0.4)
@@ -191,14 +191,14 @@ def test_the_block_holds_no_pass_and_no_grade():
     assert not any(word in flat for word in ("passed", "threshold", "grade", "criteria", "score"))
 
 
-def test_only_the_two_tasks_are_measured_here():
+def test_only_the_pronunciation_tasks_are_measured_here():
     sound = _glide_from_i(Y)
     frames = vc.voiced_frames(sound)
     with pytest.raises(ValueError):
         pron.measure(vc.KIND_READING, sound, frames)
     with pytest.raises(ValueError):
         pron.measure(vc.KIND_WORDS, sound, frames)        # a list needs its number of words
-    assert pron.TASKS == (vc.KIND_GLIDE, vc.KIND_WORDS)
+    assert pron.TASKS == (vc.KIND_GLIDE, vc.KIND_WORDS, vc.KIND_HUM, vc.KIND_QUESTION, vc.KIND_ANSWER)
     assert set(pron.TASKS) <= set(vc.TAKE_KINDS)
 
 
@@ -211,6 +211,129 @@ def test_the_two_tasks_are_judged_as_recordings_by_the_voice_check():
     assert vc.judge_take(words_take).status == vc.STATUS_USABLE and 2.0 < words_take.voiced_seconds < 3.0
     short = vc.measure_take(to_sound(PAD, synth_vowel(steady(I), 1.2), PAD), vc.KIND_GLIDE)
     assert vc.judge_take(short).status == vc.STATUS_REJECTED
+
+
+# ── the melody ──────────────────────────────────────────────────────────────
+
+USUAL = 115.0
+"""The speaker's usual speaking pitch, as the check passes it: a French
+check's readings come before its melody takes."""
+
+
+def _hum(hz: float = 110.0):
+    return to_sound(PAD, synth_vowel(steady(U), 0.8, f0=hz), PAD)
+
+
+def _question(start_hz: float, rise_hz: float, seconds: float = 1.8):
+    """Flat for four fifths, then a straight rise of `rise_hz` to the end."""
+    def contour(frac: np.ndarray) -> np.ndarray:
+        return start_hz + rise_hz * np.clip((frac - 0.8) / 0.2, 0.0, 1.0)
+    return to_sound(PAD, synth_vowel(steady(E), seconds, f0=contour), PAD)
+
+
+def _answer(start_hz: float = 115.0, end_hz: float = 95.0):
+    return to_sound(PAD, synth_vowel(steady(E), 1.8, f0=linear_f0(start_hz, end_hz)), PAD)
+
+
+def _sentence(sound, what: str = "question", anchor: float | None = 110.0, usual: float | None = USUAL) -> dict:
+    return pron.measure_sentence(pron.voiced_frames_for(what, sound, usual), what, anchor)
+
+
+def test_the_mm_hmm_gives_the_easy_pitch():
+    measured = pron.measure_hum(pron.voiced_frames_for(vc.KIND_HUM, _hum(110.0), USUAL))
+    assert measured["pitch_hz"] == pytest.approx(110.0, abs=1.0)
+    assert measured["voiced_seconds"] == pytest.approx(0.8, abs=0.1)
+
+
+def test_a_rising_question_reads_its_rise_and_where_it_starts():
+    """A straight rise from 112 to 152 Hz over the last fifth: the last tenth
+    sits about 142 Hz, 4.1 semitones over the middle."""
+    measured = _sentence(_question(112, 40))
+    assert measured["middle_hz"] == pytest.approx(112, abs=1.0)
+    assert measured["start_hz"] == pytest.approx(112, abs=1.0)
+    assert measured["end_rise_st"] == pytest.approx(4.1, abs=0.4)
+    assert measured["anchor_hz"] == 110.0
+    assert measured["start_above_anchor_st"] == pytest.approx(0.31, abs=0.2)
+
+
+def test_an_answer_that_comes_down_reads_a_fall():
+    measured = _sentence(_answer(115, 95), what="answer")
+    assert measured["end_rise_st"] == pytest.approx(-1.55, abs=0.3)
+    assert measured["start_above_anchor_st"] == pytest.approx(0.47, abs=0.3)
+
+
+def test_a_flat_question_is_measured_as_flat_and_not_refused():
+    """The documented pattern of English speakers in French: a flatter
+    contour. It is a result, read against the owner's own earlier takes."""
+    assert _sentence(_question(112, 0))["end_rise_st"] == pytest.approx(0.0, abs=0.2)
+
+
+def test_a_lifted_start_reads_as_semitones_over_the_mm_hmm():
+    """The habit the owner reported in French: a sentence that starts well
+    over his easy pitch."""
+    measured = _sentence(_question(140, 40), anchor=110.0)
+    assert measured["start_above_anchor_st"] == pytest.approx(4.18, abs=0.3)
+
+
+def test_a_large_rise_is_read_whole():
+    """From 120 Hz to 10 semitones over it. With the 9-semitone slip guard
+    every other take has, the top of the rise was dropped as a tracker slip
+    and the rise read short."""
+    sound = _question(120, 94)
+    wide = pron.measure_sentence(pron.voiced_frames_for(vc.KIND_QUESTION, sound, 120.0), "question")
+    narrow = pron.measure_sentence(vc.voiced_frames(sound, 120.0), "question")
+    assert wide["end_rise_st"] == pytest.approx(8.0, abs=0.5)
+    assert narrow["end_rise_st"] < wide["end_rise_st"] - 0.6
+
+
+def test_only_a_question_and_an_answer_have_the_wider_guard():
+    sound = _question(120, 94)
+    default = vc.voiced_frames(sound, 120.0).f0
+    for task in (vc.KIND_GLIDE, vc.KIND_WORDS, vc.KIND_HUM):
+        assert np.array_equal(pron.voiced_frames_for(task, sound, 120.0).f0, default), task
+    for task in pron.SENTENCES:
+        assert not np.array_equal(pron.voiced_frames_for(task, sound, 120.0).f0, default), task
+    assert vc.PITCH_SLIP_SEMITONES < pron.MELODY_SLIP_SEMITONES < 12.0, "an octave slip is still dropped"
+
+
+def test_a_sentence_without_a_mm_hmm_has_no_start_comparison():
+    measured = _sentence(_question(112, 40), anchor=None)
+    assert measured["anchor_hz"] is None and measured["start_above_anchor_st"] is None
+    assert measured["end_rise_st"] == pytest.approx(4.1, abs=0.4)
+
+
+def test_too_little_of_a_sentence_is_not_measured():
+    with pytest.raises(pron.MeasurementError, match="too little of the question was heard"):
+        _sentence(to_sound(PAD, synth_vowel(steady(E), 0.3), PAD))
+
+
+def test_no_mm_hmm_is_not_measured():
+    with pytest.raises(pron.MeasurementError, match='no "mm-hmm" was heard'):
+        pron.measure_hum(pron.voiced_frames_for(vc.KIND_HUM, to_sound(PAD, PAD), USUAL))
+
+
+def test_the_melody_blocks_hold_no_pass_line():
+    sound = _question(112, 0)
+    block = pron.measure(vc.KIND_QUESTION, sound, pron.voiced_frames_for(vc.KIND_QUESTION, sound, USUAL),
+                         usual_pitch_hz=USUAL, anchor_hz=110.0)
+    hum = _hum()
+    anchor = pron.measure(vc.KIND_HUM, hum, pron.voiced_frames_for(vc.KIND_HUM, hum, USUAL))
+    for measured in (block, anchor):
+        flat = json.dumps(measured)
+        assert json.loads(flat) == measured and measured["ruleset"] == pron.PRONUNCIATION_VERSION
+        assert not any(word in flat for word in ("passed", "threshold", "grade", "criteria", "score"))
+    assert block["task"] == "question" and anchor["task"] == "hum"
+
+
+def test_the_melody_takes_are_judged_as_recordings_by_the_voice_check():
+    hum = vc.measure_take(_hum(), vc.KIND_HUM)
+    assert vc.judge_take(hum).status == vc.STATUS_USABLE and hum.voiced_seconds == pytest.approx(0.8, abs=0.1)
+    question = vc.measure_take(_question(112, 40), vc.KIND_QUESTION)
+    assert vc.judge_take(question).status == vc.STATUS_USABLE
+    short_hum = vc.measure_take(to_sound(PAD, synth_vowel(steady(U), 0.3, f0=110.0), PAD), vc.KIND_HUM)
+    quality = vc.judge_take(short_hum)
+    assert quality.status == vc.STATUS_LIMITED
+    assert quality.warnings == [f"it holds {short_hum.voiced_seconds:.1f} s of voice; 0.4 s gives a steadier result"]
 
 
 def test_bark_scale_sanity():
