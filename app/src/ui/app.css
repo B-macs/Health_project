@@ -2029,6 +2029,23 @@ button.card {
   fill: var(--f3);
 }
 
+/* A voice figure's own range behind its line (2026-12-01). */
+.ichart__band {
+  fill: var(--f-glow);
+  fill-opacity: 0.45;
+}
+
+/* A voice figure's unit beside its number, in the small size. */
+.figure__unit {
+  font-size: var(--fs-small);
+  color: var(--muted);
+}
+
+/* Today's voice card: its three figures read from the left, as the other cards do. */
+.voicecard {
+  text-align: left;
+}
+
 /* The strength page's weeks by body area (2026-10-20): the share bar's three shades. */
 .ichart__seg--upper_body {
   fill: var(--f1);

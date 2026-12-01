@@ -36,7 +36,9 @@
 //   (dev/voice_fixture.json) with this run's stored recordings laid over it; POST
 //   /api/voice/takes stores a recording once by its id and answers usable (`e2e_week` with
 //   voice_reject: the first held vowel is rejected once; voice_limited: stored as limited);
-//   POST /api/voice/answers keeps the answer at the end of a check, one per check (2026-12-01).
+//   POST /api/voice/answers keeps the answer at the end of a check, one per check (2026-12-01);
+//   GET /api/voice/results answers the engine's own results over made-up checks (`e2e_week` with
+//   voice_none: no check at all).
 // - Insights (Phase 8): the engine's own answers over made-up data (dev/insights_fixture.json,
 //   made by scripts/make_insights_fixture.py): Strength for each series (`e2e_week` with
 //   no_reference: the engine's refusal before the reference is stored), Metabolism for each
@@ -289,6 +291,7 @@ function handler(req: IncomingMessage, res: ServerResponse, next: () => void): v
     }
     if (url.pathname === '/api/training/egym') return send(200, fx.egymPlan(local))
     if (url.pathname === '/api/voice/check') return send(200, fx.voiceCheck(local, runOf(req)))
+    if (url.pathname === '/api/voice/results') return send(200, fx.voiceResultsFor(asked ?? local, scenarioOf(req)))
     if (url.pathname === '/api/training/yoga') return send(200, fx.yogaCatalogue())
     if (url.pathname === '/api/training/outdoor') {
       if (scenarioOf(req).has('garmin_busy')) return send(409, { error: 'sync_running' })

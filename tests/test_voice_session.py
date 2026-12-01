@@ -46,6 +46,7 @@ def test_the_rejected_word_is_the_analysis_own():
 
 
 @pytest.mark.parametrize("module", ["services/voice_session.py", "services/voice/check_content.py",
+                                    "services/voice_results.py",
                                     "api/healthapi/routes/voice.py", "api/healthapi/schemas_voice.py"])
 def test_nothing_read_at_engine_start_imports_praat(module):
     """Praat is imported when the first take arrives. A module-level import in
@@ -204,7 +205,7 @@ def test_the_pronunciation_takes_are_not_needed_for_a_baseline_day():
     assert vs._check_language(readings_only) == "fr"
     assert vs._check_language({"room", "vowel", "glide_fr", "words_fr"}) is None
     rows = _rows(("2026-12-02", "a", "08:00", tuple(readings_only)))
-    assert vs._complete_days(rows, "fr") == 1 and vs.day_language(rows, date(2026, 12, 3)) == "en"
+    assert vs.complete_days(rows, "fr") == 1 and vs.day_language(rows, date(2026, 12, 3)) == "en"
 
 
 def test_every_reading_shares_one_usual_speaking_pitch_and_the_vowel_has_its_own():
@@ -316,9 +317,9 @@ def test_each_language_counts_its_own_days():
     rows = _rows(("2026-12-01", "g", "10:00", GERMAN), ("2026-12-02", "a", "08:00", EN),
                  ("2026-12-03", "b", "08:00", FR), ("2026-12-04", "c", "08:00", EN),
                  ("2026-12-04", "d", "19:00", EN), ("2026-12-05", "e", "08:00", ("room", "vowel", "reading_fr")))
-    assert vs._complete_days(rows, "en") == 2, "two checks on one day are one day"
-    assert vs._complete_days(rows, "fr") == 1, "an unfinished check is no day"
-    assert vs._complete_days(rows, "de") == 1
+    assert vs.complete_days(rows, "en") == 2, "two checks on one day are one day"
+    assert vs.complete_days(rows, "fr") == 1, "an unfinished check is no day"
+    assert vs.complete_days(rows, "de") == 1
 
 
 # ── the question at the end of a check (2026-12-01) ─────────────────────────

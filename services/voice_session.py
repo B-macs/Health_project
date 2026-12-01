@@ -177,7 +177,7 @@ def _checks(rows: list[dict]) -> dict[tuple[str, str], list[dict]]:
     return by_check
 
 
-def _complete_days(rows: list[dict], language: str) -> int:
+def complete_days(rows: list[dict], language: str) -> int:
     """Days with a complete check in this language. Each language has its own
     count: a French reading is compared with French readings only."""
     return len({day for (day, _), takes in _checks(rows).items()
@@ -281,7 +281,7 @@ def check_state(repo, today: date) -> dict:
         "done": done,
         "distance": content.DISTANCE,
         "takes": [_take_state(take, stored.get(take["kind"])) for take in takes],
-        "baseline": {"days": _complete_days(rows, language), "needed": BASELINE_DAYS,
+        "baseline": {"days": complete_days(rows, language), "needed": BASELINE_DAYS,
                      "language": content.READINGS[language]["name"]},
         "content_version": content.CONTENT_VERSION,
         "about_minutes": content.ABOUT_MINUTES[language],

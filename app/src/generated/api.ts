@@ -1028,6 +1028,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/voice/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Voice Results */
+        get: operations["get_voice_results_api_voice_results_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/voice/takes": {
         parameters: {
             query?: never;
@@ -4184,6 +4201,29 @@ export interface components {
              */
             throat: "easy" | "slightly_tight" | "tight";
         };
+        /** VoiceAxis */
+        VoiceAxis: {
+            /** Hi */
+            hi: number;
+            /** Lo */
+            lo: number;
+            /** X Labels */
+            x_labels: string[];
+            /** Y Labels */
+            y_labels: string[];
+        };
+        /**
+         * VoiceBand
+         * @description The owner's own range of one figure, from its first five days.
+         */
+        VoiceBand: {
+            /** Centre */
+            centre: number;
+            /** High */
+            high: number;
+            /** Low */
+            low: number;
+        };
         /**
          * VoiceBaseline
          * @description Days with a complete check in today's language, against the days the
@@ -4220,6 +4260,21 @@ export interface components {
             /** Voice Processing Off */
             voice_processing_off?: boolean | null;
         };
+        /**
+         * VoiceCard
+         * @description The newest check day with the voice carrying, for Home.
+         */
+        VoiceCard: {
+            baseline: components["schemas"]["VoiceBaseline"];
+            /** Date */
+            date: string;
+            /** Figures */
+            figures: components["schemas"]["VoiceFigure"][];
+            /** Language */
+            language: string;
+            /** Throat */
+            throat: ("easy" | "slightly_tight" | "tight") | null;
+        };
         /** VoiceCheckOut */
         VoiceCheckOut: {
             /** About Minutes */
@@ -4238,6 +4293,77 @@ export interface components {
             /** Takes */
             takes: components["schemas"]["VoiceTakePlan"][];
             throat?: components["schemas"]["VoiceThroat"] | null;
+        };
+        /**
+         * VoiceFigure
+         * @description One number of one check, as the screen shows it.
+         */
+        VoiceFigure: {
+            /** Against Range */
+            against_range: ("usual" | "higher" | "lower") | null;
+            /** Date */
+            date: string;
+            /** Display */
+            display: string;
+            /** Key */
+            key: string;
+            /** Value */
+            value: number;
+        };
+        /** VoiceLanguageResults */
+        VoiceLanguageResults: {
+            baseline: components["schemas"]["VoiceBaseline"];
+            /** Code */
+            code: string;
+            /** Language */
+            language: string;
+            /** Series */
+            series: components["schemas"]["VoiceSeries"][];
+            /** Throat */
+            throat: components["schemas"]["VoiceThroatDay"][];
+        };
+        /** VoicePoint */
+        VoicePoint: {
+            /** Date */
+            date: string;
+            /** Value */
+            value: number;
+        };
+        /** VoiceResultsOut */
+        VoiceResultsOut: {
+            card: components["schemas"]["VoiceCard"] | null;
+            /** Date */
+            date: string;
+            /** Languages */
+            languages: components["schemas"]["VoiceLanguageResults"][];
+        };
+        /**
+         * VoiceSeries
+         * @description One figure over the check days of one language.
+         */
+        VoiceSeries: {
+            axis: components["schemas"]["VoiceAxis"] | null;
+            band: components["schemas"]["VoiceBand"] | null;
+            /** Dp */
+            dp: number;
+            /** End */
+            end: string;
+            /**
+             * Group
+             * @enum {string}
+             */
+            group: "carry" | "everyday" | "carried" | "vowel" | "pronunciation" | "melody";
+            /** Key */
+            key: string;
+            latest: components["schemas"]["VoiceFigure"];
+            /** Points */
+            points: components["schemas"]["VoicePoint"][];
+            /** Since Baseline */
+            since_baseline: ("no_change_yet" | "higher" | "lower") | null;
+            /** Start */
+            start: string;
+            /** Unit */
+            unit: string;
         };
         /** VoiceTakeIn */
         VoiceTakeIn: {
@@ -4315,6 +4441,16 @@ export interface components {
             answer: ("easy" | "slightly_tight" | "tight") | null;
             /** Session Id */
             session_id: string;
+        };
+        /** VoiceThroatDay */
+        VoiceThroatDay: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "easy" | "slightly_tight" | "tight";
+            /** Date */
+            date: string;
         };
         /** VolumeFull */
         VolumeFull: {
@@ -6771,6 +6907,41 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_voice_results_api_voice_results_get: {
+        parameters: {
+            query?: {
+                date?: string | null;
+                picked_on?: string | null;
+            };
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceResultsOut"];
                 };
             };
             /** @description Validation Error */

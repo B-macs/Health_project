@@ -119,3 +119,82 @@ class VoiceAnswerOut(BaseModel):
     session_id: str
     throat: ThroatAnswer
     stored: bool
+
+
+# ── The voice results: the card on Home and the Voice page (2026-12-01) ─────────────────
+# services/voice_results.py builds them from the stored takes.
+
+class VoiceFigure(BaseModel):
+    """One number of one check, as the screen shows it."""
+    key: str
+    #: The day of the check it comes from.
+    date: str
+    value: float
+    display: str
+    #: Against the owner's own range: null until the range is set, and on a day of the range itself.
+    against_range: Literal["usual", "higher", "lower"] | None
+
+
+class VoicePoint(BaseModel):
+    date: str
+    value: float
+
+
+class VoiceBand(BaseModel):
+    """The owner's own range of one figure, from its first five days."""
+    centre: float
+    low: float
+    high: float
+
+
+class VoiceAxis(BaseModel):
+    lo: float
+    hi: float
+    y_labels: list[str]
+    x_labels: list[str]
+
+
+class VoiceSeries(BaseModel):
+    """One figure over the check days of one language."""
+    key: str
+    group: Literal["carry", "everyday", "carried", "vowel", "pronunciation", "melody"]
+    unit: str
+    dp: int
+    latest: VoiceFigure
+    points: list[VoicePoint]
+    band: VoiceBand | None
+    #: The days after the range against it, as one period: null until there are such days.
+    since_baseline: Literal["no_change_yet", "higher", "lower"] | None
+    #: The chart's first and last day: the axis's dates run between them.
+    start: str
+    end: str
+    axis: VoiceAxis | None
+
+
+class VoiceThroatDay(BaseModel):
+    date: str
+    answer: ThroatAnswer
+
+
+class VoiceLanguageResults(BaseModel):
+    code: str
+    language: str
+    baseline: VoiceBaseline
+    series: list[VoiceSeries]
+    throat: list[VoiceThroatDay]
+
+
+class VoiceCard(BaseModel):
+    """The newest check day with the voice carrying, for Home."""
+    date: str
+    language: str
+    figures: list[VoiceFigure]
+    baseline: VoiceBaseline
+    throat: ThroatAnswer | None
+
+
+class VoiceResultsOut(BaseModel):
+    date: str
+    #: Null before the first check with both readings usable.
+    card: VoiceCard | None
+    languages: list[VoiceLanguageResults]

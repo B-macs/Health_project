@@ -1337,6 +1337,46 @@ export const S = {
       no_sound: 'No sound came from the microphone. Record again.',
     } as Record<string, string>,
   },
+  // The voice results (2026-12-01; the owner, of the voice app's metrics: "where is all the
+  // other metrics from the orginal Git repo ?", then "Yes, build it"): the card on Today and
+  // the Voice page behind it. The numbers, their units and the range are the engine's
+  // (services/voice_results.py); these are the names and the words for a place in the range.
+  voiceResults: {
+    title: 'Voice',
+    open: 'Open voice',
+    back: 'Today',
+    none: 'No voice check yet',
+    noneLine: 'Record one on Training. Its numbers show here.',
+    record: 'Record a check',
+    checkOf: (language: string, day: string) => `${language} check, ${day}`,
+    carryIntro: 'Carried voice against everyday voice',
+    languages: 'Language',
+    noChart: 'No reading yet',
+    groups: {
+      carry: 'How your voice carries', everyday: 'Everyday voice', carried: 'Carried voice',
+      vowel: 'Held "aah"', pronunciation: 'Pronunciation', melody: 'Melody',
+    } as Record<string, string>,
+    figures: {
+      carry_loudness: 'Loudness', carry_upper_tones: 'Upper tones', carry_pitch: 'Pitch', carry_clarity: 'Clarity',
+      everyday_loudness: 'Loudness', everyday_above_room: 'Above the room', everyday_pitch: 'Pitch',
+      everyday_pitch_movement: 'Pitch movement', everyday_clarity: 'Clarity', everyday_upper_tones: 'Upper tones',
+      carried_loudness: 'Loudness', carried_above_room: 'Above the room', carried_pitch: 'Pitch',
+      carried_pitch_movement: 'Pitch movement', carried_clarity: 'Clarity', carried_upper_tones: 'Upper tones',
+      vowel_loudness: 'Loudness', vowel_pitch: 'Pitch', vowel_clarity: 'Clarity', vowel_hnr: 'Tone against noise',
+      vowel_upper_tones: 'Upper tones', vowel_lowest_tone: 'Lowest tone',
+      glide_kept: '"u" after "i": tongue kept forward', words_movement: 'Eight words: how far each vowel moves',
+      hum_pitch: '"Mm-hmm" pitch', question_end: 'Question: its end', question_start: 'Question: its start',
+      answer_end: 'Answer: its end', answer_start: 'Answer: its start',
+    } as Record<string, string>,
+    // A figure against the owner's own range: shown once the range is set (five days).
+    against: { usual: 'usual for you', higher: 'higher than usual', lower: 'lower than usual' } as Record<string, string>,
+    since: {
+      no_change_yet: 'No real change since your first five days.',
+      higher: 'Higher than in your first five days.',
+      lower: 'Lower than in your first five days.',
+    } as Record<string, string>,
+    throat: 'Throat at the end of each check',
+  },
   notYet: 'This screen comes with the next phases.',
   screenFailed: 'This screen could not be shown. The other screens still work, and the debug log in Settings has the reason.',
   units: { bytes: ['B', 'KB', 'MB', 'GB', 'TB'] },

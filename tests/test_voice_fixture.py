@@ -48,3 +48,19 @@ def test_the_fixture_is_an_empty_day_with_the_engines_own_words():
     assert fixture["takes"][2]["text"] == fixture["takes"][3]["text"] == content.READINGS[first]["text"]
     assert fixture["baseline"] == {"days": 0, "needed": 5, "language": content.READINGS[first]["name"]}
     assert fixture["about_minutes"] == content.ABOUT_MINUTES[first]
+
+
+def test_the_results_fixture_is_what_the_engine_answers_over_made_up_checks():
+    """The card on Today and the Voice page in the phone's browser tests walk the
+    engine's own results (2026-12-01), over checks invented in the script."""
+    script = _script()
+    assert script.RESULTS_OUT.read_text(encoding="utf-8") == script.render_results(), (
+        "app/dev/voice_results_fixture.json is stale: run python scripts/make_voice_fixture.py")
+    fixture = json.loads(script.RESULTS_OUT.read_text(encoding="utf-8"))
+    assert fixture["card"] is not None and [lang["code"] for lang in fixture["languages"]] == ["en", "fr"]
+    # One language with its range set and a later day judged, one without: both states are walked.
+    english, french = fixture["languages"]
+    assert english["baseline"]["days"] >= 5 and english["series"][0]["band"] is not None
+    assert any(f["against_range"] for f in fixture["card"]["figures"])
+    assert french["baseline"]["days"] < 5 and french["series"][0]["band"] is None
+    assert {s["group"] for s in french["series"]} >= {"pronunciation", "melody"}
