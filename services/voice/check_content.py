@@ -4,19 +4,46 @@ Content only. This file measures nothing and stores nothing; services/
 voice_session.py decides which take is next and what happens to a take, and
 the phone's recorder (app/src/lib/recorder.ts) does the recording.
 
-WHY THESE FOUR TAKES (docs/voice/voice_check_design_2026-11-30.md).
+WHY THESE TAKES (docs/voice/voice_check_design_2026-11-30.md).
 
   room             The room's own level. Every other take is judged against
                    it, and a silent room that reads as digital silence shows
                    at once that the phone is processing the sound.
   vowel            A held "aah": pitch, clarity, upper tones and how far the
                    lowest tone dominates, on steady voice.
-  reading          Speech in the everyday voice. 20 seconds or more: a 3 s
-                   sample moved the hoarseness index twice as much between
-                   sessions as voiced speech of a full reading.
-  reading_carried  The same text in a carried voice. Level, pitch and upper
-                   tones are then read as differences between two takes that
+  a reading        Speech in the everyday voice, once per language of the
+                   check. 20 seconds or more: a 3 s sample moved the
+                   hoarseness index twice as much between sessions as voiced
+                   speech of a full reading.
+  the same reading The same text in a carried voice. Level, pitch and upper
+  carried          tones are then read as differences between two takes that
                    share the phone, the room and the minute.
+
+FRENCH AND ENGLISH FIRST, GERMAN LATER (the owner, 2026-12-01, after his
+first check: "I think I want to switch to French or English words as well.
+Rather than German, Because French is where the issue is ... as im still only
+learning german but speak french and english fluently I think it makes more
+sense to do them first"). A reading in a language that is still being learned
+measures the reading: its pauses, its restarts and a held-back voice belong
+to the language, not to the voice. His first German readings ran far over the
+time a fluent reader takes. So a check reads the same fable in French, where
+he says the issue is, and then in English. German comes back when he reads it
+as he reads the other two. Its two takes stay known (RETIRED_TAKES), so their
+stored rows keep their meaning and a recording of them is still taken in.
+
+A LANGUAGE IS NEVER POOLED WITH ANOTHER. A voice sits differently in each
+language, so a French reading is compared with French readings only. The
+take's KIND carries the language ("reading_fr"): whatever groups takes by
+their kind keeps the languages apart without having to remember to. How a
+take is MEASURED is a second field, `measure_as`: one of the four tasks the
+analysis knows.
+
+THE SAME FABLE IN EVERY LANGUAGE. "The North Wind and the Sun" is the
+standard reading passage of phonetics, with a set text in each language. The
+first three sentences are read: the same part of the story each time, about
+half a minute for a fluent reader, and well over the 8 s of voice a usable
+reading needs. Only the text being the SAME every time matters for a
+comparison of one voice with itself.
 
 ONE HELD VOWEL, NOT THREE. Measured on the owner's own recordings: the
 median of three windows of a vowel was no steadier across sessions than one
@@ -37,34 +64,77 @@ span is the same length every day and needs no tool.
 """
 from __future__ import annotations
 
-# The take kinds, as voice_check.py names them. Written out here, not imported: that module
-# imports Praat, and this file is read when the engine answers what a check asks for, long
-# before a take arrives. tests/test_voice_session.py fails if the two lists differ.
+# How a take is MEASURED: the four tasks, as voice_check.py names them. Written out here,
+# not imported: that module imports Praat, and this file is read when the engine answers
+# what a check asks for, long before a take arrives. tests/test_voice_session.py fails if
+# the two lists differ.
+TASK_ROOM = "room"
+TASK_VOWEL = "vowel"
+TASK_READING = "reading"
+TASK_READING_CARRIED = "reading_carried"
+TASKS = (TASK_ROOM, TASK_VOWEL, TASK_READING, TASK_READING_CARRIED)
+
 KIND_ROOM = "room"
 KIND_VOWEL = "vowel"
-KIND_READING = "reading"
-KIND_READING_CARRIED = "reading_carried"
 
-CONTENT_VERSION = "voice_check_content_v1"
+CONTENT_VERSION = "voice_check_content_v2"
 """Bump when a take's task changes (its text, its length, its distance rule):
-takes recorded under two versions answer two different tasks."""
+takes recorded under two versions answer two different tasks.
 
-READING_LANGUAGE = "de"
-READING_ID = "de_nordwind_und_sonne_three_sentences_v1"
-READING_TEXT = (
-    "Einst stritten sich Nordwind und Sonne, wer von ihnen beiden wohl der Stärkere wäre, "
-    "als ein Wanderer, der in einen warmen Mantel gehüllt war, des Weges daherkam. "
-    "Sie wurden einig, dass derjenige für den Stärkeren gelten sollte, der den Wanderer "
-    "zwingen würde, seinen Mantel abzunehmen. "
-    "Der Nordwind blies mit aller Macht, aber je mehr er blies, desto fester hüllte sich "
-    "der Wanderer in seinen Mantel ein."
-)
-"""The first three sentences of "Nordwind und Sonne", the fable used as the
-standard German reading passage in phonetics. The voice app read only the
-opening clause (about 6 s, 4 to 6 s of voice); three sentences take about
-25 s and hold well over the 8 s of voice a usable reading needs. German
-because the owner's earlier recordings read this text. Only the text being
-the SAME every time matters for a comparison of one voice with itself."""
+v2 (2026-12-01): a French and an English reading in place of the German one."""
+
+READINGS: dict[str, dict] = {
+    "fr": {
+        "name": "French",
+        "reading_id": "fr_la_bise_et_le_soleil_three_sentences_v1",
+        "text": (
+            "La bise et le soleil se disputaient, chacun assurant qu’il était le plus fort, "
+            "quand ils ont vu un voyageur qui s’avançait, enveloppé dans son manteau. "
+            "Ils sont tombés d’accord que celui qui arriverait le premier à faire ôter son manteau "
+            "au voyageur serait regardé comme le plus fort. "
+            "Alors, la bise s’est mise à souffler de toute sa force mais plus elle soufflait, "
+            "plus le voyageur serrait son manteau autour de lui et à la fin, "
+            "la bise a renoncé à le lui faire ôter."
+        ),
+    },
+    "en": {
+        "name": "English",
+        "reading_id": "en_the_north_wind_and_the_sun_three_sentences_v1",
+        "text": (
+            "The North Wind and the Sun were disputing which was the stronger, "
+            "when a traveller came along wrapped in a warm cloak. "
+            "They agreed that the one who first succeeded in making the traveller take his cloak off "
+            "should be considered stronger than the other. "
+            "Then the North Wind blew as hard as he could, but the more he blew "
+            "the more closely did the traveller fold his cloak around him; "
+            "and at last the North Wind gave up the attempt."
+        ),
+    },
+    "de": {
+        "name": "German",
+        "reading_id": "de_nordwind_und_sonne_three_sentences_v1",
+        "text": (
+            "Einst stritten sich Nordwind und Sonne, wer von ihnen beiden wohl der Stärkere wäre, "
+            "als ein Wanderer, der in einen warmen Mantel gehüllt war, des Weges daherkam. "
+            "Sie wurden einig, dass derjenige für den Stärkeren gelten sollte, der den Wanderer "
+            "zwingen würde, seinen Mantel abzunehmen. "
+            "Der Nordwind blies mit aller Macht, aber je mehr er blies, desto fester hüllte sich "
+            "der Wanderer in seinen Mantel ein."
+        ),
+    },
+}
+"""The first three sentences of "The North Wind and the Sun" in each language,
+in the wording phonetics uses as its standard passage ("La bise et le
+soleil", "Nordwind und Sonne"). The voice app read only the opening clause of
+the German text (about 6 s, 4 to 6 s of voice)."""
+
+CHECK_LANGUAGES = ("fr", "en")
+"""The readings of a check, in this order. French first: it is where the owner
+says the issue is. The order is fixed, so each language is always read at the
+same point of a check."""
+RETIRED_LANGUAGES = ("de",)
+"""Read by the first check (content v1) and set aside on 2026-12-01; see the
+module's note. Not removed: German comes back when he reads it fluently."""
 
 DISTANCE = (
     "Hold the phone upright in front of your mouth, with the screen toward you. "
@@ -73,53 +143,92 @@ DISTANCE = (
 )
 DISTANCE_RULE = "one_hand_span_chin_to_phone"
 
+ABOUT_MINUTES = 5
+"""What a whole check takes, for the tile's line: about two minutes of
+recording and the time to read each instruction."""
+
+
+def reading_kind(language: str, carried: bool) -> str:
+    """The kind of a reading take. German keeps the names of content v1
+    ("reading", "reading_carried"): its stored rows carry them."""
+    base = TASK_READING_CARRIED if carried else TASK_READING
+    return base if language == "de" else f"{base}_{language}"
+
+
+def _reading_takes(language: str) -> tuple[dict, dict]:
+    reading = READINGS[language]
+    shared = {"text": reading["text"], "language": language, "reading_id": reading["reading_id"],
+              "min_seconds": 12.0, "max_seconds": 60.0, "stops_itself": False}
+    return (
+        {
+            "kind": reading_kind(language, carried=False),
+            "measure_as": TASK_READING,
+            "title": f"{reading['name']}, everyday voice",
+            "position": "Sit or stand upright, with the phone at its distance.",
+            "task": "Read the text in your everyday voice, as you speak to one person across a table.",
+            **shared,
+        },
+        {
+            "kind": reading_kind(language, carried=True),
+            "measure_as": TASK_READING_CARRIED,
+            "title": f"{reading['name']}, carried voice",
+            "position": "Sit or stand upright, with the phone at the same distance as before.",
+            "task": ("Read the same text again for a listener on the far side of a busy room. "
+                     "Carry your voice; do not shout. Stop if your throat hurts."),
+            **shared,
+        },
+    )
+
+
 TAKES: tuple[dict, ...] = (
     {
         "kind": KIND_ROOM,
+        "measure_as": TASK_ROOM,
         "title": "The room",
         "position": "Sit or stand where you will record, with the phone at its distance.",
         "task": "Stay silent until the recording stops.",
         "text": None,
         "language": None,
+        "reading_id": None,
         "min_seconds": 3.0,
         "max_seconds": 3.0,
         "stops_itself": True,
     },
     {
         "kind": KIND_VOWEL,
+        "measure_as": TASK_VOWEL,
         "title": "A held \"aah\"",
         "position": "Sit or stand upright, with the phone at its distance.",
         "task": ("Breathe in. Say \"aah\" at your everyday pitch and loudness for about 5 seconds. "
                  "Stop before you run out of air."),
         "text": None,
         "language": None,
+        "reading_id": None,
         "min_seconds": 3.5,
         "max_seconds": 8.0,
         "stops_itself": False,
     },
-    {
-        "kind": KIND_READING,
-        "title": "Reading, everyday voice",
-        "position": "Sit or stand upright, with the phone at its distance.",
-        "task": "Read the text in your everyday voice, as you speak to one person across a table.",
-        "text": READING_TEXT,
-        "language": READING_LANGUAGE,
-        "min_seconds": 12.0,
-        "max_seconds": 60.0,
-        "stops_itself": False,
-    },
-    {
-        "kind": KIND_READING_CARRIED,
-        "title": "Reading, carried voice",
-        "position": "Sit or stand upright, with the phone at the same distance as before.",
-        "task": ("Read the same text again for a listener on the far side of a busy room. "
-                 "Carry your voice; do not shout. Stop if your throat hurts."),
-        "text": READING_TEXT,
-        "language": READING_LANGUAGE,
-        "min_seconds": 12.0,
-        "max_seconds": 60.0,
-        "stops_itself": False,
-    },
+    *(take for language in CHECK_LANGUAGES for take in _reading_takes(language)),
 )
+"""The takes of a check, in the order they are recorded."""
+
+RETIRED_TAKES: tuple[dict, ...] = tuple(
+    take for language in RETIRED_LANGUAGES for take in _reading_takes(language))
+"""Takes no check asks for now. Still known: a stored row of one keeps its
+words, and a recording of one that reaches the engine late is taken in."""
 
 KINDS = tuple(take["kind"] for take in TAKES)
+
+CHECKS: dict[str, tuple[str, ...]] = {
+    "voice_check_content_v1": (KIND_ROOM, KIND_VOWEL, "reading", "reading_carried"),
+    CONTENT_VERSION: KINDS,
+}
+"""What a complete check holds under each content version. A check recorded
+under an older version is complete by that version's own list."""
+
+_BY_KIND = {take["kind"]: take for take in (*TAKES, *RETIRED_TAKES)}
+
+
+def take_for(kind: str) -> dict | None:
+    """The take of this kind, in a check now or retired; None for a kind that never was one."""
+    return _BY_KIND.get(kind)

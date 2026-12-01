@@ -66,6 +66,18 @@ def concatenate(*sounds: parselmouth.Sound) -> parselmouth.Sound:
     return call(normalized, "Concatenate")
 
 
+# DETERMINISTIC: the sound without its first and last `seconds`; a sound too short for that comes back whole.
+def without_ends(sound: parselmouth.Sound, seconds: float) -> parselmouth.Sound:
+    """The same samples with `seconds` cut off each end, at the sound's own
+    rate and level. A sound shorter than four times `seconds` is returned as
+    it is: what is left would be less than half of it."""
+    values = np.asarray(sound.values, dtype=np.float64)
+    n = int(round(seconds * float(sound.sampling_frequency)))
+    if n <= 0 or values.shape[-1] < 4 * n:
+        return sound
+    return parselmouth.Sound(values[..., n:-n].copy(), sampling_frequency=float(sound.sampling_frequency))
+
+
 # DETERMINISTIC: a PCM WAV as a sound with what the file says about itself; raises AudioError otherwise.
 def sound_from_wav(data: bytes) -> tuple[parselmouth.Sound, dict]:
     """Decode an uncompressed WAV. Returns the sound exactly as recorded (its

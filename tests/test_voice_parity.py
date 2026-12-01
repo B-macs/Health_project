@@ -1,14 +1,24 @@
 """Health's copy of the voice analysis gives the numbers the voice app's code gave.
 
-tests/voice_parity_snapshot.json was written by the VOICE APP's own modules
-(B-macs/health-voice-training@4fe534f, analysis/voice_check.py), run on the
-fixed made-up takes of tests/voice_synth.parity_takes(). This test runs
+tests/voice_parity_snapshot.json was first written by the VOICE APP's own
+modules (B-macs/health-voice-training@4fe534f, analysis/voice_check.py), run
+on the fixed made-up takes of tests/voice_synth.parity_takes(). This test runs
 Health's copy (services/voice/) on the same takes and compares every value.
 
 Why it exists: the code was copied between two repositories, and the voice
 app's copy is frozen. A copy that drifted would keep passing its own tests.
 On 2026-11-30 the two were compared in one process, on these takes and on
 the owner's five saved sessions: 0 differences.
+
+FROM 2026-12-01 THE FILE HOLDS HEALTH'S OWN VALUES (voice_check_v2). Against
+the voice app's file, on these takes, 17 entries differ and no other:
+  - the two version names, and the rule-set name in each of the four verdicts;
+  - `voiced_peak_dbfs`, new in each of the four takes;
+  - the room's figure (-68.000 -> -68.018: the steady level, a median, where
+    v1 took the mean) in the four takes, and the voice-to-room figure read
+    against it in the three voiced takes, by the same 0.018 dB.
+Every other measure of the voice app's analysis keeps its number exactly: on a
+take whose loudest sample is voice, the new silence line is Praat's own.
 
 It is also the drift guard of this package, in the way the voice app's
 regression snapshot guards that app: a change made for one measure cannot

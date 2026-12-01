@@ -36,13 +36,15 @@ const verdict = (kind: VoiceVerdict['kind'], status: VoiceVerdict['status'], lin
   stored: status !== 'rejected', already_stored: false,
 })
 const usable = (kinds: VoiceVerdict['kind'][]): Local => Object.fromEntries(kinds.map((k) => [k, verdict(k, 'usable')]))
+/** The recordings of a check, in the engine's order (dev/voice_fixture.json is the engine's own plan). */
+const KINDS = fx.voiceCheck(LOCAL, fx.newRun()).takes.map((t) => t.kind)
 
 describe('the voice check before a recording', () => {
   it('opens on the room, with the distance and the engine’s words', () => {
     const html = body()
     const check = fx.voiceCheck(LOCAL, fx.newRun())
     expect(html).toMatch(/data-testid="voice-take" data-kind="room"/)
-    expect(text(html)).toContain(S.voice.recordingOf(1, 4))
+    expect(text(html)).toContain(S.voice.recordingOf(1, check.takes.length))
     expect(text(html)).toContain(check.distance)
     expect(text(html)).toContain(check.takes[0].position)
     expect(text(html)).toContain(check.takes[0].task)
@@ -50,20 +52,23 @@ describe('the voice check before a recording', () => {
     expect(html).not.toMatch(/data-testid="voice-text"/)
   })
 
-  it('lists the four recordings and where each stands', () => {
+  it('lists the recordings the engine asks for and where each stands', () => {
     const html = body({ local: usable(['room']) })
-    expect((html.match(/<li /g) ?? []).length).toBe(4)
+    expect(KINDS).toEqual(['room', 'vowel', 'reading_fr', 'reading_carried_fr', 'reading_en', 'reading_carried_en'])
+    expect((html.match(/<li /g) ?? []).length).toBe(KINDS.length)
     expect((html.match(/data-status="usable"/g) ?? []).length).toBe(1)
-    expect((html.match(/data-status="to_record"/g) ?? []).length).toBe(3)
+    expect((html.match(/data-status="to_record"/g) ?? []).length).toBe(KINDS.length - 1)
   })
 
-  it('shows the reading text in its own language for both readings', () => {
+  it('shows every reading text in its own language', () => {
     const check = fx.voiceCheck(LOCAL, fx.newRun())
-    for (const done of [['room', 'vowel'], ['room', 'vowel', 'reading']] as VoiceVerdict['kind'][][]) {
-      const html = body({ local: usable(done) })
+    expect(check.takes.slice(2).map((t) => t.language)).toEqual(['fr', 'fr', 'en', 'en'])
+    for (const at of [2, 3, 4, 5]) {
+      const html = body({ local: usable(KINDS.slice(0, at)) })
       expect(html).toMatch(/data-testid="voice-text"/)
-      expect(html).toMatch(/lang="de"/)
-      expect(text(html)).toContain(check.takes[2].text!)
+      expect(html).toContain(`lang="${check.takes[at].language}"`)
+      expect(text(html)).toContain(check.takes[at].text!)
+      expect(text(html)).toContain(check.takes[at].title)
     }
   })
 
@@ -133,7 +138,7 @@ describe('the voice check after a recording', () => {
     expect(text(html)).toContain('The phone did not confirm that its voice processing was off')
     expect(html).toMatch(/data-testid="voice-keep"/)
     expect(html).toMatch(/data-testid="voice-again"/)
-    expect(body({ local })).toMatch(/data-testid="voice-take" data-kind="reading"/)
+    expect(body({ local })).toMatch(/data-testid="voice-take" data-kind="reading_fr"/)
   })
 
   it('says a recording is kept on the phone when it could not be sent, and never calls it recorded', () => {
@@ -203,7 +208,7 @@ describe('the news of a recording that was sent', () => {
     // Rejected: back on that recording, with the engine's reasons.
     expect(stepFor(answered(no), ready, 'vowel')).toEqual({ do: 'verdict', verdict: no, next: { at: 'verdict', verdict: no } })
     const html = body({
-      local: { ...usable(['room', 'reading']), vowel: no }, phase: { at: 'verdict', verdict: no },
+      local: { ...usable(['room', 'reading_fr']), vowel: no }, phase: { at: 'verdict', verdict: no },
     })
     expect(html).toMatch(/data-testid="voice-take" data-kind="vowel"/)
     expect(html).toMatch(/data-testid="voice-rejected"/)
@@ -212,8 +217,8 @@ describe('the news of a recording that was sent', () => {
   it('never takes up a late answer under a running recording or another recording’s verdict', () => {
     const no = verdict('vowel', 'rejected', [fx.VOICE_REASON])
     const busy: Phase[] = [
-      { at: 'recording', seconds: 2, level: -20 }, { at: 'checking', kind: 'reading' }, { at: 'held', kind: 'reading' },
-      { at: 'verdict', verdict: verdict('reading', 'limited') }, { at: 'refused', kind: 'reading' }, { at: 'fault', fault: 'no_sound' },
+      { at: 'recording', seconds: 2, level: -20 }, { at: 'checking', kind: 'reading_fr' }, { at: 'held', kind: 'reading_fr' },
+      { at: 'verdict', verdict: verdict('reading_fr', 'limited') }, { at: 'refused', kind: 'reading_fr' }, { at: 'fault', fault: 'no_sound' },
     ]
     for (const phase of busy) expect(stepFor(answered(no), phase, 'vowel')).toEqual({ do: 'nothing' })
   })
@@ -234,13 +239,13 @@ describe('the news of a recording that was sent', () => {
     expect(phaseKind({ at: 'fault', fault: 'bluetooth' })).toBeNull()
     expect(phaseKind(checking)).toBe('vowel')
     expect(phaseKind(held)).toBe('vowel')
-    expect(phaseKind({ at: 'refused', kind: 'reading' })).toBe('reading')
+    expect(phaseKind({ at: 'refused', kind: 'reading_en' })).toBe('reading_en')
     expect(phaseKind({ at: 'verdict', verdict: verdict('room', 'limited') })).toBe('room')
   })
 })
 
-describe('the voice check when all four are recorded', () => {
-  const all = usable(['room', 'vowel', 'reading', 'reading_carried'])
+describe('the voice check when every recording is recorded', () => {
+  const all = usable(KINDS)
 
   it('says it is saved, with the days counted for the owner’s own range', () => {
     const html = body({ local: all })
@@ -253,14 +258,14 @@ describe('the voice check when all four are recorded', () => {
   })
 
   it('does not call a recording stored while it still waits on the phone', () => {
-    const one = body({ local: { ...usable(['room', 'vowel', 'reading']), reading_carried: 'sent' } })
+    const one = body({ local: { ...usable(KINDS.slice(0, -1)), [KINDS[KINDS.length - 1]]: 'sent' } })
     expect(one).toMatch(/data-testid="voice-done"/)
     expect(text(one)).toContain(S.voice.doneWaitingTitle)
     expect(text(one)).toContain(S.voice.doneWaiting(1))
     expect(text(one)).not.toContain(S.voice.doneLine)
     expect((one.match(/data-status="sent"/g) ?? []).length).toBe(1)
-    const four = body({ local: { room: 'sent', vowel: 'sent', reading: 'sent', reading_carried: 'sent' } })
-    expect(text(four)).toContain(S.voice.doneWaiting(4))
+    const every = body({ local: Object.fromEntries(KINDS.map((k) => [k, 'sent' as const])) })
+    expect(text(every)).toContain(S.voice.doneWaiting(KINDS.length))
     expect(S.voice.doneWaiting(1)).toMatch(/^One recording waits/)
     expect(S.voice.doneWaiting(2)).toMatch(/^2 recordings wait/)
   })
@@ -275,10 +280,13 @@ describe('the voice tile', () => {
   it('says what the check is, how far today’s is, or that it is done', () => {
     const run = fx.newRun()
     expect(tileLine(undefined)).toBe(S.voice.tileOpen)
-    expect(tileLine(fx.voiceCheck(LOCAL, run))).toBe(S.voice.tileOpen)
+    expect(tileLine(fx.voiceCheck(LOCAL, run))).toBe(S.voice.tileOpenWith(6, 5))
+    expect(S.voice.tileOpenWith(6, 5)).toBe('6 short recordings, about 5 minutes')
+    // An answer kept from before the engine sent the length: the line without numbers.
+    expect(tileLine({ ...fx.voiceCheck(LOCAL, run), about_minutes: undefined as unknown as number })).toBe(S.voice.tileOpen)
     fx.voiceTake({ session_id: 'check-00000001', take_id: 'take-00000001', kind: 'room', audio_wav_base64: 'AAAA' }, run, new Set())
-    expect(tileLine(fx.voiceCheck(LOCAL, run))).toBe(S.voice.tileStarted(1, 4))
-    for (const kind of ['vowel', 'reading', 'reading_carried'] as const) {
+    expect(tileLine(fx.voiceCheck(LOCAL, run))).toBe(S.voice.tileStarted(1, KINDS.length))
+    for (const kind of KINDS.slice(1)) {
       fx.voiceTake({ session_id: 'check-00000001', take_id: `take-0000-${kind}`, kind, audio_wav_base64: 'AAAA' }, run, new Set())
     }
     expect(tileLine(fx.voiceCheck(LOCAL, run) as VoiceCheck)).toBe(S.voice.tileDone)

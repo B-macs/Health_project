@@ -25,10 +25,13 @@ FACTS = {"source_sample_rate_hz": 48000, "frames": 48000 * 20, "channels": 1, "c
 
 # ── the content and the analysis name the same things ───────────────────────
 
-def test_the_content_asks_for_the_kinds_the_analysis_knows_in_its_order():
-    assert content.KINDS == vc.TAKE_KINDS
-    assert (content.KIND_ROOM, content.KIND_VOWEL, content.KIND_READING, content.KIND_READING_CARRIED) == (
+def test_every_take_is_measured_as_a_task_the_analysis_knows():
+    assert content.TASKS == vc.TAKE_KINDS
+    assert (content.TASK_ROOM, content.TASK_VOWEL, content.TASK_READING, content.TASK_READING_CARRIED) == (
         vc.KIND_ROOM, vc.KIND_VOWEL, vc.KIND_READING, vc.KIND_READING_CARRIED)
+    assert (content.KIND_ROOM, content.KIND_VOWEL) == (vc.KIND_ROOM, vc.KIND_VOWEL)
+    for take in (*content.TAKES, *content.RETIRED_TAKES):
+        assert take["measure_as"] in vc.TAKE_KINDS, take["kind"]
 
 
 def test_the_baseline_length_is_the_statistics_own():
@@ -66,22 +69,79 @@ def test_every_take_has_its_words_and_a_length_the_quality_check_can_pass():
         assert take["title"] and take["position"] and take["task"]
         assert 0 < take["min_seconds"] <= take["max_seconds"]
         if take["kind"] != content.KIND_ROOM:
-            assert take["min_seconds"] >= vc.MIN_VOICED_SECONDS_REJECT[take["kind"]]
+            # The shortest take the phone lets through, less the two ends that are not measured.
+            measured = take["min_seconds"] - 2 * vs.TAP_SECONDS
+            assert measured >= vc.MIN_VOICED_SECONDS_REJECT[take["measure_as"]], take["kind"]
 
 
 def test_the_room_take_stops_itself_and_the_others_are_stopped_by_hand():
     by_kind = {t["kind"]: t for t in content.TAKES}
     assert by_kind["room"]["stops_itself"] and by_kind["room"]["min_seconds"] == by_kind["room"]["max_seconds"]
-    assert not any(by_kind[k]["stops_itself"] for k in ("vowel", "reading", "reading_carried"))
+    assert not any(take["stops_itself"] for take in content.TAKES if take["kind"] != "room")
 
 
-def test_both_readings_read_the_same_text():
+@pytest.mark.parametrize("language", [*content.CHECK_LANGUAGES, *content.RETIRED_LANGUAGES])
+def test_both_readings_of_a_language_read_the_same_text(language):
     """The carried reading is compared with the everyday one; another text
     would be another task."""
-    by_kind = {t["kind"]: t for t in content.TAKES}
-    assert by_kind["reading"]["text"] == by_kind["reading_carried"]["text"] == content.READING_TEXT
-    assert by_kind["reading"]["language"] == by_kind["reading_carried"]["language"] == content.READING_LANGUAGE
-    assert len(content.READING_TEXT.split()) >= 55
+    everyday = content.take_for(content.reading_kind(language, carried=False))
+    carried = content.take_for(content.reading_kind(language, carried=True))
+    reading = content.READINGS[language]
+    assert everyday["text"] == carried["text"] == reading["text"]
+    assert everyday["language"] == carried["language"] == language
+    assert everyday["reading_id"] == carried["reading_id"] == reading["reading_id"]
+    assert reading["reading_id"].startswith(f"{language}_")
+    assert (everyday["measure_as"], carried["measure_as"]) == (content.TASK_READING, content.TASK_READING_CARRIED)
+    assert reading["name"] in everyday["title"] and reading["name"] in carried["title"]
+    assert len(reading["text"].split()) >= 55
+
+
+def test_a_check_reads_french_then_english_and_german_is_set_aside():
+    """The owner, 2026-12-01: French is where the issue is, he speaks French
+    and English fluently and is still learning German."""
+    assert content.KINDS == ("room", "vowel", "reading_fr", "reading_carried_fr",
+                             "reading_en", "reading_carried_en")
+    assert [t["language"] for t in content.TAKES] == [None, None, "fr", "fr", "en", "en"]
+    assert tuple(t["kind"] for t in content.RETIRED_TAKES) == ("reading", "reading_carried")
+    assert {t["language"] for t in content.RETIRED_TAKES} == {"de"}
+    assert content.take_for("reading")["reading_id"] == "de_nordwind_und_sonne_three_sentences_v1"
+    assert content.take_for("humming") is None
+
+
+def test_a_kind_names_one_take_in_one_language():
+    """Takes are compared by their kind. Two languages under one kind would be
+    two voices in one series."""
+    every = (*content.TAKES, *content.RETIRED_TAKES)
+    kinds = [take["kind"] for take in every]
+    assert len(kinds) == len(set(kinds))
+    for take in every:
+        if take["language"] and take["language"] != "de":
+            assert take["kind"].endswith(f"_{take['language']}"), take["kind"]
+
+
+def test_every_language_reads_the_same_part_of_the_same_fable():
+    """Three sentences each: the wind and the sun argue, they agree on the
+    test, the wind blows and gives up."""
+    for language, reading in content.READINGS.items():
+        assert reading["text"].count(".") == 3 and reading["text"].endswith("."), language
+    assert "La bise et le soleil" in content.READINGS["fr"]["text"]
+    assert "The North Wind and the Sun" in content.READINGS["en"]["text"]
+    assert "Nordwind und Sonne" in content.READINGS["de"]["text"]
+
+
+def test_a_check_is_complete_by_the_content_it_was_recorded_under():
+    assert vs._is_complete({"room", "vowel", "reading", "reading_carried"})
+    assert vs._is_complete(set(content.KINDS))
+    assert not vs._is_complete({"room", "vowel", "reading_fr", "reading_carried_fr"})
+    assert not vs._is_complete({"room", "vowel", "reading", "reading_carried_fr"})
+    assert content.CHECKS[content.CONTENT_VERSION] == content.KINDS
+
+
+def test_every_reading_shares_one_usual_speaking_pitch_and_the_vowel_has_its_own():
+    for kind in ("reading_fr", "reading_carried_fr", "reading_en", "reading_carried_en", "reading", "reading_carried"):
+        assert vs._pitch_group(kind) == "speech", kind
+    assert vs._pitch_group("vowel") == "vowel"
+    assert vs._pitch_group("room") is None and vs._pitch_group("humming") is None
 
 
 def test_the_vowel_is_not_a_longest_possible_vowel():
@@ -94,9 +154,12 @@ def test_the_vowel_is_not_a_longest_possible_vowel():
 def test_the_carried_reading_does_not_coach_the_voice():
     """The check measures what the voice does when it carries. A cue about
     pitch or consonants in the instruction would be measured as the voice."""
-    task = next(t for t in content.TAKES if t["kind"] == "reading_carried")["task"].lower()
-    assert "do not shout" in task and "stop if your throat hurts" in task
-    assert not re.search(r"pitch|consonant|higher|lower|louder|articulat", task)
+    carried = [t for t in (*content.TAKES, *content.RETIRED_TAKES) if t["measure_as"] == content.TASK_READING_CARRIED]
+    assert len(carried) == len(content.CHECK_LANGUAGES) + len(content.RETIRED_LANGUAGES)
+    for take in carried:
+        task = take["task"].lower()
+        assert "do not shout" in task and "stop if your throat hurts" in task
+        assert not re.search(r"pitch|consonant|higher|lower|louder|articulat", task)
 
 
 def test_each_take_says_the_body_position_and_the_words_do_not_hedge():

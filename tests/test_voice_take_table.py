@@ -55,9 +55,20 @@ def test_a_row_holds_no_score_no_norm_and_no_audio():
     assert not [name for name in flat if any(word in name for word in ("score", "norm", "cutoff", "in_range", "bytes"))]
 
 
-def test_an_unknown_kind_is_refused():
+def test_a_take_measured_as_an_unknown_task_is_refused():
     with pytest.raises(ValueError):
-        _record(kind="humming")
+        _record(measures=vc.TakeMeasures(kind="humming", duration_s=1.0, sample_rate_hz=44100.0))
+    with pytest.raises(ValueError):
+        _record(kind="")
+
+
+def test_the_kind_is_the_checks_take_and_the_task_is_stored_beside_it():
+    """A French reading is the kind "reading_fr", measured as a reading. Takes
+    grouped by their kind then never mix two languages (2026-12-01)."""
+    record = _record(kind="reading_fr", language="fr")
+    assert (record["kind"], record["measured_as"], record["language"]) == ("reading_fr", vc.KIND_READING, "fr")
+    assert _record()["measured_as"] == vc.KIND_READING
+    assert TAKE_SCHEMA == "voice_take_v2"
 
 
 def test_the_csv_has_one_line_per_take_and_joins_lists():

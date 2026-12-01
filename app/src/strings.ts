@@ -1273,7 +1273,10 @@ export const S = {
   voice: {
     title: 'Voice check',
     back: 'Training',
-    tileOpen: 'Four short recordings, about 3 minutes',
+    // The tile before the engine's plan is on the phone, and with it. How many recordings a
+    // check has and about how long it takes are the engine's (its takes and `about_minutes`).
+    tileOpen: 'Short recordings of your voice',
+    tileOpenWith: (count: number, minutes: number) => `${count} short recordings, about ${minutes} minutes`,
     tileDone: 'Done today',
     tileStarted: (done: number, of: number) => `${done} of ${of} recorded today`,
     // The days with a complete check: five of them set the owner's own normal range, against
@@ -1300,7 +1303,7 @@ export const S = {
     goOn: 'Go on',
     refused: 'The engine did not take this recording. Record it again.',
     doneTitle: 'Voice check saved',
-    doneLine: 'All four recordings are stored with their sound.',
+    doneLine: 'Every recording is stored with its sound.',
     // Some recordings still wait for the engine's answer: the page does not call them stored.
     doneWaitingTitle: 'Voice check recorded',
     doneWaiting: (n: number) => n === 1

@@ -30,6 +30,17 @@ A TAKE SENT TWICE IS ONE TAKE (rebuild rule 4). The phone mints the take's id.
 A take that is already stored answers as it was stored and is not measured
 again.
 
+THE ENDS OF A TAKE ARE NOT MEASURED (TAP_SECONDS). A recording starts and
+ends with a tap on the phone, and the tap is in the sound: on the first
+recordings from the phone the tap on Stop was the loudest thing in a reading
+by far. The kept sound is the whole take; the measures leave out the first
+and the last quarter second.
+
+A CHECK HAS ONE READING PAIR PER LANGUAGE (check_content.CHECK_LANGUAGES),
+and a take's kind carries its language. A take is MEASURED as one of the
+analysis's four tasks (the take's `measure_as`), and stored under its own
+kind, so takes grouped by kind never mix two languages.
+
 A TAKE RECORDED AGAIN IS A NEW TAKE. A stored take with a note (limited) may
 be recorded again in the same check, under a new id. The NEWEST take of a
 kind is then the check's take: the page shows it, and the newest room take is
@@ -58,10 +69,17 @@ from services.voice import check_content as content
 BASELINE_DAYS = 5
 
 STATUS_REJECTED = "rejected"
-#: What a take's kind is called when its pitch is compared with earlier takes:
-#: both readings share one usual pitch, the held vowel has its own.
-_PITCH_GROUP = {content.KIND_VOWEL: "vowel", content.KIND_READING: "speech",
-                content.KIND_READING_CARRIED: "speech"}
+#: What a take is called when its pitch is compared with earlier takes: every
+#: reading, in any language, shares one usual speaking pitch (the range it sets
+#: is wide, 0.60 to 1.90 times that pitch); the held vowel has its own.
+_PITCH_GROUP = {content.TASK_VOWEL: "vowel", content.TASK_READING: "speech",
+                content.TASK_READING_CARRIED: "speech"}
+
+TAP_SECONDS = 0.25
+"""What the measures leave out at each end of a take: the tap that started it
+and the tap that stopped it. On the first recordings from the phone the tap on
+Stop sat within the last 60 ms; a quarter second leaves room for a slower
+finger and takes nothing from a take that matters (the room take is 3 s)."""
 
 MAX_WAV_BYTES = 16 * 1024 * 1024
 """A take larger than this is refused before it is decoded. A minute of
@@ -91,8 +109,21 @@ def _latest_session(rows: list[dict]) -> str | None:
     return max(rows, key=lambda r: (r["stored_at"], r["take_id"]))["session_id"] if rows else None
 
 
+def _pitch_group(kind: str) -> str | None:
+    take = content.take_for(kind)
+    return _PITCH_GROUP.get(take["measure_as"]) if take else None
+
+
+def _is_complete(kinds: set[str]) -> bool:
+    """A check is complete when it holds every take of one content version: the
+    one it was recorded under, whichever that was."""
+    return any(kinds >= set(wanted) for wanted in content.CHECKS.values())
+
+
 def _complete_days(rows: list[dict]) -> int:
-    """Days on which one check holds all four takes."""
+    """Days on which one check holds every take a check asks for NOW. A day
+    recorded under an older content does not count toward the owner's own
+    range: it read another text."""
     by_check: dict[tuple[str, str], set[str]] = {}
     for row in rows:
         by_check.setdefault((row["captured_on"], row["session_id"]), set()).add(row["kind"])
@@ -121,21 +152,32 @@ def check_state(repo, today: date) -> dict:
     """What a voice check asks for, and where today's check stands.
 
     Today's check is the one today's newest stored take belongs to. Once it
-    holds all four takes it is done, and the next recording starts a new
-    check (`session_id` is then None: the phone mints one)."""
+    holds every take of its content version it is finished, and the next
+    recording starts a new check (`session_id` is then None: the phone mints
+    one).
+
+    A check finished under an OLDER content is finished too, but it is not
+    today's check in the form a check has now: the answer then shows every
+    take to record, and `done` is false. Its room and its vowel are not
+    carried into the next check, which records its own. A check that was
+    still open when the content changed goes on with the takes it has."""
     rows = repo.get_voice_takes()
     todays = _takes_on(rows, today)
     session_id = _latest_session(todays)
     stored = {r["kind"]: r for r in todays if r["session_id"] == session_id}
-    done = set(stored) >= set(content.KINDS)
+    finished = _is_complete(set(stored))
+    done = finished and set(stored) >= set(content.KINDS)
+    if finished and not done:
+        stored = {}
     return {
         "date": today.isoformat(),
-        "session_id": None if done else session_id,
+        "session_id": None if finished else session_id,
         "done": done,
         "distance": content.DISTANCE,
         "takes": [_take_state(take, stored.get(take["kind"])) for take in content.TAKES],
         "baseline": {"days": _complete_days(rows), "needed": BASELINE_DAYS},
         "content_version": content.CONTENT_VERSION,
+        "about_minutes": content.ABOUT_MINUTES,
     }
 
 
@@ -210,8 +252,10 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
     Raises TakeRefused for a request that is wrong in itself. Every other
     outcome is an answer: usable or limited (stored), or rejected (not stored,
     with the reasons)."""
-    if kind not in content.KINDS:
+    take = content.take_for(kind)
+    if take is None:
         raise TakeRefused("unknown_take_kind")
+    task = take["measure_as"]
     if not session_id or not take_id:
         raise TakeRefused("take_without_ids")
 
@@ -233,15 +277,17 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
 
     # The check's room take is its newest one (rows are oldest first): a room take
     # recorded again replaces the first for every take after it.
-    room = next((r for r in reversed(rows) if r["session_id"] == session_id and r["kind"] == vc.KIND_ROOM), None)
+    room = next((r for r in reversed(rows) if r["session_id"] == session_id and r["kind"] == content.KIND_ROOM), None)
     room_noise = room["record"]["measures"].get("noise_dbfs") if room else None
-    group = _PITCH_GROUP.get(kind)
+    group = _PITCH_GROUP.get(task)
     usual_pitch = stats.expected_pitch(
-        r["record"]["measures"].get("pitch_median_hz") for r in rows if _PITCH_GROUP.get(r["kind"]) == group
+        r["record"]["measures"].get("pitch_median_hz") for r in rows if _pitch_group(r["kind"]) == group
     ) if group else None
 
-    measures = vc.measure_take(sound, kind, expected_pitch_hz=usual_pitch,
-                               room_noise=None if kind == vc.KIND_ROOM else room_noise)
+    # The taps that start and stop a recording are not measured; the kept sound is whole.
+    measured_part = audio.without_ends(sound, TAP_SECONDS)
+    measures = vc.measure_take(measured_part, task, expected_pitch_hz=usual_pitch,
+                               room_noise=None if task == vc.KIND_ROOM else room_noise)
     quality = vc.judge_take(measures)
     reasons, warnings = capture_findings(capture or {}, facts)
     quality.reasons.extend(reasons)
@@ -251,7 +297,6 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
     if quality.warnings and quality.status == vc.STATUS_USABLE:
         quality.status = vc.STATUS_LIMITED
 
-    take = next(t for t in content.TAKES if t["kind"] == kind)
     conditions = {**(capture or {}), "container": facts["container"],
                   "source_sample_rate_hz": facts["source_sample_rate_hz"]}
     record = take_table.build_take_record(
@@ -259,7 +304,8 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
         captured_on=today.isoformat(), captured_at=captured_at, language=take["language"],
         source={"channels": facts["channels"], "frames": facts["frames"],
                 "content_version": content.CONTENT_VERSION, "distance_rule": content.DISTANCE_RULE,
-                "reading_id": content.READING_ID if take["text"] else None},
+                "reading_id": take["reading_id"],
+                "ends_left_out_s": TAP_SECONDS if measured_part is not sound else 0.0},
         capture=conditions,
     )
     name = audio_object_name(today.isoformat(), session_id, take_id, kind)
