@@ -22,6 +22,13 @@ WORKDIR /app
 COPY requirements-engine.txt .
 RUN pip install -r requirements-engine.txt
 
+# The voice check's two libraries are loaded when the first recording arrives,
+# never at start, so a build of them that cannot load on this image would show
+# only then, on the owner's phone. Load both here, read a pitch and write one
+# FLAC: an image that cannot do it is never built, and the revision before it
+# keeps serving.
+RUN python -c "import io, numpy, parselmouth, soundfile; out = io.BytesIO(); soundfile.write(out, numpy.zeros(4800, dtype='int16'), 48000, format='FLAC', subtype='PCM_16'); assert out.getvalue()[:4] == b'fLaC'; parselmouth.Sound(numpy.zeros(4800), sampling_frequency=48000).to_pitch(); print('the voice libraries load; FLAC written:', len(out.getvalue()), 'bytes')"
+
 # The engine: services/ and the root modules its import chain needs (training_plan,
 # training_constants, the Cluster A trio, flexibility_baselines, goal_block,
 # goal_week for the session order's sections, WP-27, daily_tendon for the daily
