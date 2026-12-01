@@ -103,7 +103,14 @@ one breath, and a list of short words with a pause after each. This module
 gives them the measures every voiced take has (level, pitch, the room under
 them) and judges them as recordings; what they say about pronunciation is
 read by services/voice/pronunciation.py."""
-TAKE_KINDS = (KIND_ROOM, KIND_VOWEL, KIND_READING, KIND_READING_CARRIED, KIND_GLIDE, KIND_WORDS)
+KIND_HUM = "hum"
+KIND_QUESTION = "question"
+KIND_ANSWER = "answer"
+"""The three melody tasks (2026-12-01): an easy "mm-hmm" that marks the speaker's
+own easy pitch, then a question and its answer. Measured like every voiced
+take here; their melody is read by services/voice/pronunciation.py."""
+TAKE_KINDS = (KIND_ROOM, KIND_VOWEL, KIND_READING, KIND_READING_CARRIED, KIND_GLIDE, KIND_WORDS,
+              KIND_HUM, KIND_QUESTION, KIND_ANSWER)
 SPEECH_KINDS = (KIND_READING, KIND_READING_CARRIED)
 
 PITCH_STEP_SECONDS = 0.010
@@ -181,12 +188,15 @@ MIN_NOISE_SECONDS = 0.20
 # 2025). Every verdict stores VOICE_CHECK_QC_VERSION, so a changed line shows
 # in the history instead of silently re-judging old takes.
 MIN_VOICED_SECONDS_REJECT = {KIND_VOWEL: 1.5, KIND_READING: 3.0, KIND_READING_CARRIED: 3.0,
-                             KIND_GLIDE: 2.0, KIND_WORDS: 0.8}
+                             KIND_GLIDE: 2.0, KIND_WORDS: 0.8,
+                             KIND_HUM: 0.2, KIND_QUESTION: 0.5, KIND_ANSWER: 0.5}
 MIN_VOICED_SECONDS_USABLE = {KIND_VOWEL: 3.0, KIND_READING: 8.0, KIND_READING_CARRIED: 8.0,
-                             KIND_GLIDE: 3.0, KIND_WORDS: 1.2}
+                             KIND_GLIDE: 3.0, KIND_WORDS: 1.2,
+                             KIND_HUM: 0.4, KIND_QUESTION: 1.0, KIND_ANSWER: 1.0}
 # The glide is two vowels of about 2 s each on one breath. The words are short by their
 # nature (a list of one-syllable words holds 2 to 3 s of voice), and whether enough of
-# them were found is the pronunciation module's own check.
+# them were found is the pronunciation module's own check. The melody lines are the
+# voice app's own: 0.2 s of voice for the "mm-hmm" and 0.5 s for a sentence.
 MIN_SNR_DB_REJECT = 20.0
 MIN_SNR_DB_USABLE = 30.0
 MIN_LEVEL_DBFS = -60.0
@@ -383,7 +393,8 @@ def _rescue_threshold(sound: parselmouth.Sound) -> float:
     return PRAAT_SILENCE_THRESHOLD * min(1.0, loud / float(loudness.max()))
 
 
-def _track(sound: parselmouth.Sound, floor: float, ceiling: float, source: str) -> VoicedFrames:
+def _track(sound: parselmouth.Sound, floor: float, ceiling: float, source: str,
+           slip_semitones: float = PITCH_SLIP_SEMITONES) -> VoicedFrames:
     """Track the pitch, with the silence line set by the voice (PRAAT_SILENCE_THRESHOLD).
 
     The first pass is Praat's own. If the take's loudest sample is not in a
@@ -409,7 +420,7 @@ def _track(sound: parselmouth.Sound, floor: float, ceiling: float, source: str) 
     if voiced.any():
         median = float(np.median(f0[voiced]))
         off = np.zeros(f0.shape, dtype=bool)
-        off[voiced] = np.abs(12.0 * np.log2(f0[voiced] / median)) > PITCH_SLIP_SEMITONES
+        off[voiced] = np.abs(12.0 * np.log2(f0[voiced] / median)) > slip_semitones
         slip_fraction = float(off.sum() / voiced.sum())
         f0[off] = 0.0
         f0 = _drop_short_runs(f0, _MIN_RUN_FRAMES)
@@ -418,7 +429,8 @@ def _track(sound: parselmouth.Sound, floor: float, ceiling: float, source: str) 
 
 
 # DETERMINISTIC: pitch frames, ranged on the speaker's own pitch when it is known; fallback is the two-pass range.
-def voiced_frames(sound: parselmouth.Sound, expected_pitch_hz: float | None = None) -> VoicedFrames:
+def voiced_frames(sound: parselmouth.Sound, expected_pitch_hz: float | None = None,
+                  slip_semitones: float = PITCH_SLIP_SEMITONES) -> VoicedFrames:
     """Pitch frames of a take, with three guards against an octave slip.
 
     1. `expected_pitch_hz` is the speaker's own usual pitch for this kind of
@@ -433,20 +445,21 @@ def voiced_frames(sound: parselmouth.Sound, expected_pitch_hz: float | None = No
        (about -40 dB on the reference recordings where this happened, against
        0 to +6 dB at the true pitch). Below OCTAVE_LOW_DOMINANCE_DB the take is
        tracked again one octave up.
-    3. Either way, a frame more than PITCH_SLIP_SEMITONES from the take's own
-       median is dropped as a slip, and the share of frames dropped is kept so
-       `judge_take` can say when the tracker was unsure.
+    3. Either way, a frame more than `slip_semitones` (PITCH_SLIP_SEMITONES
+       unless a task asks for more) from the take's own median is dropped as
+       a slip, and the share of frames dropped is kept so `judge_take` can
+       say when the tracker was unsure.
 
     `range_source` records which path ran: "own_pitch", "this_take" or
     "octave_corrected"."""
     if expected_pitch_hz and math.isfinite(expected_pitch_hz) and expected_pitch_hz > 0:
-        return _track(sound, *_own_range(expected_pitch_hz), "own_pitch")
-    frames = _track(sound, *analysis_range(sound), "this_take")
+        return _track(sound, *_own_range(expected_pitch_hz), "own_pitch", slip_semitones)
+    frames = _track(sound, *analysis_range(sound), "this_take", slip_semitones)
     if frames.voiced.any():
         dominance = lowest_tone_dominance_db(sound, frames)
         if dominance is not None and dominance < OCTAVE_LOW_DOMINANCE_DB:
             tracked = float(np.median(frames.f0[frames.voiced]))
-            frames = _track(sound, *_own_range(2.0 * tracked), "octave_corrected")
+            frames = _track(sound, *_own_range(2.0 * tracked), "octave_corrected", slip_semitones)
     return frames
 
 
@@ -725,7 +738,7 @@ def judge_take(measures: TakeMeasures) -> TakeQuality:
     if measures.voiced_seconds < reject_at:
         reasons.append(f"it holds {measures.voiced_seconds:.1f} s of voice; it needs {reject_at:.1f} s")
     elif measures.voiced_seconds < usable_at:
-        warnings.append(f"it holds {measures.voiced_seconds:.1f} s of voice; {usable_at:.0f} s gives a steadier result")
+        warnings.append(f"it holds {measures.voiced_seconds:.1f} s of voice; {usable_at:g} s gives a steadier result")
 
     if measures.level_dbfs is None or measures.level_dbfs < MIN_LEVEL_DBFS:
         reasons.append("it is too quiet to measure")

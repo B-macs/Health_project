@@ -57,8 +57,9 @@ reading needs. Only the text being the SAME every time matters for a
 comparison of one voice with itself.
 
 PRONUNCIATION, ON FRENCH DAYS (the owner, 2026-12-01, asked whether the check
-should measure only the voice or pronunciation too: "Add pronunciation").
-A French check records two more takes, after its readings:
+should measure only the voice or pronunciation too: "Add pronunciation";
+then, asked about the melody test: "Yes, add melody"). A French check
+records five more takes, after its readings:
 
   the "i" to "u"   One breath: a long "i" that becomes the French "u" by
                    rounding the lips. Shows whether the tongue stayed
@@ -66,20 +67,33 @@ A French check records two more takes, after its readings:
   eight words      One-syllable words with the vowels of "peau" and "thé",
                    each after a voiceless consonant. Shows whether a vowel
                    holds one shape or glides as in English.
+  "mm-hmm"         An easy hum of agreement: the speaker's own easy pitch,
+                   the anchor of the two sentences after it. It stops by
+                   itself after 3 seconds, as the room does.
+  a question       "Tu viens avec nous demain matin ?", asked without
+                   inversion: its end should rise.
+  the answer       "Oui, je viens avec vous demain matin.": its end should
+                   come down. Both sentences are read for where they start
+                   against the "mm-hmm".
 
-Both come from the voice app's French grade ladder, which measures exactly
-these two skills from a recording and rates the others (tongue tip, nasal
-vowels, the R) by the speaker's own answer, because a phone recording cannot
-show them. services/voice/pronunciation.py reads the two takes. Here they
-are measurements, with no pass line: the ladder's grades stay in the ladder.
+All five come from the voice app's French grade ladder (its grades 2, 3 and
+7, with the ladder's own words and sentences), which measures four skills
+from recordings and rates four others (where the tongue tip rests and how
+it returns, the nasal vowels, the R) by the speaker's own answer, because a
+phone recording cannot show them. Its fourth measured skill, French against
+English, is read here from the two languages' readings across check days.
+services/voice/pronunciation.py reads the five takes. Here they are
+measurements, with no pass line: the ladder's grades stay in the ladder.
 The ladder's test list has four words; the check asks for eight, four of
 each vowel, because the figure is the middle of the words and more words
 make it steadier. English has no such take: it is the owner's own language,
 and the French readings are compared with the English ones.
 
 Unlike the carried reading, these words DO say how: "round your lips",
-"hold each vowel still". The task is the skill itself, so the instruction
-names it, as the ladder's test does.
+"hold each vowel still", "let your voice rise at the end". The task is the
+skill itself, so the instruction names it, as the ladder's test does. They
+do NOT say where to start a sentence: where it starts against the "mm-hmm"
+is the habit the melody takes measure.
 
 ONE HELD VOWEL, NOT THREE. Measured on the owner's own recordings: the
 median of three windows of a vowel was no steadier across sessions than one
@@ -110,12 +124,16 @@ TASK_READING = "reading"
 TASK_READING_CARRIED = "reading_carried"
 TASK_GLIDE = "glide"
 TASK_WORDS = "words"
-TASKS = (TASK_ROOM, TASK_VOWEL, TASK_READING, TASK_READING_CARRIED, TASK_GLIDE, TASK_WORDS)
+TASK_HUM = "hum"
+TASK_QUESTION = "question"
+TASK_ANSWER = "answer"
+TASKS = (TASK_ROOM, TASK_VOWEL, TASK_READING, TASK_READING_CARRIED, TASK_GLIDE, TASK_WORDS,
+         TASK_HUM, TASK_QUESTION, TASK_ANSWER)
 
 KIND_ROOM = "room"
 KIND_VOWEL = "vowel"
 
-CONTENT_VERSION = "voice_check_content_v4"
+CONTENT_VERSION = "voice_check_content_v5"
 """Bump when a take's task changes (its text, its length, its distance rule),
 or what a check holds: takes recorded under two versions answer two different
 tasks.
@@ -124,7 +142,9 @@ v2 (2026-12-01): a French and an English reading in place of the German one,
 both in every check. No take was ever recorded under v2.
 v3 (the same day): one language per check, English and French in turns.
 v4 (the same day): a French check also records two pronunciation takes. No
-take was recorded under v3 either."""
+take was recorded under v3 either.
+v5 (the same day): a French check also records the three melody takes. No
+take was recorded under v4 either."""
 
 READINGS: dict[str, dict] = {
     "fr": {
@@ -186,10 +206,10 @@ DISTANCE = (
 )
 DISTANCE_RULE = "one_hand_span_chin_to_phone"
 
-ABOUT_MINUTES = {"en": 3, "fr": 4}
+ABOUT_MINUTES = {"en": 3, "fr": 5}
 """What a whole check takes in each language, for the tile's line: a little
 over a minute of recording and the time to read each instruction; a French
-check has two more short takes."""
+check has five more short takes."""
 
 
 def reading_kind(language: str, carried: bool) -> str:
@@ -282,6 +302,48 @@ PRONUNCIATION_TAKES: dict[str, tuple[dict, ...]] = {
             "items": 8,
             "min_seconds": 5.0,
             "max_seconds": 20.0,
+            "stops_itself": False,
+        },
+        {
+            "kind": "hum_fr",
+            "measure_as": TASK_HUM,
+            "title": "An easy \"mm-hmm\"",
+            "position": "Sit or stand upright, with the phone at its distance.",
+            "task": "Say an easy \"mm-hmm\", as if you agree with someone.",
+            "text": "mm-hmm",
+            "language": "fr",
+            "reading_id": "fr_melody_hum_v1",
+            "items": None,
+            "min_seconds": 3.0,
+            "max_seconds": 3.0,
+            "stops_itself": True,
+        },
+        {
+            "kind": "question_fr",
+            "measure_as": TASK_QUESTION,
+            "title": "French, a question",
+            "position": "Sit or stand upright, with the phone at its distance.",
+            "task": "Ask it as a question: let your voice rise at the end.",
+            "text": "Tu viens avec nous demain matin\u00a0?",
+            "language": "fr",
+            "reading_id": "fr_melody_question_v1",
+            "items": None,
+            "min_seconds": 2.0,
+            "max_seconds": 8.0,
+            "stops_itself": False,
+        },
+        {
+            "kind": "answer_fr",
+            "measure_as": TASK_ANSWER,
+            "title": "French, the answer",
+            "position": "Sit or stand upright, with the phone at its distance.",
+            "task": "Now answer it: let your voice come down at the end.",
+            "text": "Oui, je viens avec vous demain matin.",
+            "language": "fr",
+            "reading_id": "fr_melody_answer_v1",
+            "items": None,
+            "min_seconds": 2.0,
+            "max_seconds": 8.0,
             "stops_itself": False,
         },
     ),
