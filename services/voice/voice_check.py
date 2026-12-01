@@ -11,6 +11,9 @@
 # All four came from the owner's first recordings on the phone. On a take whose loudest
 # sample is voice, every v1 measure but the room's figure, and the voice-to-room figure
 # read against it, keeps its v1 number.
+# From the same day (voice_check_v3) a held vowel also records the voice app's jitter and
+# shimmer, on the voice app's own 3 s window, and `avqi_balanced` also returns the
+# spectral slope and tilt of the formula's input. No v2 measure changed.
 """Voice check: what one recorded take measures, with its level kept.
 
 ## Why this module exists (2026-11-30)
@@ -73,17 +76,24 @@ from parselmouth.praat import call
 
 from services.voice.audio import concatenate, normalize_sound
 from services.voice.avqi import compute_avqi
-from services.voice.praat_metrics import analysis_range, compute_cpps, compute_hnr
+from services.voice.praat_metrics import (SV_CS_RANGE_WIDTH, analysis_range, compute_cpps, compute_hnr,
+                                           compute_jitter, compute_shimmer)
 from services.voice.window import standardize_sample
 
-VOICE_CHECK_ANALYSIS_VERSION = "voice_check_v2"
+VOICE_CHECK_ANALYSIS_VERSION = "voice_check_v3"
 """Bump when any measure in this module changes meaning. tracking_stats never
 compares takes across two values of this string.
 
 v2 (2026-12-01): which frames count as voice no longer depends on a noise that
 is not voice (`_track`, PRAAT_SILENCE_THRESHOLD); the room's level is its
 steady level (`room_noise_dbfs`); and a take row carries the loudest moment of
-its voice (`voiced_peak_dbfs`)."""
+its voice (`voiced_peak_dbfs`).
+
+v3 (2026-12-01): a held vowel also records the voice app's jitter (local,
+ppq5) and shimmer (local %, local dB, apq11) on its 3 s window, and
+`avqi_balanced` returns the mean spectral slope and tilt of its chunks (the
+owner, asked which metrics work came first: "Add the app's measures"). Every
+v2 measure keeps its number; no v2 take was stored."""
 
 VOICE_CHECK_QC_VERSION = "voice_check_qc_v2"
 """Bump when a quality threshold below changes.
@@ -284,6 +294,13 @@ class TakeMeasures:
     cpps_db: float | None = None
     hnr_db: float | None = None
     lowest_tone_dominance_db: float | None = None
+    # The voice app's cycle-to-cycle measures, held vowel only (v3), on the same 3 s
+    # window the voice app read them on (window.standardize_sample, "sv").
+    jitter_local_pct: float | None = None
+    jitter_ppq5_pct: float | None = None
+    shimmer_local_pct: float | None = None
+    shimmer_local_db: float | None = None
+    shimmer_apq11_pct: float | None = None
 
     def as_dict(self) -> dict:
         return asdict(self)
@@ -698,6 +715,7 @@ def measure_take(
         if voiced_sound.duration >= 0.5:
             measures.hnr_db = _finite(compute_hnr(voiced_sound, (frames.floor_hz, frames.ceiling_hz)))
         measures.lowest_tone_dominance_db = lowest_tone_dominance_db(sound, frames)
+        _cycle_measures(sound, measures)
     return measures
 
 
@@ -758,6 +776,28 @@ def judge_take(measures: TakeMeasures) -> TakeQuality:
     return TakeQuality(status=status, reasons=reasons, warnings=warnings, processing_suspected=processing)
 
 
+# DETERMINISTIC: the voice app's jitter and shimmer on its own 3 s vowel window; left unset without one.
+def _cycle_measures(sound: parselmouth.Sound, measures: TakeMeasures) -> None:
+    """Jitter and shimmer as the voice app read them: on the steadiest 3 s of
+    the held vowel (window.standardize_sample, "sv"), with that window's own
+    pitch range (praat_metrics.analysis_range), so a number here and a number
+    in the voice app mean the same thing. A vowel with no usable 3 s window
+    leaves them unset. They are cycle-to-cycle measures: two halves of one
+    vowel agreed at 0.66 (jitter) and 0.79 (shimmer) in the design study, so
+    they are read only against the speaker's own range."""
+    window = standardize_sample(sound, "sv").sound
+    if window is None:
+        return
+    pitch_range = analysis_range(window, SV_CS_RANGE_WIDTH)
+    jitter = compute_jitter(window, pitch_range)
+    shimmer = compute_shimmer(window, pitch_range)
+    measures.jitter_local_pct = _finite(jitter["jitter_local_pct"])
+    measures.jitter_ppq5_pct = _finite(jitter["jitter_ppq5_pct"])
+    measures.shimmer_local_pct = _finite(shimmer["shimmer_local_pct"])
+    measures.shimmer_local_db = _finite(shimmer["shimmer_local_db"])
+    measures.shimmer_apq11_pct = _finite(shimmer["shimmer_apq11_pct"])
+
+
 # DETERMINISTIC: the hoarseness index on voiced-only speech, averaged over balanced chunks; fallback is None.
 def avqi_balanced(vowel: parselmouth.Sound, reading: parselmouth.Sound) -> dict | None:
     """AVQI on the held vowel plus VOICED-ONLY speech, the reference's own input.
@@ -783,13 +823,18 @@ def avqi_balanced(vowel: parselmouth.Sound, reading: parselmouth.Sound) -> dict 
         chunks = [speech]
     else:
         chunks = [speech.extract_part(i * AVQI_CHUNK_SECONDS, (i + 1) * AVQI_CHUNK_SECONDS) for i in range(whole)]
-    scores = [compute_avqi(concatenate(vowel_window, chunk)).raw_avqi for chunk in chunks]
+    results = [compute_avqi(concatenate(vowel_window, chunk)) for chunk in chunks]
+    scores = [r.raw_avqi for r in results]
     return {
         "avqi": float(np.mean(scores)),
         "chunk_scores": [float(s) for s in scores],
         "chunks": len(scores),
         "voiced_speech_seconds": float(speech.duration),
         "speech_short": whole == 0,
+        # The formula's own spectral slope and tilt (v3), the voice app's "LTAS slope"
+        # and "LTAS tilt": measured on the same joined vowel and speech, chunk by chunk.
+        "slope_db": float(np.mean([r.slope_db for r in results])),
+        "tilt_db": float(np.mean([r.tilt_db for r in results])),
     }
 
 

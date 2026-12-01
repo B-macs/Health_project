@@ -104,6 +104,19 @@ def sound_from_wav(data: bytes) -> tuple[parselmouth.Sound, dict]:
     return _to_parselmouth_sound(np.asarray(samples), int(rate)), facts
 
 
+def sound_from_flac(data: bytes) -> parselmouth.Sound:
+    """Decode a take's kept sound (FLAC, written by flac_from_wav), exactly as
+    it was recorded: a later take of the same check reads an earlier one's
+    sound this way (the hoarseness index joins the held vowel to the reading)."""
+    import soundfile as sf
+
+    try:
+        samples, rate = sf.read(io.BytesIO(data), dtype="float64", always_2d=False)
+    except Exception:
+        raise AudioError("the kept sound could not be read") from None
+    return _to_parselmouth_sound(np.asarray(samples), int(rate))
+
+
 # DETERMINISTIC: the same samples as FLAC bytes; a round trip gives the WAV's samples back exactly.
 def flac_from_wav(data: bytes) -> bytes:
     """Re-pack a PCM WAV as FLAC without touching a sample: same rate, same

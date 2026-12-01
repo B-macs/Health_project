@@ -20,6 +20,14 @@ louder the carried reading is than the everyday one). FIGURES lists them in
 the order the page shows them; the card shows the first three, the voice
 carrying.
 
+THE VOICE APP'S HOARSENESS MEASURES (the owner, asked which metrics work came
+first: "Add the app's measures"): the held vowel's jitter and shimmer, and the
+hoarseness index with its spectral slope and tilt, which the everyday reading
+stores with the check's held vowel joined to it (voice_session). They are read
+only against the owner's own range, as every figure here. The voice app's
+0-100 score and its breathiness estimate are not among them: over the first
+sessions both moved more than a real change (the design note).
+
 WHICH TAKES COUNT.
   - Only takes of the newest analysis version, the version of the newest stored
     take: two analysis versions are never compared (tracking_stats). A new
@@ -84,6 +92,16 @@ def _spoken(task: str, field: str, scale: float = 1.0) -> Callable[[Takes], floa
     return read
 
 
+def _hoarse(field: str) -> Callable[[Takes], float | None]:
+    """The everyday reading's hoarseness block (voice_session): counted only
+    when the held vowel it joined was usable too, as the reading must be."""
+    def read(takes: Takes) -> float | None:
+        row = takes.get(content.TASK_READING)
+        block = (row["record"].get("hoarseness") or {}) if row else {}
+        return _number(block.get(field)) if block.get("vowel_status") == "usable" else None
+    return read
+
+
 def _carry(field: str, pitch: bool = False) -> Callable[[Takes], float | None]:
     """The carried reading against the everyday reading of the same check, as
     voice_check.session_summary reads it (tests/test_voice_results.py keeps the
@@ -141,6 +159,16 @@ FIGURES: tuple[Figure, ...] = (
     Figure("vowel_hnr", "vowel", "dB", 1, False, 3.0, _measure(_V, "hnr_db")),
     Figure("vowel_upper_tones", "vowel", "dB", 1, False, 3.0, _measure(_V, "upper_tone_share_db")),
     Figure("vowel_lowest_tone", "vowel", "dB", 1, False, 3.0, _measure(_V, "lowest_tone_dominance_db")),
+    # The voice app's hoarseness measures: the index and its spectral slope and tilt on the
+    # held "aah" joined to the everyday reading, jitter and shimmer on the "aah" alone.
+    Figure("avqi", "hoarseness", "", 2, False, 1.0, _hoarse("avqi")),
+    Figure("jitter_local", "hoarseness", "%", 2, False, 0.5, _measure(_V, "jitter_local_pct")),
+    Figure("jitter_ppq5", "hoarseness", "%", 2, False, 0.5, _measure(_V, "jitter_ppq5_pct")),
+    Figure("shimmer_local", "hoarseness", "%", 1, False, 2.0, _measure(_V, "shimmer_local_pct")),
+    Figure("shimmer_db", "hoarseness", "dB", 2, False, 0.2, _measure(_V, "shimmer_local_db")),
+    Figure("shimmer_apq11", "hoarseness", "%", 1, False, 2.0, _measure(_V, "shimmer_apq11_pct")),
+    Figure("spectral_slope", "hoarseness", "dB", 1, False, 3.0, _hoarse("slope_db")),
+    Figure("spectral_tilt", "hoarseness", "dB", 1, False, 2.0, _hoarse("tilt_db")),
     # French days: pronunciation (services/voice/pronunciation.py).
     Figure("glide_kept", "pronunciation", "%", 0, False, 20.0,
            _spoken(content.TASK_GLIDE, "f2_retention", scale=100.0)),
@@ -174,7 +202,10 @@ def display(value: float, figure: Figure) -> str:
     """A value as the screen shows it: its unit, a sign on a difference, a true minus."""
     number = f"{value:+.{figure.dp}f}" if figure.signed else f"{value:.{figure.dp}f}"
     number = number.replace("-", "−")
-    return f"{number}%" if figure.unit == "%" else f"{number} {figure.unit}"
+    if figure.unit == "%":
+        return f"{number}%"
+    # The hoarseness index has no unit.
+    return f"{number} {figure.unit}" if figure.unit else number
 
 
 @dataclass

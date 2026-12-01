@@ -150,6 +150,8 @@ class Env:
         self.keep_calls = 0
         self.monkeypatch = monkeypatch
         monkeypatch.setattr(self.repo, "keep_voice_audio", self._keep)
+        # A later take reads an earlier one's kept sound (the hoarseness index, 2026-12-01).
+        monkeypatch.setattr(self.repo, "fetch_voice_audio", lambda name: self.kept[name])
         monkeypatch.setenv("HEALTH_ENGINE_KEY", KEY)
         monkeypatch.delenv("HEALTH_PROBES", raising=False)
 
@@ -360,6 +362,50 @@ def test_a_complete_check_is_done_and_counts_one_day(env, takes):
     assert by_kind["reading_en"]["language"] == by_kind["reading_carried_en"]["language"] == "en"
     assert json.loads(by_kind["reading_carried_en"]["record"])["measured_as"] == "reading_carried"
     assert by_kind["reading_en"]["audio_object"].endswith("-reading_en.flac")
+
+
+# ── the voice app's measures (v3, 2026-12-01) ───────────────────────────────
+
+def test_the_everyday_reading_stores_the_checks_hoarseness_index_with_its_vowel(env, takes):
+    _whole_check(env, takes, "en", TODAY, SESSION)
+    by_kind = {r["kind"]: (r, json.loads(r["record"])) for r in env.rows()}
+    vowel_row, vowel = by_kind["vowel"]
+    assert vowel["analysis_version"] == "voice_check_v3"
+    assert all(vowel["measures"][k] is not None for k in (
+        "jitter_local_pct", "jitter_ppq5_pct", "shimmer_local_pct", "shimmer_local_db", "shimmer_apq11_pct"))
+    block = by_kind["reading_en"][1]["hoarseness"]
+    assert (block["vowel_take_id"], block["vowel_status"]) == (vowel_row["take_id"], "usable")
+    assert all(isinstance(block[k], float) for k in ("avqi", "slope_db", "tilt_db")) and block["chunks"] >= 1
+    assert "hoarseness" not in by_kind["reading_carried_en"][1], "the index reads the everyday voice only"
+    assert "hoarseness" not in vowel and "hoarseness" not in by_kind["room"][1]
+
+
+def test_a_vowel_whose_sound_cannot_be_read_leaves_the_index_out_not_the_reading(env, takes):
+    def unreadable(_name):
+        raise RuntimeError("storage unavailable")
+
+    env.take("room", takes["room"])
+    env.take("vowel", takes["vowel"])
+    env.monkeypatch.setattr(env.repo, "fetch_voice_audio", unreadable)
+    answer = env.take("reading_en", takes["reading_en"]).json()
+    assert answer["status"] == "usable" and answer["stored"]
+    reading = next(json.loads(r["record"]) for r in env.rows() if r["kind"] == "reading_en")
+    assert "hoarseness" not in reading
+
+
+def test_a_reading_with_no_vowel_in_its_check_has_no_index(env, takes):
+    env.take("room", takes["room"])
+    env.take("reading_en", takes["reading_en"])
+    reading = next(json.loads(r["record"]) for r in env.rows() if r["kind"] == "reading_en")
+    assert "hoarseness" not in reading
+
+
+def test_the_results_show_the_voice_apps_measures(env, takes):
+    _whole_check(env, takes, "en", TODAY, SESSION)
+    [english] = env.call("get", "/api/voice/results").json()["languages"]
+    keys = {s["key"] for s in english["series"] if s["group"] == "hoarseness"}
+    assert keys == {"avqi", "jitter_local", "jitter_ppq5", "shimmer_local", "shimmer_db", "shimmer_apq11",
+                    "spectral_slope", "spectral_tilt"}
 
 
 # ── the question at the end of a check (2026-12-01) ─────────────────────────

@@ -50,15 +50,17 @@ _ANSWERS = {"en-2026-10-19": "easy", "en-2026-10-14": "slightly_tight", "fr-2026
 
 
 def _row(day: str, session: str, kind: str, minute: int, measures: dict | None = None,
-         spoken: dict | None = None) -> dict:
+         spoken: dict | None = None, hoarse: dict | None = None) -> dict:
     from services.voice import check_content as content
 
     record = {"measures": dict(measures or {}), "quality": {"warnings": [], "reasons": []}}
     if spoken is not None:
         record["pronunciation"] = spoken
+    if hoarse is not None:
+        record["hoarseness"] = hoarse
     return {"take_id": f"{session}-{kind}", "session_id": session, "captured_on": day, "kind": kind,
             "language": content.take_for(kind)["language"], "status": "usable",
-            "analysis_version": "voice_check_v2", "record": record,
+            "analysis_version": "voice_check_v3", "record": record,
             "stored_at": f"{day}T08:{minute:02d}:00+00:00"}
 
 
@@ -72,11 +74,15 @@ def _check(day: str, language: str, gain: float, n: int) -> list[dict]:
                "pitch_median_hz": everyday["pitch_median_hz"] * 1.15, "pitch_sd_st": 2.6,
                "cpps_db": everyday["cpps_db"] + 1.0, "upper_tone_share_db": -21.0 + gain * 0.6}
     vowel = {"level_dbfs": -38.0, "pitch_median_hz": 116.0 + n, "cpps_db": 11.0 + 0.2 * n, "hnr_db": 19.0,
-             "upper_tone_share_db": -23.0, "lowest_tone_dominance_db": 4.5}
+             "upper_tone_share_db": -23.0, "lowest_tone_dominance_db": 4.5,
+             "jitter_local_pct": 0.45 - 0.02 * n, "jitter_ppq5_pct": 0.27, "shimmer_local_pct": 3.4 - 0.1 * n,
+             "shimmer_local_db": 0.30, "shimmer_apq11_pct": 2.8}
+    hoarse = {"vowel_take_id": f"{session}-vowel", "vowel_status": "usable", "avqi": 2.6 - 0.05 * n,
+              "chunks": 5, "slope_db": -23.0, "tilt_db": -10.0}
     rows = [
         _row(day, session, "room", 0, {"noise_dbfs": -78.0}),
         _row(day, session, "vowel", 1, vowel),
-        _row(day, session, content.reading_kind(language, carried=False), 2, everyday),
+        _row(day, session, content.reading_kind(language, carried=False), 2, everyday, hoarse=hoarse),
         _row(day, session, content.reading_kind(language, carried=True), 3, carried),
     ]
     if language == "fr":

@@ -109,3 +109,20 @@ def test_both_channels_lose_the_same_ends():
     stereo, _ = audio.sound_from_wav(wav_bytes(np.stack([samples, 0.5 * samples], axis=1), rate=48000))
     part = audio.without_ends(stereo, 0.25)
     assert part.values.shape == (2, stereo.values.shape[-1] - 24000)
+
+
+def test_a_kept_sound_reads_back_with_the_samples_it_was_kept_with():
+    """A later take of a check reads an earlier take's kept sound (the hoarseness
+    index joins the held vowel to the reading, 2026-12-01)."""
+    import io
+
+    import soundfile as sf
+
+    wav = wav_bytes(vowel(seconds=1.0))
+    kept = audio.sound_from_flac(audio.flac_from_wav(wav))
+    original, _facts = audio.sound_from_wav(wav)
+    assert kept.sampling_frequency == original.sampling_frequency
+    assert np.array_equal(kept.values, original.values)
+    with pytest.raises(audio.AudioError):
+        audio.sound_from_flac(b"not a sound")
+    assert sf.info(io.BytesIO(audio.flac_from_wav(wav))).format == "FLAC"

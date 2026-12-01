@@ -4352,7 +4352,7 @@ export interface components {
              * Group
              * @enum {string}
              */
-            group: "carry" | "everyday" | "carried" | "vowel" | "pronunciation" | "melody";
+            group: "carry" | "everyday" | "carried" | "vowel" | "hoarseness" | "pronunciation" | "melody";
             /** Key */
             key: string;
             latest: components["schemas"]["VoiceFigure"];

@@ -200,8 +200,10 @@ def test_a_whole_quiet_take_goes_through():
 
 def test_both_changes_carry_a_new_version():
     """Stored rows of the old versions must not be compared with new ones
-    (tracking_stats reads the analysis version; a verdict stores its rule set)."""
-    assert vc.VOICE_CHECK_ANALYSIS_VERSION == "voice_check_v2"
+    (tracking_stats reads the analysis version; a verdict stores its rule set).
+    v3 (the same day) adds the voice app's jitter and shimmer to a held vowel and
+    changes no v2 measure; the rules are still v2."""
+    assert vc.VOICE_CHECK_ANALYSIS_VERSION == "voice_check_v3"
     assert vc.VOICE_CHECK_QC_VERSION == "voice_check_qc_v2"
 
 

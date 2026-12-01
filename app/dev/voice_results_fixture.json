@@ -1472,6 +1472,526 @@
               "20 Oct"
             ]
           }
+        },
+        {
+          "key": "avqi",
+          "group": "hoarseness",
+          "unit": "",
+          "dp": 2,
+          "latest": {
+            "key": "avqi",
+            "date": "2026-10-19",
+            "value": 2.35,
+            "display": "2.35",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 2.6
+            },
+            {
+              "date": "2026-10-07",
+              "value": 2.55
+            },
+            {
+              "date": "2026-10-09",
+              "value": 2.5
+            },
+            {
+              "date": "2026-10-12",
+              "value": 2.45
+            },
+            {
+              "date": "2026-10-14",
+              "value": 2.4
+            },
+            {
+              "date": "2026-10-19",
+              "value": 2.35
+            }
+          ],
+          "band": {
+            "centre": 2.5,
+            "low": 2.198696,
+            "high": 2.801304
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.875,
+            "hi": 3.125,
+            "y_labels": [
+              "3.12",
+              "2.81",
+              "2.50",
+              "2.19",
+              "1.88"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "jitter_local",
+          "group": "hoarseness",
+          "unit": "%",
+          "dp": 2,
+          "latest": {
+            "key": "jitter_local",
+            "date": "2026-10-19",
+            "value": 0.35,
+            "display": "0.35%",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 0.45
+            },
+            {
+              "date": "2026-10-07",
+              "value": 0.43
+            },
+            {
+              "date": "2026-10-09",
+              "value": 0.41
+            },
+            {
+              "date": "2026-10-12",
+              "value": 0.39
+            },
+            {
+              "date": "2026-10-14",
+              "value": 0.37
+            },
+            {
+              "date": "2026-10-19",
+              "value": 0.35
+            }
+          ],
+          "band": {
+            "centre": 0.41,
+            "low": 0.289478,
+            "high": 0.530522
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 0.0975,
+            "hi": 0.7225,
+            "y_labels": [
+              "0.72",
+              "0.57",
+              "0.41",
+              "0.25",
+              "0.10"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "jitter_ppq5",
+          "group": "hoarseness",
+          "unit": "%",
+          "dp": 2,
+          "latest": {
+            "key": "jitter_ppq5",
+            "date": "2026-10-19",
+            "value": 0.27,
+            "display": "0.27%",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 0.27
+            },
+            {
+              "date": "2026-10-07",
+              "value": 0.27
+            },
+            {
+              "date": "2026-10-09",
+              "value": 0.27
+            },
+            {
+              "date": "2026-10-12",
+              "value": 0.27
+            },
+            {
+              "date": "2026-10-14",
+              "value": 0.27
+            },
+            {
+              "date": "2026-10-19",
+              "value": 0.27
+            }
+          ],
+          "band": {
+            "centre": 0.27,
+            "low": 0.27,
+            "high": 0.27
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -0.0425,
+            "hi": 0.5825,
+            "y_labels": [
+              "0.58",
+              "0.43",
+              "0.27",
+              "0.11",
+              "-0.04"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "shimmer_local",
+          "group": "hoarseness",
+          "unit": "%",
+          "dp": 1,
+          "latest": {
+            "key": "shimmer_local",
+            "date": "2026-10-19",
+            "value": 2.9,
+            "display": "2.9%",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 3.4
+            },
+            {
+              "date": "2026-10-07",
+              "value": 3.3
+            },
+            {
+              "date": "2026-10-09",
+              "value": 3.2
+            },
+            {
+              "date": "2026-10-12",
+              "value": 3.1
+            },
+            {
+              "date": "2026-10-14",
+              "value": 3.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": 2.9
+            }
+          ],
+          "band": {
+            "centre": 3.2,
+            "low": 2.597392,
+            "high": 3.802608
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.95,
+            "hi": 4.45,
+            "y_labels": [
+              "4.4",
+              "3.8",
+              "3.2",
+              "2.6",
+              "1.9"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "shimmer_db",
+          "group": "hoarseness",
+          "unit": "dB",
+          "dp": 2,
+          "latest": {
+            "key": "shimmer_db",
+            "date": "2026-10-19",
+            "value": 0.3,
+            "display": "0.30 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 0.3
+            },
+            {
+              "date": "2026-10-07",
+              "value": 0.3
+            },
+            {
+              "date": "2026-10-09",
+              "value": 0.3
+            },
+            {
+              "date": "2026-10-12",
+              "value": 0.3
+            },
+            {
+              "date": "2026-10-14",
+              "value": 0.3
+            },
+            {
+              "date": "2026-10-19",
+              "value": 0.3
+            }
+          ],
+          "band": {
+            "centre": 0.3,
+            "low": 0.3,
+            "high": 0.3
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 0.175,
+            "hi": 0.425,
+            "y_labels": [
+              "0.42",
+              "0.36",
+              "0.30",
+              "0.24",
+              "0.17"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "shimmer_apq11",
+          "group": "hoarseness",
+          "unit": "%",
+          "dp": 1,
+          "latest": {
+            "key": "shimmer_apq11",
+            "date": "2026-10-19",
+            "value": 2.8,
+            "display": "2.8%",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": 2.8
+            },
+            {
+              "date": "2026-10-07",
+              "value": 2.8
+            },
+            {
+              "date": "2026-10-09",
+              "value": 2.8
+            },
+            {
+              "date": "2026-10-12",
+              "value": 2.8
+            },
+            {
+              "date": "2026-10-14",
+              "value": 2.8
+            },
+            {
+              "date": "2026-10-19",
+              "value": 2.8
+            }
+          ],
+          "band": {
+            "centre": 2.8,
+            "low": 2.8,
+            "high": 2.8
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.55,
+            "hi": 4.05,
+            "y_labels": [
+              "4.0",
+              "3.4",
+              "2.8",
+              "2.2",
+              "1.5"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "spectral_slope",
+          "group": "hoarseness",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "spectral_slope",
+            "date": "2026-10-19",
+            "value": -23.0,
+            "display": "−23.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": -23.0
+            }
+          ],
+          "band": {
+            "centre": -23.0,
+            "low": -23.0,
+            "high": -23.0
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -24.875,
+            "hi": -21.125,
+            "y_labels": [
+              "-21.1",
+              "-22.1",
+              "-23.0",
+              "-23.9",
+              "-24.9"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "spectral_tilt",
+          "group": "hoarseness",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "spectral_tilt",
+            "date": "2026-10-19",
+            "value": -10.0,
+            "display": "−10.0 dB",
+            "against_range": "usual"
+          },
+          "points": [
+            {
+              "date": "2026-10-05",
+              "value": -10.0
+            },
+            {
+              "date": "2026-10-07",
+              "value": -10.0
+            },
+            {
+              "date": "2026-10-09",
+              "value": -10.0
+            },
+            {
+              "date": "2026-10-12",
+              "value": -10.0
+            },
+            {
+              "date": "2026-10-14",
+              "value": -10.0
+            },
+            {
+              "date": "2026-10-19",
+              "value": -10.0
+            }
+          ],
+          "band": {
+            "centre": -10.0,
+            "low": -10.0,
+            "high": -10.0
+          },
+          "since_baseline": "no_change_yet",
+          "start": "2026-10-05",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -11.25,
+            "hi": -8.75,
+            "y_labels": [
+              "-8.8",
+              "-9.4",
+              "-10.0",
+              "-10.6",
+              "-11.2"
+            ],
+            "x_labels": [
+              "5 Oct",
+              "9 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
         }
       ],
       "throat": [
@@ -2474,6 +2994,366 @@
               "4.5",
               "3.6",
               "2.6"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "avqi",
+          "group": "hoarseness",
+          "unit": "",
+          "dp": 2,
+          "latest": {
+            "key": "avqi",
+            "date": "2026-10-13",
+            "value": 2.55,
+            "display": "2.55",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 2.6
+            },
+            {
+              "date": "2026-10-13",
+              "value": 2.55
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.95,
+            "hi": 3.2,
+            "y_labels": [
+              "3.20",
+              "2.89",
+              "2.58",
+              "2.26",
+              "1.95"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "jitter_local",
+          "group": "hoarseness",
+          "unit": "%",
+          "dp": 2,
+          "latest": {
+            "key": "jitter_local",
+            "date": "2026-10-13",
+            "value": 0.43,
+            "display": "0.43%",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 0.45
+            },
+            {
+              "date": "2026-10-13",
+              "value": 0.43
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 0.1275,
+            "hi": 0.7525,
+            "y_labels": [
+              "0.75",
+              "0.60",
+              "0.44",
+              "0.28",
+              "0.13"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "jitter_ppq5",
+          "group": "hoarseness",
+          "unit": "%",
+          "dp": 2,
+          "latest": {
+            "key": "jitter_ppq5",
+            "date": "2026-10-13",
+            "value": 0.27,
+            "display": "0.27%",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 0.27
+            },
+            {
+              "date": "2026-10-13",
+              "value": 0.27
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -0.0425,
+            "hi": 0.5825,
+            "y_labels": [
+              "0.58",
+              "0.43",
+              "0.27",
+              "0.11",
+              "-0.04"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "shimmer_local",
+          "group": "hoarseness",
+          "unit": "%",
+          "dp": 1,
+          "latest": {
+            "key": "shimmer_local",
+            "date": "2026-10-13",
+            "value": 3.3,
+            "display": "3.3%",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 3.4
+            },
+            {
+              "date": "2026-10-13",
+              "value": 3.3
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 2.1,
+            "hi": 4.6,
+            "y_labels": [
+              "4.6",
+              "4.0",
+              "3.3",
+              "2.7",
+              "2.1"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "shimmer_db",
+          "group": "hoarseness",
+          "unit": "dB",
+          "dp": 2,
+          "latest": {
+            "key": "shimmer_db",
+            "date": "2026-10-13",
+            "value": 0.3,
+            "display": "0.30 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 0.3
+            },
+            {
+              "date": "2026-10-13",
+              "value": 0.3
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 0.175,
+            "hi": 0.425,
+            "y_labels": [
+              "0.42",
+              "0.36",
+              "0.30",
+              "0.24",
+              "0.17"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "shimmer_apq11",
+          "group": "hoarseness",
+          "unit": "%",
+          "dp": 1,
+          "latest": {
+            "key": "shimmer_apq11",
+            "date": "2026-10-13",
+            "value": 2.8,
+            "display": "2.8%",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": 2.8
+            },
+            {
+              "date": "2026-10-13",
+              "value": 2.8
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": 1.55,
+            "hi": 4.05,
+            "y_labels": [
+              "4.0",
+              "3.4",
+              "2.8",
+              "2.2",
+              "1.5"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "spectral_slope",
+          "group": "hoarseness",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "spectral_slope",
+            "date": "2026-10-13",
+            "value": -23.0,
+            "display": "−23.0 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -23.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": -23.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -24.875,
+            "hi": -21.125,
+            "y_labels": [
+              "-21.1",
+              "-22.1",
+              "-23.0",
+              "-23.9",
+              "-24.9"
+            ],
+            "x_labels": [
+              "6 Oct",
+              "10 Oct",
+              "13 Oct",
+              "16 Oct",
+              "20 Oct"
+            ]
+          }
+        },
+        {
+          "key": "spectral_tilt",
+          "group": "hoarseness",
+          "unit": "dB",
+          "dp": 1,
+          "latest": {
+            "key": "spectral_tilt",
+            "date": "2026-10-13",
+            "value": -10.0,
+            "display": "−10.0 dB",
+            "against_range": null
+          },
+          "points": [
+            {
+              "date": "2026-10-06",
+              "value": -10.0
+            },
+            {
+              "date": "2026-10-13",
+              "value": -10.0
+            }
+          ],
+          "band": null,
+          "since_baseline": null,
+          "start": "2026-10-06",
+          "end": "2026-10-20",
+          "axis": {
+            "lo": -11.25,
+            "hi": -8.75,
+            "y_labels": [
+              "-8.8",
+              "-9.4",
+              "-10.0",
+              "-10.6",
+              "-11.2"
             ],
             "x_labels": [
               "6 Oct",

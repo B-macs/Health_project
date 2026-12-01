@@ -33,7 +33,9 @@ type Figure = Schemas['VoiceFigure']
 
 export const VOICE_RESULTS = '/api/voice/results'
 /** The page's groups, in its order: how the voice carries first. */
-export const GROUPS: readonly Series['group'][] = ['carry', 'everyday', 'carried', 'vowel', 'pronunciation', 'melody']
+export const GROUPS: readonly Series['group'][] = [
+  'carry', 'everyday', 'carried', 'vowel', 'hoarseness', 'pronunciation', 'melody',
+]
 
 /** The voice results for the day Today shows. */
 export function useVoiceResults() {
