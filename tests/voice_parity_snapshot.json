@@ -1,5 +1,5 @@
 {
-  "analysis_version": "voice_check_v1",
+  "analysis_version": "voice_check_v2",
   "avqi_balanced": {
     "avqi": -2.2952301020596897,
     "chunk_scores": [
@@ -12,33 +12,33 @@
     "speech_short": false,
     "voiced_speech_seconds": 12.73
   },
-  "qc_version": "voice_check_qc_v1",
+  "qc_version": "voice_check_qc_v2",
   "quality": {
     "reading": {
       "processing_suspected": false,
       "reasons": [],
-      "ruleset": "voice_check_qc_v1",
+      "ruleset": "voice_check_qc_v2",
       "status": "usable",
       "warnings": []
     },
     "reading_carried": {
       "processing_suspected": false,
       "reasons": [],
-      "ruleset": "voice_check_qc_v1",
+      "ruleset": "voice_check_qc_v2",
       "status": "usable",
       "warnings": []
     },
     "room": {
       "processing_suspected": false,
       "reasons": [],
-      "ruleset": "voice_check_qc_v1",
+      "ruleset": "voice_check_qc_v2",
       "status": "usable",
       "warnings": []
     },
     "vowel": {
       "processing_suspected": false,
       "reasons": [],
-      "ruleset": "voice_check_qc_v1",
+      "ruleset": "voice_check_qc_v2",
       "status": "usable",
       "warnings": []
     }
@@ -59,7 +59,7 @@
       "kind": "reading",
       "level_dbfs": -22.92559850135187,
       "lowest_tone_dominance_db": null,
-      "noise_dbfs": -68.0,
+      "noise_dbfs": -68.01782909167557,
       "noise_source": "room_take",
       "peak_dbfs": -16.566790149591863,
       "pitch_median_hz": 127.99439964559622,
@@ -69,9 +69,10 @@
       "pitch_sd_st": 1.2375894567008328,
       "pitch_slip_fraction": 0.0,
       "sample_rate_hz": 44100.0,
-      "snr_db": 45.07440149864813,
+      "snr_db": 45.092230590323695,
       "upper_tone_share_db": -18.368787836558845,
       "voiced_fraction": 0.7858123685105632,
+      "voiced_peak_dbfs": -16.566790149591863,
       "voiced_seconds": 12.73
     },
     "reading_carried": {
@@ -83,7 +84,7 @@
       "kind": "reading_carried",
       "level_dbfs": -17.820148399285745,
       "lowest_tone_dominance_db": null,
-      "noise_dbfs": -68.0,
+      "noise_dbfs": -68.01782909167557,
       "noise_source": "room_take",
       "peak_dbfs": -11.461340047525743,
       "pitch_median_hz": 127.99439964559605,
@@ -93,9 +94,10 @@
       "pitch_sd_st": 1.2375894567008423,
       "pitch_slip_fraction": 0.0,
       "sample_rate_hz": 44100.0,
-      "snr_db": 50.17985160071426,
+      "snr_db": 50.197680692389824,
       "upper_tone_share_db": -18.368787836558845,
       "voiced_fraction": 0.7858123685105632,
+      "voiced_peak_dbfs": -11.461340047525743,
       "voiced_seconds": 12.73
     },
     "room": {
@@ -107,7 +109,7 @@
       "kind": "room",
       "level_dbfs": -68.0,
       "lowest_tone_dominance_db": null,
-      "noise_dbfs": -68.0,
+      "noise_dbfs": -68.01782909167557,
       "noise_source": "room_take",
       "peak_dbfs": -54.90224431564129,
       "pitch_median_hz": null,
@@ -120,6 +122,7 @@
       "snr_db": null,
       "upper_tone_share_db": null,
       "voiced_fraction": 0.0,
+      "voiced_peak_dbfs": null,
       "voiced_seconds": 0.0
     },
     "vowel": {
@@ -131,7 +134,7 @@
       "kind": "vowel",
       "level_dbfs": -22.926946387950387,
       "lowest_tone_dominance_db": 6.043097620495267,
-      "noise_dbfs": -68.0,
+      "noise_dbfs": -68.01782909167557,
       "noise_source": "room_take",
       "peak_dbfs": -16.628687579394335,
       "pitch_median_hz": 150.00183741988724,
@@ -141,9 +144,10 @@
       "pitch_sd_st": 0.0007461546305426584,
       "pitch_slip_fraction": 0.0,
       "sample_rate_hz": 44100.0,
-      "snr_db": 45.07305361204961,
+      "snr_db": 45.09088270372518,
       "upper_tone_share_db": -16.735692066374153,
       "voiced_fraction": 0.8,
+      "voiced_peak_dbfs": -16.628687579394335,
       "voiced_seconds": 4.0
     }
   }

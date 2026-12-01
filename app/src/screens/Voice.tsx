@@ -2,9 +2,11 @@
 //
 // The owner, on moving the voice app into Health: "within training it would be another tile
 // to be performed similarly like Tendon training", and, on what comes first: "how to improve
-// the stats and the input data". So this page is the input: four short recordings (the room,
-// a held "aah", a reading in the everyday voice, the same reading in a carried voice), each
-// sent to the engine the moment it ends.
+// the stats and the input data". So this page is the input: short recordings (the room, a held
+// "aah", then for each language a reading in the everyday voice and the same reading in a
+// carried voice), each sent to the engine the moment it ends. Which recordings a check has
+// is the engine's list: French and English readings since 2026-12-01 ("French is where the
+// issue is"), German before. The page shows the list it is given and names no recording.
 //
 // - What a check asks for, the words of each recording and where today's check stands are
 //   the engine's (GET /api/voice/check). The phone holds no rule about a recording: the
@@ -63,7 +65,9 @@ export function tileLine(check: VoiceCheck | undefined): string {
   if (!check) return S.voice.tileOpen
   if (check.done) return S.voice.tileDone
   const done = check.takes.filter((t) => t.status !== 'to_record').length
-  return done > 0 ? S.voice.tileStarted(done, check.takes.length) : S.voice.tileOpen
+  if (done > 0) return S.voice.tileStarted(done, check.takes.length)
+  // An answer kept from before the engine sent the length has none.
+  return check.about_minutes ? S.voice.tileOpenWith(check.takes.length, check.about_minutes) : S.voice.tileOpen
 }
 
 /** The recording a phase is about, when it names one: the page stays on that recording
@@ -301,7 +305,9 @@ export function VoiceCheckScreen() {
   // against the item it was sent as.
   const news = useLiveQuery(async () => {
     const out: Record<string, TakeSent> = {}
-    for (const item of Object.values(waiting)) out[item.outboxId] = await takeSent(store, item)
+    for (const item of Object.values(waiting)) {
+      if (item) out[item.outboxId] = await takeSent(store, item)
+    }
     return out
   }, [store, waiting], {} as Record<string, TakeSent>)
 

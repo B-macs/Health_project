@@ -33,12 +33,12 @@
       "take_id": null
     },
     {
-      "kind": "reading",
-      "title": "Reading, everyday voice",
+      "kind": "reading_fr",
+      "title": "French, everyday voice",
       "position": "Sit or stand upright, with the phone at its distance.",
       "task": "Read the text in your everyday voice, as you speak to one person across a table.",
-      "text": "Einst stritten sich Nordwind und Sonne, wer von ihnen beiden wohl der Stärkere wäre, als ein Wanderer, der in einen warmen Mantel gehüllt war, des Weges daherkam. Sie wurden einig, dass derjenige für den Stärkeren gelten sollte, der den Wanderer zwingen würde, seinen Mantel abzunehmen. Der Nordwind blies mit aller Macht, aber je mehr er blies, desto fester hüllte sich der Wanderer in seinen Mantel ein.",
-      "language": "de",
+      "text": "La bise et le soleil se disputaient, chacun assurant qu’il était le plus fort, quand ils ont vu un voyageur qui s’avançait, enveloppé dans son manteau. Ils sont tombés d’accord que celui qui arriverait le premier à faire ôter son manteau au voyageur serait regardé comme le plus fort. Alors, la bise s’est mise à souffler de toute sa force mais plus elle soufflait, plus le voyageur serrait son manteau autour de lui et à la fin, la bise a renoncé à le lui faire ôter.",
+      "language": "fr",
       "min_seconds": 12.0,
       "max_seconds": 60.0,
       "stops_itself": false,
@@ -47,12 +47,40 @@
       "take_id": null
     },
     {
-      "kind": "reading_carried",
-      "title": "Reading, carried voice",
+      "kind": "reading_carried_fr",
+      "title": "French, carried voice",
       "position": "Sit or stand upright, with the phone at the same distance as before.",
       "task": "Read the same text again for a listener on the far side of a busy room. Carry your voice; do not shout. Stop if your throat hurts.",
-      "text": "Einst stritten sich Nordwind und Sonne, wer von ihnen beiden wohl der Stärkere wäre, als ein Wanderer, der in einen warmen Mantel gehüllt war, des Weges daherkam. Sie wurden einig, dass derjenige für den Stärkeren gelten sollte, der den Wanderer zwingen würde, seinen Mantel abzunehmen. Der Nordwind blies mit aller Macht, aber je mehr er blies, desto fester hüllte sich der Wanderer in seinen Mantel ein.",
-      "language": "de",
+      "text": "La bise et le soleil se disputaient, chacun assurant qu’il était le plus fort, quand ils ont vu un voyageur qui s’avançait, enveloppé dans son manteau. Ils sont tombés d’accord que celui qui arriverait le premier à faire ôter son manteau au voyageur serait regardé comme le plus fort. Alors, la bise s’est mise à souffler de toute sa force mais plus elle soufflait, plus le voyageur serrait son manteau autour de lui et à la fin, la bise a renoncé à le lui faire ôter.",
+      "language": "fr",
+      "min_seconds": 12.0,
+      "max_seconds": 60.0,
+      "stops_itself": false,
+      "status": "to_record",
+      "warnings": [],
+      "take_id": null
+    },
+    {
+      "kind": "reading_en",
+      "title": "English, everyday voice",
+      "position": "Sit or stand upright, with the phone at its distance.",
+      "task": "Read the text in your everyday voice, as you speak to one person across a table.",
+      "text": "The North Wind and the Sun were disputing which was the stronger, when a traveller came along wrapped in a warm cloak. They agreed that the one who first succeeded in making the traveller take his cloak off should be considered stronger than the other. Then the North Wind blew as hard as he could, but the more he blew the more closely did the traveller fold his cloak around him; and at last the North Wind gave up the attempt.",
+      "language": "en",
+      "min_seconds": 12.0,
+      "max_seconds": 60.0,
+      "stops_itself": false,
+      "status": "to_record",
+      "warnings": [],
+      "take_id": null
+    },
+    {
+      "kind": "reading_carried_en",
+      "title": "English, carried voice",
+      "position": "Sit or stand upright, with the phone at the same distance as before.",
+      "task": "Read the same text again for a listener on the far side of a busy room. Carry your voice; do not shout. Stop if your throat hurts.",
+      "text": "The North Wind and the Sun were disputing which was the stronger, when a traveller came along wrapped in a warm cloak. They agreed that the one who first succeeded in making the traveller take his cloak off should be considered stronger than the other. Then the North Wind blew as hard as he could, but the more he blew the more closely did the traveller fold his cloak around him; and at last the North Wind gave up the attempt.",
+      "language": "en",
       "min_seconds": 12.0,
       "max_seconds": 60.0,
       "stops_itself": false,
@@ -65,5 +93,6 @@
     "days": 0,
     "needed": 5
   },
-  "content_version": "voice_check_content_v1"
+  "content_version": "voice_check_content_v2",
+  "about_minutes": 5
 }

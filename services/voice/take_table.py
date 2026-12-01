@@ -38,7 +38,10 @@ from services.voice.voice_check import (
     TakeQuality,
 )
 
-TAKE_SCHEMA = "voice_take_v1"
+TAKE_SCHEMA = "voice_take_v2"
+"""v2 (2026-12-01): `kind` names the check's take ("reading_fr"), which may be
+more than how it was measured, and `measured_as` holds the analysis's task
+("reading"). In a v1 row the two were one field."""
 
 CAPTURE_FIELDS = (
     "device", "distance_cm", "voice_processing_off", "bluetooth", "container", "source_sample_rate_hz",
@@ -69,9 +72,15 @@ def build_take_record(
     capture: Mapping[str, Any] | None = None,
 ) -> dict:
     """`captured_on` is the speaker's local calendar day (YYYY-MM-DD) as the
-    recorder gave it; this module never works a date out for itself."""
-    if kind not in TAKE_KINDS:
-        raise ValueError(f"Unknown take kind: {kind!r}")
+    recorder gave it; this module never works a date out for itself.
+
+    `kind` is the take as the check names it; a reading carries its language
+    there ("reading_fr"), so takes grouped by kind never mix two languages.
+    How it was measured is `measures.kind`, one of TAKE_KINDS."""
+    if not kind:
+        raise ValueError("A take needs its kind")
+    if measures.kind not in TAKE_KINDS:
+        raise ValueError(f"Unknown take kind: {measures.kind!r}")
     capture = capture or {}
     return {
         "schema": TAKE_SCHEMA,
@@ -79,6 +88,7 @@ def build_take_record(
         "session_id": session_id,
         "take_id": take_id,
         "kind": kind,
+        "measured_as": measures.kind,
         "language": language,
         "captured_on": captured_on,
         "captured_at": captured_at,

@@ -4,6 +4,13 @@
 # the two frame-by-frame spectra read their frames in batches (FRAME_BATCH) to stay inside
 # the engine's memory. The numbers are the same, bit for bit (tests/test_voice_memory.py,
 # and tests/test_voice_parity.py against the voice app's own values).
+# From 2026-12-01 (voice_check_v2) the copies differ in what they measure: the pitch
+# tracker's silence line follows the loudest VOICE of a take, not its loudest sample
+# (`_track`); the room's level is its steady level (`room_noise_dbfs`); and two quality
+# lines moved off the phone's raw capture (MIN_LEVEL_DBFS, PROCESSED_NOISE_FLOOR_DBFS).
+# All four came from the owner's first recordings on the phone. On a take whose loudest
+# sample is voice, every v1 measure but the room's figure, and the voice-to-room figure
+# read against it, keeps its v1 number.
 """Voice check: what one recorded take measures, with its level kept.
 
 ## Why this module exists (2026-11-30)
@@ -69,12 +76,21 @@ from services.voice.avqi import compute_avqi
 from services.voice.praat_metrics import analysis_range, compute_cpps, compute_hnr
 from services.voice.window import standardize_sample
 
-VOICE_CHECK_ANALYSIS_VERSION = "voice_check_v1"
+VOICE_CHECK_ANALYSIS_VERSION = "voice_check_v2"
 """Bump when any measure in this module changes meaning. tracking_stats never
-compares takes across two values of this string."""
+compares takes across two values of this string.
 
-VOICE_CHECK_QC_VERSION = "voice_check_qc_v1"
-"""Bump when a quality threshold below changes."""
+v2 (2026-12-01): which frames count as voice no longer depends on a noise that
+is not voice (`_track`, PRAAT_SILENCE_THRESHOLD); the room's level is its
+steady level (`room_noise_dbfs`); and a take row carries the loudest moment of
+its voice (`voiced_peak_dbfs`)."""
+
+VOICE_CHECK_QC_VERSION = "voice_check_qc_v2"
+"""Bump when a quality threshold below changes.
+
+v2 (2026-12-01): MIN_LEVEL_DBFS -50 -> -60, PROCESSED_NOISE_FLOOR_DBFS -85 ->
+-90. Both lines were set on processed recordings and sat too close to the
+phone's raw capture."""
 
 KIND_ROOM = "room"
 KIND_VOWEL = "vowel"
@@ -91,6 +107,25 @@ HARMONIC_SEARCH_FRACTION = 0.10
 MIN_VOICED_RUN_SECONDS = 0.030
 """A voiced stretch shorter than three pitch frames is treated as a tracker
 slip, not as speech."""
+
+PRAAT_SILENCE_THRESHOLD = 0.03
+"""Praat's standard silence line. The tracker calls a frame silent, whatever
+it holds, when the frame's loudest sample is under this share of the loudest
+sample of the WHOLE sound: about 30 dB under it.
+
+So one loud noise that is not voice decides how much of the voice is counted.
+Found on the first recordings from the phone (2026-12-01): the tap on Stop was
+recorded at the end of a reading, far over the loudest syllable. The line
+went up with it, the quieter syllables fell under it, and the take counted
+about half of its voice; its level, read over the louder half only, came out
+about 2 dB too high, and the take was still judged usable. A quiet voice is
+the voice this check is for, and it is the first to fall under a line set by
+a tap. `_track` therefore sets the line from the loudest VOICED moment."""
+SILENCE_RESCUE_PERCENTILE = 99.0
+"""When a noise is so loud that the first pass finds no voice at all, the
+line is first set from this percentile of the loudest sample of each 10 ms of
+the take: a short noise is under 1% of a take, so the percentile is the level
+of its loud moments. The pass after it sets the line from the voice found."""
 
 FRAME_BATCH = 256
 """Frames read at a time by the two frame-by-frame spectra (the upper-tone
@@ -142,16 +177,33 @@ MIN_VOICED_SECONDS_REJECT = {KIND_VOWEL: 1.5, KIND_READING: 3.0, KIND_READING_CA
 MIN_VOICED_SECONDS_USABLE = {KIND_VOWEL: 3.0, KIND_READING: 8.0, KIND_READING_CARRIED: 8.0}
 MIN_SNR_DB_REJECT = 20.0
 MIN_SNR_DB_USABLE = 30.0
-MIN_LEVEL_DBFS = -50.0
+MIN_LEVEL_DBFS = -60.0
+"""Under this level a take holds almost nothing: a 16-bit file then resolves
+the wave in about 30 steps. It is a floor for an empty recording, not a
+judgement of a quiet voice. Whether a quiet voice can be measured is decided
+by its distance to the room (the two lines above).
+
+It was -50 until 2026-12-01, set on the voice app's recordings, which the
+browser had processed and which sat far higher. The phone's raw capture is
+much lower: an everyday voice at one hand span reads only a few decibels
+over -50 dBFS, in a room it stands well clear of. At -50 the check would
+have refused a voice a little quieter than that, and a refused take is
+stored nowhere: the quietest voice would have left no trace."""
 MAX_CLIPPING_FRACTION = 0.02
 WARNING_CLIPPING_FRACTION = 0.001
 CLIPPING_AMPLITUDE = 0.999
-PROCESSED_NOISE_FLOOR_DBFS = -85.0
+PROCESSED_NOISE_FLOOR_DBFS = -90.0
 """A raw microphone never records digital silence: room and microphone noise
-sit far above -85 dBFS. A take whose quiet parts fall below this line went
-through a noise gate or the phone's voice processing, so its level and its
-spectrum are not the voice's own. Found on five hand-saved recordings whose
-pauses were exact zeros."""
+sit above this line. A take whose quiet parts fall below it went through a
+noise gate or the phone's voice processing, so its level and its spectrum are
+not the voice's own. Found on five hand-saved recordings whose pauses were
+exact zeros.
+
+It was -85 until 2026-12-01. The phone's raw capture in a quiet room sits
+close to that line: the first room take from the phone read within about one
+decibel of it. A slightly quieter moment would have called a raw take
+processed. -90 is the level of a 16-bit file that moves by one step; sound
+that was gated or suppressed quantises to zeros and reads far under it."""
 DIGITAL_SILENCE_DBFS = -200.0
 """The noise figure stored for exact zeros. A real number, not minus infinity,
 so a take row stays valid JSON for every reader."""
@@ -178,6 +230,7 @@ class VoicedFrames:
     ceiling_hz: float
     range_source: str = "this_take"
     slip_fraction: float = 0.0
+    silence_threshold: float = PRAAT_SILENCE_THRESHOLD
 
     @property
     def voiced(self) -> np.ndarray:
@@ -191,6 +244,7 @@ class TakeMeasures:
     sample_rate_hz: float
     level_dbfs: float | None = None
     peak_dbfs: float | None = None
+    voiced_peak_dbfs: float | None = None
     clipping_fraction: float = 0.0
     noise_dbfs: float | None = None
     noise_source: str | None = None
@@ -249,12 +303,95 @@ def _own_range(pitch_hz: float) -> tuple[float, float]:
             float(round(pitch_hz * OWN_PITCH_CEILING_FACTOR)))
 
 
-def _track(sound: parselmouth.Sound, floor: float, ceiling: float, source: str) -> VoicedFrames:
-    pitch = call(sound, "To Pitch", PITCH_STEP_SECONDS, floor, ceiling)
+_MIN_RUN_FRAMES = max(1, int(round(MIN_VOICED_RUN_SECONDS / PITCH_STEP_SECONDS)))
+
+
+def _sample_mask(size: int, sr: float, times: np.ndarray) -> np.ndarray:
+    """Per-sample mask of the 10 ms around each of the frame times."""
+    mask = np.zeros(size, dtype=bool)
+    half = PITCH_STEP_SECONDS / 2.0
+    for t in times:
+        a = max(0, int(round((t - half) * sr)))
+        b = min(size, int(round((t + half) * sr)))
+        mask[a:b] = True
+    return mask
+
+
+def _centred(sound: parselmouth.Sound) -> np.ndarray:
+    """The samples as Praat reads their loudness: the mean taken out, no sign."""
+    samples = _samples(sound)
+    return np.abs(samples - np.mean(samples)) if samples.size else samples
+
+
+def _f0_frames(sound: parselmouth.Sound, floor: float, ceiling: float, silence: float) -> tuple[np.ndarray, np.ndarray]:
+    """Frame times and F0 (0 where unvoiced) with the silence line at `silence`.
+    Voiced runs shorter than MIN_VOICED_RUN_SECONDS are dropped."""
+    if silence == PRAAT_SILENCE_THRESHOLD:
+        pitch = call(sound, "To Pitch", PITCH_STEP_SECONDS, floor, ceiling)
+    else:
+        # The same tracker with its standard settings written out, so that the silence
+        # line can be given: 15 candidates, not "very accurate", the silence line, then
+        # voicing threshold 0.45, octave cost 0.01, octave-jump cost 0.35 and
+        # voiced/unvoiced cost 0.14.
+        pitch = call(sound, "To Pitch (ac)", PITCH_STEP_SECONDS, floor, 15, "no", silence,
+                     0.45, 0.01, 0.35, 0.14, ceiling)
     f0 = np.nan_to_num(np.asarray(pitch.selected_array["frequency"], dtype=np.float64))
     times = np.asarray(pitch.xs(), dtype=np.float64)
-    hop_frames = max(1, int(round(MIN_VOICED_RUN_SECONDS / PITCH_STEP_SECONDS)))
-    f0 = _drop_short_runs(f0, hop_frames)
+    return times, _drop_short_runs(f0, _MIN_RUN_FRAMES)
+
+
+# DETERMINISTIC: Praat's silence line, measured from the loudest voice; fallback is Praat's own line.
+def silence_threshold(sound: parselmouth.Sound, times: np.ndarray, f0: np.ndarray) -> float:
+    """The silence line that sits 30 dB under the loudest VOICED moment.
+
+    Praat measures the line from the loudest sample of the whole sound. When
+    that sample is voice, this is Praat's own value and nothing changes. When
+    it is a noise (a tap, a knock, a cough between two words), the line comes
+    down by the distance between the noise and the loudest voice, which is
+    where it would be without the noise."""
+    loudness = _centred(sound)
+    top = float(loudness.max()) if loudness.size else 0.0
+    voiced = f0 > 0
+    if top <= 0 or not voiced.any():
+        return PRAAT_SILENCE_THRESHOLD
+    in_voice = _sample_mask(loudness.size, float(sound.sampling_frequency), times[voiced])
+    return PRAAT_SILENCE_THRESHOLD * min(1.0, float(loudness[in_voice].max()) / top)
+
+
+def _rescue_threshold(sound: parselmouth.Sound) -> float:
+    """The silence line for a second look when the first found no voice at all:
+    measured from the take's loud moments (SILENCE_RESCUE_PERCENTILE), not from
+    its one loudest sample."""
+    loudness = _centred(sound)
+    n = max(1, int(round(PITCH_STEP_SECONDS * float(sound.sampling_frequency))))
+    if loudness.size < n or float(loudness.max()) <= 0:
+        return PRAAT_SILENCE_THRESHOLD
+    peaks = loudness[: (loudness.size // n) * n].reshape(-1, n).max(axis=1)
+    loud = float(np.percentile(peaks, SILENCE_RESCUE_PERCENTILE))
+    return PRAAT_SILENCE_THRESHOLD * min(1.0, loud / float(loudness.max()))
+
+
+def _track(sound: parselmouth.Sound, floor: float, ceiling: float, source: str) -> VoicedFrames:
+    """Track the pitch, with the silence line set by the voice (PRAAT_SILENCE_THRESHOLD).
+
+    The first pass is Praat's own. If the take's loudest sample is not in a
+    voiced frame, the take is tracked once more with the line measured from
+    the loudest voiced moment. The frames that come in are quieter than that
+    moment, so one more pass is enough. A take whose loudest sample is voice
+    is tracked once, exactly as before."""
+    silence = PRAAT_SILENCE_THRESHOLD
+    times, f0 = _f0_frames(sound, floor, ceiling, silence)
+    if not (f0 > 0).any():
+        # No voice at all can mean a noise so loud that every syllable sits under the line.
+        rescue = _rescue_threshold(sound)
+        if rescue < silence:
+            silence = rescue
+            times, f0 = _f0_frames(sound, floor, ceiling, silence)
+    if (f0 > 0).any():
+        by_voice = silence_threshold(sound, times, f0)
+        if by_voice != silence:
+            silence = by_voice
+            times, f0 = _f0_frames(sound, floor, ceiling, silence)
     slip_fraction = 0.0
     voiced = f0 > 0
     if voiced.any():
@@ -263,9 +400,9 @@ def _track(sound: parselmouth.Sound, floor: float, ceiling: float, source: str) 
         off[voiced] = np.abs(12.0 * np.log2(f0[voiced] / median)) > PITCH_SLIP_SEMITONES
         slip_fraction = float(off.sum() / voiced.sum())
         f0[off] = 0.0
-        f0 = _drop_short_runs(f0, hop_frames)
+        f0 = _drop_short_runs(f0, _MIN_RUN_FRAMES)
     return VoicedFrames(times=times, f0=f0, floor_hz=floor, ceiling_hz=ceiling,
-                        range_source=source, slip_fraction=slip_fraction)
+                        range_source=source, slip_fraction=slip_fraction, silence_threshold=silence)
 
 
 # DETERMINISTIC: pitch frames, ranged on the speaker's own pitch when it is known; fallback is the two-pass range.
@@ -318,15 +455,7 @@ def _drop_short_runs(f0: np.ndarray, min_frames: int) -> np.ndarray:
 
 # DETERMINISTIC: per-sample mask of the voiced frames; fallback is all False.
 def voiced_mask(sound: parselmouth.Sound, frames: VoicedFrames) -> np.ndarray:
-    samples = _samples(sound)
-    sr = float(sound.sampling_frequency)
-    mask = np.zeros(samples.size, dtype=bool)
-    half = PITCH_STEP_SECONDS / 2.0
-    for t in frames.times[frames.voiced]:
-        a = max(0, int(round((t - half) * sr)))
-        b = min(samples.size, int(round((t + half) * sr)))
-        mask[a:b] = True
-    return mask
+    return _sample_mask(_samples(sound).size, float(sound.sampling_frequency), frames.times[frames.voiced])
 
 
 # DETERMINISTIC: the voiced parts joined end to end, as the reference protocol does; fallback is None.
@@ -441,10 +570,25 @@ def quiet_level_dbfs(sound: parselmouth.Sound, frames: VoicedFrames) -> float | 
     return max(DIGITAL_SILENCE_DBFS, 10.0 * math.log10(value)) if value > 0 else DIGITAL_SILENCE_DBFS
 
 
-# DETERMINISTIC: the level of a room take as a noise figure; exact silence reads DIGITAL_SILENCE_DBFS.
+# DETERMINISTIC: the steady level of a room take as a noise figure; exact silence reads DIGITAL_SILENCE_DBFS.
 def room_noise_dbfs(room: parselmouth.Sound) -> float:
-    level = level_dbfs(_samples(prepare(room)))
-    return DIGITAL_SILENCE_DBFS if level is None else max(DIGITAL_SILENCE_DBFS, level)
+    """The room's STEADY level: the median of the levels of its 20 ms frames.
+
+    The room under a voice is what is there all the time. A rustle or a breath
+    during the room take is not, but it raised the mean: on the first room take
+    from the phone (2026-12-01) a noise in its last half second put the mean
+    about 3 dB over the room. Every other take is judged by its distance to
+    this figure, so those decibels were taken off a quiet voice. For a steady
+    room the median and the mean agree to a few hundredths of a decibel."""
+    prepared = prepare(room)
+    samples = _samples(prepared)
+    frame = max(1, int(round(NOISE_FRAME_SECONDS * float(prepared.sampling_frequency))))
+    if samples.size < frame:
+        level = level_dbfs(samples)
+        return DIGITAL_SILENCE_DBFS if level is None else max(DIGITAL_SILENCE_DBFS, level)
+    usable = samples[: (samples.size // frame) * frame].reshape(-1, frame)
+    value = float(np.median(np.mean(usable ** 2, axis=1)))
+    return max(DIGITAL_SILENCE_DBFS, 10.0 * math.log10(value)) if value > 0 else DIGITAL_SILENCE_DBFS
 
 
 # DETERMINISTIC: every measure of one take; raises TakeError only for an unknown kind.
@@ -502,6 +646,8 @@ def measure_take(
         return measures
 
     measures.level_dbfs = level_dbfs(samples[mask])
+    loudest_voice = float(np.max(np.abs(samples[mask])))
+    measures.voiced_peak_dbfs = 20.0 * math.log10(loudest_voice) if loudest_voice > 0 else None
     # No voice-to-room figure against digital silence: 170 dB "above the room"
     # would describe the noise gate, not the room.
     if (measures.level_dbfs is not None and measures.noise_dbfs is not None

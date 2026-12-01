@@ -81,3 +81,31 @@ def test_a_take_longer_than_two_minutes_is_refused():
     long_take = np.zeros(int(48000 * (audio.MAX_TAKE_SECONDS + 1)))
     with pytest.raises(audio.AudioError, match="too long"):
         audio.sound_from_wav(wav_bytes(long_take, rate=48000))
+
+
+# ── the ends of a take ──────────────────────────────────────────────────────
+
+def test_the_ends_are_cut_off_and_nothing_else_changes():
+    """The taps that start and stop a recording sit at its ends
+    (voice_session.TAP_SECONDS). What is left is the same samples at the same
+    rate and level."""
+    samples = 0.3 * synth_voice(2.0, f0=150.0, seed=4)
+    whole, _ = audio.sound_from_wav(wav_bytes(samples, rate=48000))
+    part = audio.without_ends(whole, 0.25)
+    assert part.sampling_frequency == 48000
+    assert part.values.shape[-1] == whole.values.shape[-1] - 2 * 12000
+    assert np.array_equal(part.values[0], whole.values[0][12000:-12000])
+
+
+def test_a_take_too_short_to_lose_its_ends_is_left_whole():
+    samples = 0.3 * synth_voice(0.9, f0=150.0, seed=4)
+    whole, _ = audio.sound_from_wav(wav_bytes(samples, rate=48000))
+    assert audio.without_ends(whole, 0.25) is whole
+    assert audio.without_ends(whole, 0.0) is whole
+
+
+def test_both_channels_lose_the_same_ends():
+    samples = 0.3 * synth_voice(2.0, f0=150.0, seed=4)
+    stereo, _ = audio.sound_from_wav(wav_bytes(np.stack([samples, 0.5 * samples], axis=1), rate=48000))
+    part = audio.without_ends(stereo, 0.25)
+    assert part.values.shape == (2, stereo.values.shape[-1] - 24000)

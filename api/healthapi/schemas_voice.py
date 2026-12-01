@@ -6,11 +6,15 @@ that file. Never hand-edit either; change a model here and export again.
 
 from __future__ import annotations
 
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
 from pydantic import BaseModel, Field
 
-TakeKind = Literal["room", "vowel", "reading", "reading_carried"]
+#: The name of a take as the check gives it ("room", "vowel", "reading_fr", ...). A word,
+#: not a fixed list: which takes a check holds is the engine's content
+#: (services/voice/check_content.py), and the phone holds no rule about a kind. It shows
+#: the takes the engine lists and sends a take back under the kind it was listed with.
+TakeKind = Annotated[str, Field(min_length=2, max_length=40, pattern=r"^[a-z][a-z_]*$")]
 
 
 class VoiceTakePlan(BaseModel):
@@ -44,6 +48,8 @@ class VoiceCheckOut(BaseModel):
     takes: list[VoiceTakePlan]
     baseline: VoiceBaseline
     content_version: str
+    #: About how long a whole check takes, for the tile's line.
+    about_minutes: int
 
 
 class VoiceCapture(BaseModel):

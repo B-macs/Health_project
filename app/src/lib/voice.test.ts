@@ -30,7 +30,7 @@ describe('which recording is next', () => {
   it('is the first one in the engine’s order that is not recorded', () => {
     expect(nextTake(check(), {})?.kind).toBe('room')
     expect(nextTake(check(), { room: verdict('room', 'usable') })?.kind).toBe('vowel')
-    expect(nextTake(check(), { room: verdict('room', 'usable'), vowel: verdict('vowel', 'limited') })?.kind).toBe('reading')
+    expect(nextTake(check(), { room: verdict('room', 'usable'), vowel: verdict('vowel', 'limited') })?.kind).toBe('reading_fr')
   })
 
   it('stays on a recording the engine rejected', () => {
@@ -49,7 +49,7 @@ describe('which recording is next', () => {
     expect(nextTake(fx.voiceCheck(LOCAL, run), {})?.kind).toBe('vowel')
   })
 
-  it('is none when all four are recorded', () => {
+  it('is none when every recording is recorded', () => {
     const local: Local = Object.fromEntries(check().takes.map((t) => [t.kind, verdict(t.kind, 'usable')]))
     expect(nextTake(check(), local)).toBeNull()
   })
@@ -86,7 +86,7 @@ describe('a recording on its way to the engine', () => {
   it('goes into the outbox once, with an id of its own', async () => {
     const store = new HealthDB(`voice-${Math.random()}`)
     const now = new Date('2026-12-01T17:30:00Z')
-    const { outboxId, takeId } = await sendTake(store, 'check-1', 'reading', take, now)
+    const { outboxId, takeId } = await sendTake(store, 'check-1', 'reading_fr', take, now)
     const rows = await store.outbox.toArray()
     expect(rows).toHaveLength(1)
     expect(rows[0]).toMatchObject({ id: outboxId, kind: VOICE_TAKE_WRITE, method: 'POST', path: VOICE_TAKES, state: 'waiting' })

@@ -4174,6 +4174,8 @@ export interface components {
         };
         /** VoiceCheckOut */
         VoiceCheckOut: {
+            /** About Minutes */
+            about_minutes: number;
             baseline: components["schemas"]["VoiceBaseline"];
             /** Content Version */
             content_version: string;
@@ -4195,11 +4197,8 @@ export interface components {
             capture?: components["schemas"]["VoiceCapture"] | null;
             /** Captured At */
             captured_at?: string | null;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "room" | "vowel" | "reading" | "reading_carried";
+            /** Kind */
+            kind: string;
             /** Session Id */
             session_id: string;
             /** Take Id */
@@ -4209,11 +4208,8 @@ export interface components {
         VoiceTakeOut: {
             /** Already Stored */
             already_stored: boolean;
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "room" | "vowel" | "reading" | "reading_carried";
+            /** Kind */
+            kind: string;
             /** Reasons */
             reasons: string[];
             /**
@@ -4233,11 +4229,8 @@ export interface components {
          * @description One take of the check: its words, its length, and where it stands.
          */
         VoiceTakePlan: {
-            /**
-             * Kind
-             * @enum {string}
-             */
-            kind: "room" | "vowel" | "reading" | "reading_carried";
+            /** Kind */
+            kind: string;
             /** Language */
             language: string | null;
             /** Max Seconds */

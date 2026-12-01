@@ -6,14 +6,20 @@ voices only (tests/voice_synth.py); no network.
 
 What it pins:
 
-- GET /api/voice/check asks for the four takes in order, with their words,
-  and says where today's check stands;
+- GET /api/voice/check asks for the takes in order, with their words (the
+  room, the vowel and a reading pair in French and in English), and says
+  where today's check stands;
 - a take that passes is stored once, with its sound kept lossless BEFORE its
   row, and a take sent twice is one take;
 - a rejected take stores nothing and says why;
 - the recorder's own report decides too: Bluetooth is refused, voice
   processing that was not confirmed off and lost samples make a take limited;
 - the room take judges the later takes of its check;
+- a reading is stored under its language and measured as a reading; the
+  German takes of the first content are still taken in; a check finished
+  under the first content is not today's check;
+- the taps at the ends of a take are kept in its sound and left out of its
+  measures;
 - the take's day is the phone's, and a check is never a training session;
 - the engine does not import Praat when it starts.
 """
@@ -61,11 +67,14 @@ def _b64(samples: np.ndarray) -> str:
 def takes() -> dict[str, str]:
     """One good take of each kind, as the phone sends it."""
     reading, _ = synth.reading(stretches=(1.6,) * 8)
+    everyday, carried = _b64(reading), _b64(1.8 * reading)
     return {
         "room": _b64(synth.room(3.0, seed=9)),
         "vowel": _b64(synth.vowel(seconds=4.0)),
-        "reading": _b64(reading),
-        "reading_carried": _b64(1.8 * reading),
+        "reading_fr": everyday, "reading_carried_fr": carried,
+        "reading_en": everyday, "reading_carried_en": carried,
+        # The German takes of the first content (2026-11-30), set aside on 2026-12-01.
+        "reading": everyday, "reading_carried": carried,
     }
 
 
@@ -128,17 +137,21 @@ def env(tmp_path, monkeypatch):
 
 # ── what a check asks for ───────────────────────────────────────────────────
 
-def test_a_check_asks_for_four_takes_in_order_with_their_words(env):
+def test_a_check_asks_for_its_takes_in_order_with_their_words(env):
     body = env.check()
-    assert [t["kind"] for t in body["takes"]] == ["room", "vowel", "reading", "reading_carried"]
+    assert [t["kind"] for t in body["takes"]] == [
+        "room", "vowel", "reading_fr", "reading_carried_fr", "reading_en", "reading_carried_en"]
+    assert body["about_minutes"] == content.ABOUT_MINUTES
     assert all(t["status"] == "to_record" and t["take_id"] is None for t in body["takes"])
     assert body["session_id"] is None and body["done"] is False
     assert body["baseline"] == {"days": 0, "needed": vs.BASELINE_DAYS}
     assert body["distance"] == content.DISTANCE and body["content_version"] == content.CONTENT_VERSION
-    room, vowel, reading, carried = body["takes"]
+    room, vowel, french, french_carried, english, english_carried = body["takes"]
     assert room["stops_itself"] and room["text"] is None
-    assert reading["text"] == carried["text"] == content.READING_TEXT and reading["language"] == "de"
-    assert reading["min_seconds"] >= 12 and vowel["max_seconds"] <= 8
+    assert french["text"] == french_carried["text"] == content.READINGS["fr"]["text"] and french["language"] == "fr"
+    assert english["text"] == english_carried["text"] == content.READINGS["en"]["text"] and english["language"] == "en"
+    assert french["title"] == "French, everyday voice" and english_carried["title"] == "English, carried voice"
+    assert french["min_seconds"] >= 12 and vowel["max_seconds"] <= 8
 
 
 def test_the_check_needs_the_phones_day(env):
@@ -280,12 +293,18 @@ def test_a_complete_check_is_done_and_counts_one_day(env, takes):
         assert env.take(kind, takes[kind]).json()["status"] == "usable", kind
     body = env.check()
     assert body["done"] and body["session_id"] is None
-    assert [t["status"] for t in body["takes"]] == ["usable"] * 4
+    assert [t["status"] for t in body["takes"]] == ["usable"] * 6
     assert body["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS}
-    assert len(env.rows()) == 4 and len(env.kept) == 4
-    record = json.loads([r for r in env.rows() if r["kind"] == "reading"][0]["record"])
-    assert record["measures"]["noise_source"] == "room_take" and record["language"] == "de"
-    assert record["source"]["reading_id"] == content.READING_ID
+    assert len(env.rows()) == 6 and len(env.kept) == 6
+    by_kind = {r["kind"]: r for r in env.rows()}
+    french = json.loads(by_kind["reading_fr"]["record"])
+    assert french["measures"]["noise_source"] == "room_take"
+    assert (french["kind"], french["measured_as"], french["language"]) == ("reading_fr", "reading", "fr")
+    assert french["source"]["reading_id"] == content.READINGS["fr"]["reading_id"]
+    assert french["source"]["content_version"] == content.CONTENT_VERSION
+    assert by_kind["reading_fr"]["language"] == "fr" and by_kind["reading_carried_en"]["language"] == "en"
+    assert json.loads(by_kind["reading_carried_en"]["record"])["measured_as"] == "reading_carried"
+    assert by_kind["reading_en"]["audio_object"].endswith("-reading_en.flac")
 
 
 def test_a_check_in_progress_keeps_its_id_and_shows_what_is_recorded(env, takes):
@@ -293,7 +312,7 @@ def test_a_check_in_progress_keeps_its_id_and_shows_what_is_recorded(env, takes)
     limited = env.take("vowel", takes["vowel"], capture={}).json()
     body = env.check()
     assert body["session_id"] == SESSION and not body["done"]
-    assert [t["status"] for t in body["takes"]] == ["usable", "limited", "to_record", "to_record"]
+    assert [t["status"] for t in body["takes"]] == ["usable", "limited"] + ["to_record"] * 4
     assert body["takes"][1]["warnings"] == limited["warnings"] and body["takes"][1]["take_id"] == limited["take_id"]
     assert body["baseline"]["days"] == 0
 
@@ -319,6 +338,91 @@ def test_a_voice_check_is_never_a_training_session(env, takes):
         env.take(kind, takes[kind])
     assert env.repo.get_logged_session_dates(TODAY - timedelta(days=7), TODAY + timedelta(days=1)) == set()
     assert env.store.select_all("training_sessions") == [] and env.store.select_all("training_exercises") == []
+
+
+# ── the languages ───────────────────────────────────────────────────────────
+
+def test_the_german_reading_of_the_first_content_is_still_taken_in(env, takes):
+    """Set aside, not unknown: a recording of it that reaches the engine late
+    is stored with its own words, under its own kind."""
+    body = env.take("reading", takes["reading"]).json()
+    assert body["status"] == "usable" and body["stored"] and body["kind"] == "reading"
+    (row,) = env.rows()
+    record = json.loads(row["record"])
+    assert row["language"] == "de" and record["source"]["reading_id"] == content.READINGS["de"]["reading_id"]
+    assert "reading" not in [t["kind"] for t in env.check()["takes"]]
+
+
+def test_a_check_finished_under_the_first_content_is_not_todays_check(env, takes):
+    """The owner's check of 2026-12-01 held the room, the vowel and the two
+    German readings. It is finished, and it is not a check in the form a
+    check has now: the next recording starts a new one, with its own room."""
+    for kind in content.CHECKS["voice_check_content_v1"]:
+        assert env.take(kind, takes[kind]).json()["stored"], kind
+    body = env.check()
+    assert body["done"] is False and body["session_id"] is None
+    assert [t["status"] for t in body["takes"]] == ["to_record"] * 6
+    assert body["baseline"]["days"] == 0, "a day of another text does not count toward the owner's range"
+
+
+def test_a_check_still_open_when_the_content_changed_goes_on_with_its_takes(env, takes):
+    env.take("room", takes["room"])
+    env.take("vowel", takes["vowel"])
+    env.take("reading", takes["reading"])
+    body = env.check()
+    assert body["session_id"] == SESSION and not body["done"]
+    assert [t["status"] for t in body["takes"]] == ["usable", "usable"] + ["to_record"] * 4
+
+
+def test_a_french_and_an_english_reading_are_never_one_series(env, takes):
+    """Stored under two kinds, so whatever groups takes by kind keeps the
+    languages apart."""
+    env.take("reading_fr", takes["reading_fr"])
+    env.take("reading_en", takes["reading_en"])
+    assert sorted((r["kind"], r["language"]) for r in env.rows()) == [("reading_en", "en"), ("reading_fr", "fr")]
+
+
+# ── the taps at the ends of a take ──────────────────────────────────────────
+
+def _with_tap(samples: np.ndarray, at_seconds: float, peak: float = 0.95) -> np.ndarray:
+    n = int(0.005 * synth.SR)
+    burst = np.random.default_rng(9).standard_normal(n) * np.exp(-np.arange(n) / (0.0015 * synth.SR))
+    out = samples.copy()
+    start = int(at_seconds * synth.SR)
+    out[start:start + n] += burst / np.max(np.abs(burst)) * peak
+    return out
+
+
+def test_the_tap_on_stop_is_kept_in_the_sound_and_left_out_of_the_measures(env):
+    """On the first recordings from the phone the tap on Stop was the loudest
+    thing in a reading. The measures leave out the first and the last quarter
+    second; the kept sound is the whole take."""
+    import soundfile as sf
+
+    reading, _ = synth.reading(stretches=(1.6,) * 8)
+    tapped = _with_tap(reading, reading.size / synth.SR - 0.06)
+    # A first take sets the usual pitch, so that the two takes compared are tracked in one range.
+    env.take("reading_fr", _b64(reading), take_id="take-first-1")
+    clean = env.take("reading_fr", _b64(reading), take_id="take-clean-1").json()
+    with_tap = env.take("reading_fr", _b64(tapped), take_id="take-tapped-1").json()
+    assert clean["status"] == with_tap["status"] == "usable"
+    rows = {r["take_id"]: json.loads(r["record"]) for r in env.rows()}
+    a, b = rows["take-clean-1"], rows["take-tapped-1"]
+    assert a["source"]["ends_left_out_s"] == b["source"]["ends_left_out_s"] == vs.TAP_SECONDS
+    for name in ("voiced_seconds", "level_dbfs", "peak_dbfs", "pitch_median_hz", "cpps_db"):
+        assert b["measures"][name] == pytest.approx(a["measures"][name], abs=1e-9), name
+    # The made-up samples are sent as a 48 kHz file (the phone's rate).
+    assert a["measures"]["duration_s"] == pytest.approx(reading.size / 48000 - 2 * vs.TAP_SECONDS, abs=0.01)
+    kept, _ = sf.read(io.BytesIO(env.kept[[n for n in env.kept if "take-tapped-1" in n][0]]), dtype="float64")
+    assert kept.size == tapped.size and float(np.max(np.abs(kept))) > 0.9, "the kept sound still holds the tap"
+
+
+def test_a_tap_at_the_start_of_the_room_take_does_not_raise_the_room(env, takes):
+    quiet = synth.room(3.0, seed=9)
+    assert env.take("room", _b64(_with_tap(quiet, 0.05, peak=0.5)), take_id="take-room-tap").json()["status"] == "usable"
+    assert env.take("room", _b64(quiet), take_id="take-room-quiet", session="01JDVOICECHECK0000000000B").json()["status"] == "usable"
+    noise = {r["take_id"]: json.loads(r["record"])["measures"]["noise_dbfs"] for r in env.rows()}
+    assert noise["take-room-tap"] == pytest.approx(noise["take-room-quiet"], abs=1e-9)
 
 
 # ── the engine's start ──────────────────────────────────────────────────────

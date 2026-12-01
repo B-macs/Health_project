@@ -9347,6 +9347,10 @@
       },
       "VoiceCheckOut": {
         "properties": {
+          "about_minutes": {
+            "title": "About Minutes",
+            "type": "integer"
+          },
           "baseline": {
             "$ref": "#/components/schemas/VoiceBaseline"
           },
@@ -9392,7 +9396,8 @@
           "distance",
           "takes",
           "baseline",
-          "content_version"
+          "content_version",
+          "about_minutes"
         ],
         "title": "VoiceCheckOut",
         "type": "object"
@@ -9426,12 +9431,9 @@
             "title": "Captured At"
           },
           "kind": {
-            "enum": [
-              "room",
-              "vowel",
-              "reading",
-              "reading_carried"
-            ],
+            "maxLength": 40,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z_]*$",
             "title": "Kind",
             "type": "string"
           },
@@ -9466,12 +9468,9 @@
             "type": "boolean"
           },
           "kind": {
-            "enum": [
-              "room",
-              "vowel",
-              "reading",
-              "reading_carried"
-            ],
+            "maxLength": 40,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z_]*$",
             "title": "Kind",
             "type": "string"
           },
@@ -9523,12 +9522,9 @@
         "description": "One take of the check: its words, its length, and where it stands.",
         "properties": {
           "kind": {
-            "enum": [
-              "room",
-              "vowel",
-              "reading",
-              "reading_carried"
-            ],
+            "maxLength": 40,
+            "minLength": 2,
+            "pattern": "^[a-z][a-z_]*$",
             "title": "Kind",
             "type": "string"
           },

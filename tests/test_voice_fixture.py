@@ -43,4 +43,6 @@ def test_the_fixture_is_an_empty_day_with_the_engines_own_words():
     assert all(t["status"] == "to_record" and t["take_id"] is None for t in fixture["takes"])
     assert fixture["session_id"] is None and fixture["done"] is False
     assert fixture["distance"] == content.DISTANCE
-    assert fixture["takes"][2]["text"] == content.READING_TEXT
+    assert fixture["takes"][2]["text"] == content.READINGS["fr"]["text"]
+    assert fixture["takes"][4]["text"] == content.READINGS["en"]["text"]
+    assert fixture["about_minutes"] == content.ABOUT_MINUTES
