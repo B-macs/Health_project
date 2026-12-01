@@ -42,6 +42,20 @@ class VoiceBaseline(BaseModel):
     language: str | None = None
 
 
+#: The answers to the question at the end of a check, "Did your throat stay easy?"
+#: (services/voice/check_content.THROAT_ANSWERS; tests/api/test_api_voice.py keeps the two equal).
+ThroatAnswer = Literal["easy", "slightly_tight", "tight"]
+
+
+class VoiceThroat(BaseModel):
+    """The question at the end of today's check, once it holds every take."""
+    #: The finished check the question is about (no longer `session_id`: the next
+    #: recording starts a new check).
+    session_id: str
+    #: The answer given about it, or null while there is none.
+    answer: ThroatAnswer | None
+
+
 class VoiceCheckOut(BaseModel):
     date: str
     #: The check in progress today, or null: the phone then mints a new id.
@@ -53,6 +67,8 @@ class VoiceCheckOut(BaseModel):
     content_version: str
     #: About how long a whole check takes, for the tile's line.
     about_minutes: int
+    #: The question at the end of today's check: null while the check is not finished.
+    throat: VoiceThroat | None = None
 
 
 class VoiceCapture(BaseModel):
@@ -88,3 +104,18 @@ class VoiceTakeOut(BaseModel):
     warnings: list[str]
     stored: bool
     already_stored: bool
+
+
+class VoiceAnswerIn(BaseModel):
+    """The answer given at the end of a check. The check's id is the phone's: the
+    same answer sent twice is one row, and a later answer replaces the first."""
+    session_id: str = Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")
+    throat: ThroatAnswer
+    #: The phone's clock when the answer was given, ISO 8601 with its offset.
+    answered_at: str | None = Field(default=None, max_length=40)
+
+
+class VoiceAnswerOut(BaseModel):
+    session_id: str
+    throat: ThroatAnswer
+    stored: bool

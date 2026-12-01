@@ -211,6 +211,15 @@ ABOUT_MINUTES = {"en": 3, "fr": 5}
 over a minute of recording and the time to read each instruction; a French
 check has five more short takes."""
 
+THROAT_ANSWERS = ("easy", "slightly_tight", "tight")
+"""The answers to the question at the end of a check, "Did your throat stay
+easy?" (the owner, 2026-12-01: "Yes, add it"). They are the voice app's own
+(its French ladder's EASE_OPTIONS: "Easy, no tightness", "A little tight",
+"Tight or sore"), so an answer here and an answer there mean the same thing.
+The ladder counts a test only on "easy"; the check keeps the answer beside its
+recordings and decides nothing with it. The phone holds the words."""
+ANSWER_VERSION = "voice_check_answer_v1"
+
 
 def reading_kind(language: str, carried: bool) -> str:
     """The kind of a reading take. German keeps the names of content v1

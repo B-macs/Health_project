@@ -425,6 +425,7 @@ _ANY_ROW_FILTER = {
     "scale_readings": "taken_at=neq.__none__",
     "inbody_scans": "taken_at=neq.__none__",
     "voice_takes": "take_id=neq.__none__",
+    "voice_check_answers": "session_id=neq.__none__",
     "config": "key=neq.__none__",
     "datastore_meta": "key=neq.__none__",
 }

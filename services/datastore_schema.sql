@@ -483,6 +483,22 @@ CREATE TABLE voice_takes (
     stored_at         TEXT NOT NULL      -- the engine's clock, UTC
 );
 
+-- The answer given at the end of a voice check (2026-12-01, the owner: "Yes,
+-- add it" to "Did your throat stay easy?"). One row per check: a later answer
+-- about the same check replaces the first. The check's takes are in
+-- voice_takes under the same session_id.
+-- Created in Supabase by scripts/migrate_2026-12-01_voice_check_answers.sql.
+DROP TABLE IF EXISTS voice_check_answers;
+CREATE TABLE voice_check_answers (
+    session_id        TEXT PRIMARY KEY,  -- the check, minted by the phone
+    answered_on       TEXT NOT NULL,     -- the phone's own day, 'YYYY-MM-DD'
+    answered_at       TEXT,              -- the phone's clock when the answer was given
+    language          TEXT,              -- the language the check read
+    throat            TEXT NOT NULL,     -- easy | slightly_tight | tight
+    answer_version    TEXT NOT NULL,     -- never compare rows across two values
+    stored_at         TEXT NOT NULL      -- the engine's clock, UTC
+);
+
 DROP TABLE IF EXISTS sheet1_legacy_biometrics;
 CREATE TABLE sheet1_legacy_biometrics (
     date                  TEXT PRIMARY KEY,

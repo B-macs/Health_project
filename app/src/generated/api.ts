@@ -994,6 +994,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/voice/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voice Answer */
+        post: operations["post_voice_answer_api_voice_answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/voice/check": {
         parameters: {
             query?: never;
@@ -4140,6 +4157,34 @@ export interface components {
             tone: string;
         };
         /**
+         * VoiceAnswerIn
+         * @description The answer given at the end of a check. The check's id is the phone's: the
+         *     same answer sent twice is one row, and a later answer replaces the first.
+         */
+        VoiceAnswerIn: {
+            /** Answered At */
+            answered_at?: string | null;
+            /** Session Id */
+            session_id: string;
+            /**
+             * Throat
+             * @enum {string}
+             */
+            throat: "easy" | "slightly_tight" | "tight";
+        };
+        /** VoiceAnswerOut */
+        VoiceAnswerOut: {
+            /** Session Id */
+            session_id: string;
+            /** Stored */
+            stored: boolean;
+            /**
+             * Throat
+             * @enum {string}
+             */
+            throat: "easy" | "slightly_tight" | "tight";
+        };
+        /**
          * VoiceBaseline
          * @description Days with a complete check in today's language, against the days the
          *     owner's own noise band needs. Each language has its own count.
@@ -4192,6 +4237,7 @@ export interface components {
             session_id: string | null;
             /** Takes */
             takes: components["schemas"]["VoiceTakePlan"][];
+            throat?: components["schemas"]["VoiceThroat"] | null;
         };
         /** VoiceTakeIn */
         VoiceTakeIn: {
@@ -4259,6 +4305,16 @@ export interface components {
             title: string;
             /** Warnings */
             warnings: string[];
+        };
+        /**
+         * VoiceThroat
+         * @description The question at the end of today's check, once it holds every take.
+         */
+        VoiceThroat: {
+            /** Answer */
+            answer: ("easy" | "slightly_tight" | "tight") | null;
+            /** Session Id */
+            session_id: string;
         };
         /** VolumeFull */
         VolumeFull: {
@@ -6647,6 +6703,42 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["LoggedOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voice_answer_api_voice_answers_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceAnswerOut"];
                 };
             };
             /** @description Validation Error */

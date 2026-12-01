@@ -141,6 +141,8 @@ _ALL_TABLES = [
     "scale_readings", "inbody_scans",
     # The voice check's takes, Supabase-only (2026-11-30).
     "voice_takes",
+    # The answer at the end of a voice check, Supabase-only (2026-12-01).
+    "voice_check_answers",
 ]
 
 

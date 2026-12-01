@@ -35,7 +35,8 @@
 // - the voice check (2026-11-30): GET /api/voice/check answers the engine's own plan
 //   (dev/voice_fixture.json) with this run's stored recordings laid over it; POST
 //   /api/voice/takes stores a recording once by its id and answers usable (`e2e_week` with
-//   voice_reject: the first held vowel is rejected once; voice_limited: stored as limited).
+//   voice_reject: the first held vowel is rejected once; voice_limited: stored as limited);
+//   POST /api/voice/answers keeps the answer at the end of a check, one per check (2026-12-01).
 // - Insights (Phase 8): the engine's own answers over made-up data (dev/insights_fixture.json,
 //   made by scripts/make_insights_fixture.py): Strength for each series (`e2e_week` with
 //   no_reference: the engine's refusal before the reference is stored), Metabolism for each
@@ -409,6 +410,10 @@ function handler(req: IncomingMessage, res: ServerResponse, next: () => void): v
       }
       if (url.pathname === '/api/voice/takes' && req.method === 'POST') {
         return send(200, fx.voiceTake(body as Parameters<typeof fx.voiceTake>[0], runOf(req), scenarioOf(req)))
+      }
+      if (url.pathname === '/api/voice/answers' && req.method === 'POST') {
+        const answer = fx.voiceAnswer(body as Parameters<typeof fx.voiceAnswer>[0], runOf(req))
+        return answer ? send(200, answer) : send(422, { error: 'invalid_answer: unknown_check' })
       }
       if (url.pathname === '/api/training/yoga' && req.method === 'POST') {
         const b = body as { slug: string; session_id: string }

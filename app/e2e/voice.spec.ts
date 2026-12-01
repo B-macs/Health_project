@@ -10,7 +10,10 @@
 // - a recording made with the engine down waits in the outbox and is sent later, once: the
 //   page says it is kept on the phone, lists it as not checked yet, and goes on;
 // - the answer that comes later is taken up: a usable one is listed, a rejected one brings
-//   the page back to that recording with the engine's reason.
+//   the page back to that recording with the engine's reason;
+// - a finished check asks "Did your throat stay easy?" (2026-12-01): the answer is sent once,
+//   about the check its recordings were sent under, and is shown as kept from the engine's
+//   own answer, also after the page is loaded again.
 //
 // This spec does NOT take `test` from helpers.ts: that one removes the audio context so the
 // session's bells never sound, and the recorder needs one. Nothing here plays a sound (the
@@ -53,6 +56,12 @@ async function openVoice(page: Page): Promise<void> {
 }
 
 const kind = (page: Page) => page.getByTestId('voice-take').getAttribute('data-kind')
+
+async function answers(page: Page): Promise<{ session_id: string; throat: string }[]> {
+  const all = (await (await page.request.get(`${ORIGIN}/api/dev/received`)).json()) as
+    { path: string; body: { session_id: string; throat: string } }[]
+  return all.filter((r) => r.path === '/api/voice/answers').map((r) => r.body)
+}
 
 /** Record the current recording: the room stops by itself, the others on Stop. */
 async function record(page: Page): Promise<void> {
@@ -208,4 +217,33 @@ test('a late answer that rejects a recording brings the page back to it, with th
   const sent = (await takes(page)).slice(before)
   expect(sent.map((t) => t.kind)).toEqual(['room', 'vowel', 'vowel'])
   expect(new Set(sent.map((t) => t.session_id)).size).toBe(1)
+})
+
+test('a finished check asks how the throat felt, and keeps the answer with the check', async ({ page, context }) => {
+  // A whole check is about half a minute of recording.
+  test.setTimeout(150_000)
+  await scenario(context, `voice-throat-${Date.now()}`)
+  await onboard(page)
+  await openVoice(page)
+  const before = (await takes(page)).length
+  for (let n = 1; n <= 4; n += 1) {
+    const at = await kind(page)
+    await record(page)
+    if (n < 4) await expect.poll(() => kind(page), { timeout: 20_000 }).not.toBe(at)
+  }
+  await expect(page.getByTestId('voice-done')).toBeVisible({ timeout: 20_000 })
+  await expect(page.getByTestId('voice-throat')).toContainText(S.voice.throatQuestion)
+  await expect(page.getByTestId('voice-throat').locator('[aria-pressed="true"]')).toHaveCount(0)
+
+  await page.getByTestId('voice-throat-slightly_tight').click()
+  await expect(page.getByTestId('voice-throat-line')).toContainText(S.voice.throatKept, { timeout: 20_000 })
+  await expect(page.getByTestId('voice-throat-slightly_tight')).toHaveAttribute('aria-pressed', 'true')
+  const session = (await takes(page)).slice(before)[0].session_id
+  const sent = (await answers(page)).filter((a) => a.session_id === session)
+  expect(sent).toEqual([expect.objectContaining({ session_id: session, throat: 'slightly_tight' })])
+
+  // Loaded again, the page reads the answer from the engine.
+  await page.reload()
+  await expect(page.getByTestId('voice-throat-slightly_tight')).toHaveAttribute('aria-pressed', 'true', { timeout: 20_000 })
+  await expect(page.getByTestId('voice-throat-line')).toContainText(S.voice.throatKept)
 })
