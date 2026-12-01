@@ -34,9 +34,12 @@ class VoiceTakePlan(BaseModel):
 
 
 class VoiceBaseline(BaseModel):
-    """Days with a complete check, against the days the owner's own noise band needs."""
+    """Days with a complete check in today's language, against the days the
+    owner's own noise band needs. Each language has its own count."""
     days: int
     needed: int
+    #: The name of today's language ("English"), for the line that shows the count.
+    language: str | None = None
 
 
 class VoiceCheckOut(BaseModel):

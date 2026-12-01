@@ -39,10 +39,12 @@ def test_the_fixture_is_an_empty_day_with_the_engines_own_words():
     from services.voice import check_content as content
 
     fixture = json.loads(_script().OUT.read_text(encoding="utf-8"))
-    assert [t["kind"] for t in fixture["takes"]] == list(content.KINDS)
+    # A day with nothing stored reads the first language in turn.
+    first = content.CHECK_LANGUAGES[0]
+    assert [t["kind"] for t in fixture["takes"]] == list(content.kinds_for(first))
     assert all(t["status"] == "to_record" and t["take_id"] is None for t in fixture["takes"])
     assert fixture["session_id"] is None and fixture["done"] is False
     assert fixture["distance"] == content.DISTANCE
-    assert fixture["takes"][2]["text"] == content.READINGS["fr"]["text"]
-    assert fixture["takes"][4]["text"] == content.READINGS["en"]["text"]
+    assert fixture["takes"][2]["text"] == fixture["takes"][3]["text"] == content.READINGS[first]["text"]
+    assert fixture["baseline"] == {"days": 0, "needed": 5, "language": content.READINGS[first]["name"]}
     assert fixture["about_minutes"] == content.ABOUT_MINUTES

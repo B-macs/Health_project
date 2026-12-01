@@ -33,34 +33,6 @@
       "take_id": null
     },
     {
-      "kind": "reading_fr",
-      "title": "French, everyday voice",
-      "position": "Sit or stand upright, with the phone at its distance.",
-      "task": "Read the text in your everyday voice, as you speak to one person across a table.",
-      "text": "La bise et le soleil se disputaient, chacun assurant qu’il était le plus fort, quand ils ont vu un voyageur qui s’avançait, enveloppé dans son manteau. Ils sont tombés d’accord que celui qui arriverait le premier à faire ôter son manteau au voyageur serait regardé comme le plus fort. Alors, la bise s’est mise à souffler de toute sa force mais plus elle soufflait, plus le voyageur serrait son manteau autour de lui et à la fin, la bise a renoncé à le lui faire ôter.",
-      "language": "fr",
-      "min_seconds": 12.0,
-      "max_seconds": 60.0,
-      "stops_itself": false,
-      "status": "to_record",
-      "warnings": [],
-      "take_id": null
-    },
-    {
-      "kind": "reading_carried_fr",
-      "title": "French, carried voice",
-      "position": "Sit or stand upright, with the phone at the same distance as before.",
-      "task": "Read the same text again for a listener on the far side of a busy room. Carry your voice; do not shout. Stop if your throat hurts.",
-      "text": "La bise et le soleil se disputaient, chacun assurant qu’il était le plus fort, quand ils ont vu un voyageur qui s’avançait, enveloppé dans son manteau. Ils sont tombés d’accord que celui qui arriverait le premier à faire ôter son manteau au voyageur serait regardé comme le plus fort. Alors, la bise s’est mise à souffler de toute sa force mais plus elle soufflait, plus le voyageur serrait son manteau autour de lui et à la fin, la bise a renoncé à le lui faire ôter.",
-      "language": "fr",
-      "min_seconds": 12.0,
-      "max_seconds": 60.0,
-      "stops_itself": false,
-      "status": "to_record",
-      "warnings": [],
-      "take_id": null
-    },
-    {
       "kind": "reading_en",
       "title": "English, everyday voice",
       "position": "Sit or stand upright, with the phone at its distance.",
@@ -91,8 +63,9 @@
   ],
   "baseline": {
     "days": 0,
-    "needed": 5
+    "needed": 5,
+    "language": "English"
   },
-  "content_version": "voice_check_content_v2",
-  "about_minutes": 5
+  "content_version": "voice_check_content_v3",
+  "about_minutes": 3
 }

@@ -4141,11 +4141,14 @@ export interface components {
         };
         /**
          * VoiceBaseline
-         * @description Days with a complete check, against the days the owner's own noise band needs.
+         * @description Days with a complete check in today's language, against the days the
+         *     owner's own noise band needs. Each language has its own count.
          */
         VoiceBaseline: {
             /** Days */
             days: number;
+            /** Language */
+            language?: string | null;
             /** Needed */
             needed: number;
         };

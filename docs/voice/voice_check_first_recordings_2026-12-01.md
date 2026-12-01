@@ -1,6 +1,6 @@
 # The first recordings from the phone, and what they changed, 2026-12-01
 
-The owner recorded his first voice check on the iPhone on 2026-12-01. The capture worked as designed: all four takes reached the engine at the first try and were stored with their sound. The kept sound was then read again, and it showed four faults in how a take was measured and judged. All four fall on a quiet voice, which is the voice this check is for. The owner also asked for the reading in French and English in place of German. This note says what was found and what changed.
+The owner recorded his first voice check on the iPhone on 2026-12-01. The capture worked as designed: all four takes reached the engine at the first try and were stored with their sound. The kept sound was then read again, and it showed four faults in how a take was measured and judged. All four fall on a quiet voice, which is the voice this check is for. The owner also asked for the reading in French and English in place of German, one language per check. This note says what was found and what changed.
 
 No recording's own value is in this note. The repository is public, so the faults are described in general words.
 
@@ -38,15 +38,26 @@ The owner, after his first check: *"I think I want to switch to French or Englis
 
 A reading in a language that is still being learned measures the reading. Its pauses and restarts belong to the language, not to the voice.
 
-| | Before (content v1) | Now (content v2) |
+Asked whether both languages go into every check, he chose: *"One language per check and switch between each 1 day english then one day French"*, and of the length: *"3 senteces is ok"*.
+
+| | Before (content v1) | Now (content v3) |
 | --- | --- | --- |
-| Takes of a check | Room, vowel, German reading, German carried | Room, vowel, French reading, French carried, English reading, English carried |
-| Length of a check | About 3 minutes | About 5 minutes |
-| Text | "Nordwind und Sonne", first three sentences | The same fable, first three sentences: "La bise et le soleil" and "The North Wind and the Sun" |
+| Takes of a check | Room, vowel, German reading, German carried | Room, vowel, and the reading pair of ONE language: English or French |
+| Which language | German | English and French take turns from one check day to the next, English first |
+| Length of a check | About 3 minutes | About 3 minutes |
+| Text | "Nordwind und Sonne", first three sentences | The same fable, first three sentences: "The North Wind and the Sun" and "La bise et le soleil" |
+
+(Content v2, both languages in every check, was live for about an hour on 2026-12-01. No take was recorded under it.)
+
+- **The turn follows the checks, not the calendar** (`voice_session.day_language`). The next day with a check reads the other language. A day without a check changes nothing. Checks on Monday, Wednesday and Friday read English, French, English, and the week after French, English, French.
+- **The turn moves on only after a complete check.** A check left unfinished is asked for again in the same language, so both languages get the same number of complete checks.
+- **A day keeps its language.** A second check on the same day reads the same language.
+- **Each language counts its own baseline days.** Five days per language are ten check days.
+- **French is compared with English across days.** The two are never in one check, so that comparison needs the middle of several checks of each language, not one day's numbers. Inside one language, the everyday and the carried reading still share the room and the minute.
 
 - **A take's kind carries its language** (`reading_fr`, `reading_carried_en`). Whatever groups takes by their kind keeps the languages apart. How a take is measured is a second field, `measure_as`: one of the analysis's four tasks.
 - **German is set aside, not removed.** Its two takes stay known (`check_content.RETIRED_TAKES`), so their stored rows keep their words. It comes back when he reads German as he reads the other two.
-- **A check finished under the first content is not today's check.** The next recording starts a new check, with its own room and vowel. The five baseline days count only checks of the content a check has now.
+- **A check finished under the first content is not today's check.** The next recording starts a new check, with its own room and vowel. The German check takes no turn and counts toward no baseline.
 - The phone shows the takes the engine lists. It names no take and holds no list.
 
 ## 4. What this means for the takes already stored
@@ -56,7 +67,32 @@ A reading in a language that is still being learned measures the reading. Its pa
 
 ## 5. Open
 
-1. The owner's check of the new form on his iPhone: six takes, the two texts, that each take comes back "Recorded".
-2. His answers: French and English in every check, or one language per check; three sentences or two; when German comes back.
+1. The owner's check of the new form on his iPhone: four takes, the English text on the first day and the French text on the next, each take "Recorded".
+2. When German comes back, and whether the check should also measure pronunciation (section 6).
 3. The voice-to-room line (30 dB for "usable"). With the steady room figure an everyday voice stands well clear of it. Watch it over the five baseline days before changing anything.
 4. A tool that measures stored takes again with a newer analysis and stores the result beside the old row.
+
+## 6. Do the texts hold enough of each language?
+
+The owner asked: *"Do we have enough French and English pronouncations to measure the results accruatly ?"*
+
+**For what the check measures, yes.** The check measures the voice: how loud it is, its pitch, its clarity, its share of upper tones and the hoarseness index. Each one is an average over all the voiced sound of a reading. It does not measure how a single sound is pronounced.
+
+| | English text | French text |
+| --- | --- | --- |
+| Words | 81 | 86 |
+| A fluent reading | about 30 s | about 30 s |
+| Voice in it, against the 8 s a usable reading needs | about 18 to 20 s | about 18 to 20 s |
+| Sounds of the language that the text holds | all but four | all but two |
+| The sounds it lacks | the vowels of "time" and "boy", the "j" of "job", the "s" of "measure" | the vowel of "deux", the "gn" of "montagne" |
+| Sounds it holds only once | the "ch" of "which", the "sh" of "should", the "y" sound in "disputing" | the "ch" of "chacun", the "g" of "regardé", the "n" of "renoncé", the vowel of "fin" |
+
+(Counted by hand on the first three sentences, against the usual sound inventories: 41 sounds for English as spoken with every "r", 35 for French. The reading times are estimates at an ordinary reading pace.)
+
+Why the gaps do not harm these measures:
+
+- **The measures are averages.** A sound that is missing is also rare in the language. It would be a fraction of a second in half a minute of voice.
+- **The text is the same every time.** A measure of one voice against itself needs the same sounds each time more than it needs every sound once.
+- **Past a full reading, the noise is between days.** On the owner's earlier recordings a 3 s sample of speech was twice as unsteady as a full reading, and three windows of a vowel were no steadier than one. So a reading of half a minute is enough sound for one sitting, and after that accuracy comes from the number of check days. Five complete checks per language give his own normal range, and a later change counts as real only when it leaves that range (`services/voice/tracking_stats.py`).
+
+What the check cannot say: whether a single sound is pronounced well. That is a different measurement, with its own texts (each sound several times, in set places of a word) and its own analysis. It is not built.

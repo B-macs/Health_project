@@ -36,10 +36,18 @@ recordings from the phone the tap on Stop was the loudest thing in a reading
 by far. The kept sound is the whole take; the measures leave out the first
 and the last quarter second.
 
-A CHECK HAS ONE READING PAIR PER LANGUAGE (check_content.CHECK_LANGUAGES),
-and a take's kind carries its language. A take is MEASURED as one of the
-analysis's four tasks (the take's `measure_as`), and stored under its own
-kind, so takes grouped by kind never mix two languages.
+A CHECK READS ONE LANGUAGE, AND THE LANGUAGES TAKE TURNS (day_language; the
+owner, 2026-12-01: "One language per check and switch between each 1 day
+english then one day French"). A check is the room, the vowel and the reading
+pair of one language. The next day with a check reads the next language of
+check_content.CHECK_LANGUAGES. The turn moves on only after a COMPLETE check,
+so a check left unfinished is asked for again in the same language, and both
+languages get the same number of complete checks. A day keeps the language
+its check started reading, also for a second check on that day.
+
+A TAKE'S KIND CARRIES ITS LANGUAGE ("reading_fr"). A take is MEASURED as one
+of the analysis's four tasks (the take's `measure_as`), and stored under its
+own kind, so takes grouped by kind never mix two languages.
 
 A TAKE RECORDED AGAIN IS A NEW TAKE. A stored take with a note (limited) may
 be recorded again in the same check, under a new id. The NEWEST take of a
@@ -114,20 +122,64 @@ def _pitch_group(kind: str) -> str | None:
     return _PITCH_GROUP.get(take["measure_as"]) if take else None
 
 
+def _check_language(kinds: set[str]) -> str | None:
+    """The language a COMPLETE check read: it holds the room, the vowel and
+    both readings of one language. None while it is not complete. The first
+    content's German check is complete by the same rule."""
+    if not {content.KIND_ROOM, content.KIND_VOWEL} <= kinds:
+        return None
+    for language in content.READING_LANGUAGES:
+        if {content.reading_kind(language, carried=False), content.reading_kind(language, carried=True)} <= kinds:
+            return language
+    return None
+
+
 def _is_complete(kinds: set[str]) -> bool:
-    """A check is complete when it holds every take of one content version: the
-    one it was recorded under, whichever that was."""
-    return any(kinds >= set(wanted) for wanted in content.CHECKS.values())
+    return _check_language(kinds) is not None
 
 
-def _complete_days(rows: list[dict]) -> int:
-    """Days on which one check holds every take a check asks for NOW. A day
-    recorded under an older content does not count toward the owner's own
-    range: it read another text."""
-    by_check: dict[tuple[str, str], set[str]] = {}
+def _checks(rows: list[dict]) -> dict[tuple[str, str], list[dict]]:
+    """The stored takes by check: one check is one day's takes under one id."""
+    by_check: dict[tuple[str, str], list[dict]] = {}
     for row in rows:
-        by_check.setdefault((row["captured_on"], row["session_id"]), set()).add(row["kind"])
-    return len({day for (day, _), kinds in by_check.items() if kinds >= set(content.KINDS)})
+        by_check.setdefault((row["captured_on"], row["session_id"]), []).append(row)
+    return by_check
+
+
+def _complete_days(rows: list[dict], language: str) -> int:
+    """Days with a complete check in this language. Each language has its own
+    count: a French reading is compared with French readings only."""
+    return len({day for (day, _), takes in _checks(rows).items()
+                if _check_language({take["kind"] for take in takes}) == language})
+
+
+def day_language(rows: list[dict], today: date) -> str:
+    """The language today's check reads.
+
+    1. A day keeps the language its check started reading: when today's newest
+       check holds a reading in a language of the check, that is the day's.
+    2. Else the languages take turns by the last EARLIER day with a complete
+       check: today reads the language after that one. With no such day, the
+       first language of check_content.CHECK_LANGUAGES.
+
+    The turn does not follow the calendar. Three checks a week on Monday,
+    Wednesday and Friday read English, French, English, and the week after
+    French, English, French. A day without a check changes nothing, and
+    neither does a check that was left unfinished."""
+    turns = content.CHECK_LANGUAGES
+    todays = _takes_on(rows, today)
+    session_id = _latest_session(todays)
+    started = [r for r in todays if r["session_id"] == session_id and r["language"] in turns]
+    if started:
+        return max(started, key=lambda r: (r["stored_at"], r["take_id"]))["language"]
+    earlier = []
+    for (day, _), takes in _checks(rows).items():
+        language = _check_language({take["kind"] for take in takes})
+        if day < today.isoformat() and language in turns:
+            earlier.append((day, max(take["stored_at"] for take in takes), language))
+    if not earlier:
+        return turns[0]
+    return turns[(turns.index(max(earlier)[2]) + 1) % len(turns)]
 
 
 def _take_state(take: dict, stored: dict | None) -> dict:
@@ -151,22 +203,28 @@ def _take_state(take: dict, stored: dict | None) -> dict:
 def check_state(repo, today: date) -> dict:
     """What a voice check asks for, and where today's check stands.
 
+    The takes asked for are those of today's language (day_language).
     Today's check is the one today's newest stored take belongs to. Once it
-    holds every take of its content version it is finished, and the next
-    recording starts a new check (`session_id` is then None: the phone mints
-    one).
+    holds the room, the vowel and both readings of one language it is
+    finished, and the next recording starts a new check (`session_id` is then
+    None: the phone mints one).
 
-    A check finished under an OLDER content is finished too, but it is not
-    today's check in the form a check has now: the answer then shows every
-    take to record, and `done` is false. Its room and its vowel are not
-    carried into the next check, which records its own. A check that was
-    still open when the content changed goes on with the takes it has."""
+    A check finished in a language no check reads now (the first content's
+    German check) is finished too, but it is not today's check in the form a
+    check has now: the answer then shows every take to record, and `done` is
+    false. Its room and its vowel are not carried into the next check, which
+    records its own. A check that was still open when the content changed
+    goes on with the takes it has.
+
+    `baseline` counts the days of today's language only, and names it."""
     rows = repo.get_voice_takes()
     todays = _takes_on(rows, today)
     session_id = _latest_session(todays)
     stored = {r["kind"]: r for r in todays if r["session_id"] == session_id}
+    language = day_language(rows, today)
+    takes = content.takes_for(language)
     finished = _is_complete(set(stored))
-    done = finished and set(stored) >= set(content.KINDS)
+    done = finished and set(stored) >= {take["kind"] for take in takes}
     if finished and not done:
         stored = {}
     return {
@@ -174,8 +232,9 @@ def check_state(repo, today: date) -> dict:
         "session_id": None if finished else session_id,
         "done": done,
         "distance": content.DISTANCE,
-        "takes": [_take_state(take, stored.get(take["kind"])) for take in content.TAKES],
-        "baseline": {"days": _complete_days(rows), "needed": BASELINE_DAYS},
+        "takes": [_take_state(take, stored.get(take["kind"])) for take in takes],
+        "baseline": {"days": _complete_days(rows, language), "needed": BASELINE_DAYS,
+                     "language": content.READINGS[language]["name"]},
         "content_version": content.CONTENT_VERSION,
         "about_minutes": content.ABOUT_MINUTES,
     }

@@ -102,5 +102,5 @@ def test_the_default_batch_keeps_one_batch_small():
 
 
 def test_the_engine_refuses_a_take_much_longer_than_the_check_asks_for():
-    longest_asked = max(take["max_seconds"] for take in content.TAKES)
+    longest_asked = max(take["max_seconds"] for take in content.ALL_TAKES)
     assert longest_asked < audio.MAX_TAKE_SECONDS <= 1.5 * longest_asked

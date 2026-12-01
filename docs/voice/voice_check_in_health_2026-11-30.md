@@ -1,16 +1,16 @@
 # The voice check in Health: the recorder and the take's path, 2026-11-30
 
-The voice check is now part of the Health phone app. It records short takes (four when this note was written, six since 2026-12-01), sends each one to the engine at once, and stores the take's measures together with its sound. This note says what was built, what was measured on the way, what the owner must check on his phone, and what is still open.
+The voice check is now part of the Health phone app. It records four short takes, sends each one to the engine at once, and stores the take's measures together with its sound. This note says what was built, what was measured on the way, what the owner must check on his phone, and what is still open.
 
 Why it was built is in `voice_check_design_2026-11-30.md` (the review of the voice app's measurements). That note's section 6 lists what a recorder must do; this note is that recorder.
 
 **Status: live since 2026-12-01 (engine revision 66 (`health-engine-00066-ttr`, from c8608e8) and Worker f2210565); the owner's first check on the iPhone followed the same day.** The engine must not start with the table `voice_takes` registered while Supabase does not have it, so the owner pasted `scripts/migrate_2026-11-30_voice_takes.sql` into the Supabase SQL editor first.
 
-**What his first recordings showed and changed is in `voice_check_first_recordings_2026-12-01.md`:** the analysis is `voice_check_v2` (a tap or a rustle no longer decides what counts as voice or as the room, and a quiet voice is not refused), and the reading is French and English in place of German. Where this note says four takes or names the German text, read that note.
+**What his first recordings showed and changed is in `voice_check_first_recordings_2026-12-01.md`:** the analysis is `voice_check_v2` (a tap or a rustle no longer decides what counts as voice or as the room, and a quiet voice is not refused), and the reading is in English or in French, one language per check in turns, in place of German. Where this note names the German text, read that note.
 
 ## 1. What a voice check is
 
-The takes, in this order (`services/voice/check_content.py`). Since 2026-12-01 the two reading takes are recorded once in French and once in English, so a check has six takes:
+Four takes, in this order (`services/voice/check_content.py`). Since 2026-12-01 the two reading takes are in English on one check day and in French on the next:
 
 | Take | Length | What it gives |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ The takes, in this order (`services/voice/check_content.py`). Since 2026-12-01 t
 | The reading, everyday voice | 12 to 60 s | Level, speaking pitch, upper-tone share, clarity on voiced speech |
 | The same reading, carried voice | 12 to 60 s | The same measures when the voice has to carry; the difference between the two readings is the point |
 
-The reading is the first three sentences of the fable "The North Wind and the Sun": in French and in English since 2026-12-01, in German ("Nordwind und Sonne") before. The phone is held one hand span from the chin (thumb on the chin, little finger on the phone's bottom edge), so the distance is the same each time without a tape measure.
+The reading is the first three sentences of the fable "The North Wind and the Sun": in English or in French since 2026-12-01 (one language per check, in turns), in German ("Nordwind und Sonne") before. The phone is held one hand span from the chin (thumb on the chin, little finger on the phone's bottom edge), so the distance is the same each time without a tape measure.
 
 ## 2. The path of one take
 
@@ -61,7 +61,7 @@ These cannot be tested on the PC. The browser tests use Chromium's made-up micro
 2. The first takes come back **usable**, not "Recorded, with a note". A note that says the phone did not confirm its voice processing was off means iOS reported the setting differently from what the recorder expects; the stored take then holds the phone's own report (`capture.track_settings`), which says how to read it.
 3. No take says the phone lost part of it. If takes do, the recorder's worklet can post larger blocks (it posts each 128-sample block now).
 4. The hand-span distance works with the reading text on the same screen.
-5. A full check takes about 3 minutes with four takes, and about 5 minutes with six (since 2026-12-01).
+5. A full check of four takes takes about 3 minutes.
 
 Before any level is trusted across days: confirm there is no gain ramp in the first seconds of a take, and note which equalisation the plain audio unit still applies (design note, section 6).
 
