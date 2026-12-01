@@ -1281,8 +1281,11 @@ export const S = {
     tileStarted: (done: number, of: number) => `${done} of ${of} recorded today`,
     // The days with a complete check: five of them set the owner's own normal range, against
     // which a later change is judged (the engine's count, services/voice_session.py).
-    range: (days: number, needed: number) =>
-      days >= needed ? `Your own normal range is set (${days} days)` : `Day ${days} of ${needed} for your own normal range`,
+    // Each language of the check has its own count (the engine names today's language).
+    range: (days: number, needed: number, language?: string | null) => {
+      const line = days >= needed ? `your own normal range is set (${days} days)` : `day ${days} of ${needed} for your own normal range`
+      return language ? `${language}: ${line}` : line.charAt(0).toUpperCase() + line.slice(1)
+    },
     intro: 'Record in a quiet room with no headphones connected. Use the same room and the same time of day each time.',
     distance: 'Phone distance',
     recordingOf: (n: number, of: number) => `Recording ${n} of ${of}`,

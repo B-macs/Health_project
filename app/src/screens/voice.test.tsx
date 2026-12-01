@@ -54,7 +54,8 @@ describe('the voice check before a recording', () => {
 
   it('lists the recordings the engine asks for and where each stands', () => {
     const html = body({ local: usable(['room']) })
-    expect(KINDS).toEqual(['room', 'vowel', 'reading_fr', 'reading_carried_fr', 'reading_en', 'reading_carried_en'])
+    // A check reads one language; the mock's plan is the engine's for a first check: English.
+    expect(KINDS).toEqual(['room', 'vowel', 'reading_en', 'reading_carried_en'])
     expect((html.match(/<li /g) ?? []).length).toBe(KINDS.length)
     expect((html.match(/data-status="usable"/g) ?? []).length).toBe(1)
     expect((html.match(/data-status="to_record"/g) ?? []).length).toBe(KINDS.length - 1)
@@ -62,8 +63,8 @@ describe('the voice check before a recording', () => {
 
   it('shows every reading text in its own language', () => {
     const check = fx.voiceCheck(LOCAL, fx.newRun())
-    expect(check.takes.slice(2).map((t) => t.language)).toEqual(['fr', 'fr', 'en', 'en'])
-    for (const at of [2, 3, 4, 5]) {
+    expect(check.takes.slice(2).map((t) => t.language)).toEqual(['en', 'en'])
+    for (const at of [2, 3]) {
       const html = body({ local: usable(KINDS.slice(0, at)) })
       expect(html).toMatch(/data-testid="voice-text"/)
       expect(html).toContain(`lang="${check.takes[at].language}"`)
@@ -138,7 +139,7 @@ describe('the voice check after a recording', () => {
     expect(text(html)).toContain('The phone did not confirm that its voice processing was off')
     expect(html).toMatch(/data-testid="voice-keep"/)
     expect(html).toMatch(/data-testid="voice-again"/)
-    expect(body({ local })).toMatch(/data-testid="voice-take" data-kind="reading_fr"/)
+    expect(body({ local })).toMatch(/data-testid="voice-take" data-kind="reading_en"/)
   })
 
   it('says a recording is kept on the phone when it could not be sent, and never calls it recorded', () => {
@@ -208,7 +209,7 @@ describe('the news of a recording that was sent', () => {
     // Rejected: back on that recording, with the engine's reasons.
     expect(stepFor(answered(no), ready, 'vowel')).toEqual({ do: 'verdict', verdict: no, next: { at: 'verdict', verdict: no } })
     const html = body({
-      local: { ...usable(['room', 'reading_fr']), vowel: no }, phase: { at: 'verdict', verdict: no },
+      local: { ...usable(['room', 'reading_en']), vowel: no }, phase: { at: 'verdict', verdict: no },
     })
     expect(html).toMatch(/data-testid="voice-take" data-kind="vowel"/)
     expect(html).toMatch(/data-testid="voice-rejected"/)
@@ -251,7 +252,8 @@ describe('the voice check when every recording is recorded', () => {
     const html = body({ local: all })
     expect(html).toMatch(/data-testid="voice-done"/)
     expect(text(html)).toContain(S.voice.doneTitle)
-    expect(text(html)).toContain(S.voice.range(0, 5))
+    expect(text(html)).toContain(S.voice.range(0, 5, 'English'))
+    expect(text(html)).toContain('English: day 0 of 5 for your own normal range')
     expect(html).toMatch(/data-testid="voice-finish"/)
     expect(html).toMatch(/data-testid="voice-another"/)
     expect(html).not.toMatch(/data-testid="voice-record"/)
@@ -273,6 +275,10 @@ describe('the voice check when every recording is recorded', () => {
   it('counts the days as a range that is set once there are enough', () => {
     expect(S.voice.range(2, 5)).toBe('Day 2 of 5 for your own normal range')
     expect(S.voice.range(5, 5)).toBe('Your own normal range is set (5 days)')
+    // Each language has its own count, and the line names the language.
+    expect(S.voice.range(2, 5, 'French')).toBe('French: day 2 of 5 for your own normal range')
+    expect(S.voice.range(5, 5, 'English')).toBe('English: your own normal range is set (5 days)')
+    expect(S.voice.range(1, 5, null)).toBe('Day 1 of 5 for your own normal range')
   })
 })
 
@@ -280,7 +286,7 @@ describe('the voice tile', () => {
   it('says what the check is, how far today’s is, or that it is done', () => {
     const run = fx.newRun()
     expect(tileLine(undefined)).toBe(S.voice.tileOpen)
-    expect(tileLine(fx.voiceCheck(LOCAL, run))).toBe(S.voice.tileOpenWith(6, 5))
+    expect(tileLine(fx.voiceCheck(LOCAL, run))).toBe(S.voice.tileOpenWith(4, 3))
     expect(S.voice.tileOpenWith(6, 5)).toBe('6 short recordings, about 5 minutes')
     // An answer kept from before the engine sent the length: the line without numbers.
     expect(tileLine({ ...fx.voiceCheck(LOCAL, run), about_minutes: undefined as unknown as number })).toBe(S.voice.tileOpen)

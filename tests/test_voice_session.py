@@ -10,6 +10,7 @@ from __future__ import annotations
 
 import ast
 import re
+from datetime import date
 from pathlib import Path
 
 import pytest
@@ -30,7 +31,7 @@ def test_every_take_is_measured_as_a_task_the_analysis_knows():
     assert (content.TASK_ROOM, content.TASK_VOWEL, content.TASK_READING, content.TASK_READING_CARRIED) == (
         vc.KIND_ROOM, vc.KIND_VOWEL, vc.KIND_READING, vc.KIND_READING_CARRIED)
     assert (content.KIND_ROOM, content.KIND_VOWEL) == (vc.KIND_ROOM, vc.KIND_VOWEL)
-    for take in (*content.TAKES, *content.RETIRED_TAKES):
+    for take in content.ALL_TAKES:
         assert take["measure_as"] in vc.TAKE_KINDS, take["kind"]
 
 
@@ -65,7 +66,7 @@ def test_nothing_read_at_engine_start_imports_praat(module):
 # ── the takes ───────────────────────────────────────────────────────────────
 
 def test_every_take_has_its_words_and_a_length_the_quality_check_can_pass():
-    for take in content.TAKES:
+    for take in content.ALL_TAKES:
         assert take["title"] and take["position"] and take["task"]
         assert 0 < take["min_seconds"] <= take["max_seconds"]
         if take["kind"] != content.KIND_ROOM:
@@ -75,12 +76,12 @@ def test_every_take_has_its_words_and_a_length_the_quality_check_can_pass():
 
 
 def test_the_room_take_stops_itself_and_the_others_are_stopped_by_hand():
-    by_kind = {t["kind"]: t for t in content.TAKES}
-    assert by_kind["room"]["stops_itself"] and by_kind["room"]["min_seconds"] == by_kind["room"]["max_seconds"]
-    assert not any(take["stops_itself"] for take in content.TAKES if take["kind"] != "room")
+    room = content.ROOM_TAKE
+    assert room["stops_itself"] and room["min_seconds"] == room["max_seconds"]
+    assert not any(take["stops_itself"] for take in content.ALL_TAKES if take["kind"] != "room")
 
 
-@pytest.mark.parametrize("language", [*content.CHECK_LANGUAGES, *content.RETIRED_LANGUAGES])
+@pytest.mark.parametrize("language", content.READING_LANGUAGES)
 def test_both_readings_of_a_language_read_the_same_text(language):
     """The carried reading is compared with the everyday one; another text
     would be another task."""
@@ -96,12 +97,16 @@ def test_both_readings_of_a_language_read_the_same_text(language):
     assert len(reading["text"].split()) >= 55
 
 
-def test_a_check_reads_french_then_english_and_german_is_set_aside():
+def test_a_check_reads_one_language_and_german_is_set_aside():
     """The owner, 2026-12-01: French is where the issue is, he speaks French
-    and English fluently and is still learning German."""
-    assert content.KINDS == ("room", "vowel", "reading_fr", "reading_carried_fr",
-                             "reading_en", "reading_carried_en")
-    assert [t["language"] for t in content.TAKES] == [None, None, "fr", "fr", "en", "en"]
+    and English fluently and is still learning German; then: "One language
+    per check and switch between each 1 day english then one day French"."""
+    assert content.CHECK_LANGUAGES == ("en", "fr") and content.RETIRED_LANGUAGES == ("de",)
+    assert content.kinds_for("en") == ("room", "vowel", "reading_en", "reading_carried_en")
+    assert content.kinds_for("fr") == ("room", "vowel", "reading_fr", "reading_carried_fr")
+    assert [t["language"] for t in content.takes_for("fr")] == [None, None, "fr", "fr"]
+    assert content.takes_for("en")[:2] == content.takes_for("fr")[:2] == (content.ROOM_TAKE, content.VOWEL_TAKE)
+    assert content.ABOUT_MINUTES == 3
     assert tuple(t["kind"] for t in content.RETIRED_TAKES) == ("reading", "reading_carried")
     assert {t["language"] for t in content.RETIRED_TAKES} == {"de"}
     assert content.take_for("reading")["reading_id"] == "de_nordwind_und_sonne_three_sentences_v1"
@@ -111,7 +116,7 @@ def test_a_check_reads_french_then_english_and_german_is_set_aside():
 def test_a_kind_names_one_take_in_one_language():
     """Takes are compared by their kind. Two languages under one kind would be
     two voices in one series."""
-    every = (*content.TAKES, *content.RETIRED_TAKES)
+    every = content.ALL_TAKES
     kinds = [take["kind"] for take in every]
     assert len(kinds) == len(set(kinds))
     for take in every:
@@ -129,12 +134,14 @@ def test_every_language_reads_the_same_part_of_the_same_fable():
     assert "Nordwind und Sonne" in content.READINGS["de"]["text"]
 
 
-def test_a_check_is_complete_by_the_content_it_was_recorded_under():
-    assert vs._is_complete({"room", "vowel", "reading", "reading_carried"})
-    assert vs._is_complete(set(content.KINDS))
-    assert not vs._is_complete({"room", "vowel", "reading_fr", "reading_carried_fr"})
-    assert not vs._is_complete({"room", "vowel", "reading", "reading_carried_fr"})
-    assert content.CHECKS[content.CONTENT_VERSION] == content.KINDS
+def test_a_check_is_complete_with_the_room_the_vowel_and_both_readings_of_one_language():
+    assert vs._check_language(set(content.kinds_for("en"))) == "en"
+    assert vs._check_language(set(content.kinds_for("fr"))) == "fr"
+    assert vs._check_language({"room", "vowel", "reading", "reading_carried"}) == "de", "the first content's check"
+    for missing in ({"room", "vowel", "reading_fr"}, {"room", "reading_fr", "reading_carried_fr"},
+                    {"vowel", "reading_en", "reading_carried_en"}, {"room", "vowel", "reading_en", "reading_carried_fr"},
+                    {"room", "vowel", "reading", "reading_carried_fr"}, set()):
+        assert vs._check_language(missing) is None and not vs._is_complete(missing), missing
 
 
 def test_every_reading_shares_one_usual_speaking_pitch_and_the_vowel_has_its_own():
@@ -147,15 +154,15 @@ def test_every_reading_shares_one_usual_speaking_pitch_and_the_vowel_has_its_own
 def test_the_vowel_is_not_a_longest_possible_vowel():
     """A maximum-duration task ends at low lung volume. The words must say to
     stop before the air runs out, and the take ends by itself after 8 s."""
-    vowel = next(t for t in content.TAKES if t["kind"] == "vowel")
+    vowel = content.VOWEL_TAKE
     assert "before you run out of air" in vowel["task"] and vowel["max_seconds"] <= 8
 
 
 def test_the_carried_reading_does_not_coach_the_voice():
     """The check measures what the voice does when it carries. A cue about
     pitch or consonants in the instruction would be measured as the voice."""
-    carried = [t for t in (*content.TAKES, *content.RETIRED_TAKES) if t["measure_as"] == content.TASK_READING_CARRIED]
-    assert len(carried) == len(content.CHECK_LANGUAGES) + len(content.RETIRED_LANGUAGES)
+    carried = [t for t in content.ALL_TAKES if t["measure_as"] == content.TASK_READING_CARRIED]
+    assert len(carried) == len(content.READING_LANGUAGES)
     for take in carried:
         task = take["task"].lower()
         assert "do not shout" in task and "stop if your throat hurts" in task
@@ -164,11 +171,89 @@ def test_the_carried_reading_does_not_coach_the_voice():
 
 def test_each_take_says_the_body_position_and_the_words_do_not_hedge():
     hedges = re.compile(r"\b(maybe|perhaps|if you like|if you want|try to|it does not matter|either way)\b", re.I)
-    for take in content.TAKES:
+    for take in content.ALL_TAKES:
         assert re.search(r"\b(sit|stand)\b", take["position"], re.I), take["kind"]
         assert not hedges.search(take["position"] + " " + take["task"]), take["kind"]
     assert not hedges.search(content.DISTANCE)
     assert "thumb on your chin" in content.DISTANCE
+
+
+# ── whose turn it is ────────────────────────────────────────────────────────
+
+def _rows(*checks: tuple[str, str, str, tuple[str, ...]]) -> list[dict]:
+    """Stored takes for (day, check id, clock, kinds): made-up rows with the
+    fields the turn rule reads."""
+    rows = []
+    for day, session, clock, kinds in checks:
+        for n, kind in enumerate(kinds):
+            take = content.take_for(kind)
+            rows.append({"captured_on": day, "session_id": session, "kind": kind, "language": take["language"],
+                         "stored_at": f"{day}T{clock}:{n:02d}+00:00", "take_id": f"{session}-{kind}"})
+    return rows
+
+
+EN, FR = content.kinds_for("en"), content.kinds_for("fr")
+GERMAN = ("room", "vowel", "reading", "reading_carried")
+
+
+def test_the_first_check_reads_english():
+    """The owner: "1 day english then one day French". English is first."""
+    assert vs.day_language([], date(2026, 12, 2)) == "en"
+
+
+def test_the_languages_take_turns_from_one_check_day_to_the_next():
+    rows = _rows(("2026-12-02", "a", "08:00", EN))
+    assert vs.day_language(rows, date(2026, 12, 3)) == "fr"
+    rows += _rows(("2026-12-03", "b", "08:00", FR))
+    assert vs.day_language(rows, date(2026, 12, 4)) == "en"
+    rows += _rows(("2026-12-04", "c", "08:00", EN))
+    assert vs.day_language(rows, date(2026, 12, 5)) == "fr"
+
+
+def test_the_turn_follows_the_checks_and_not_the_calendar():
+    """Monday, Wednesday, Friday: English, French, English. A rule on the
+    calendar day would read one language on all three."""
+    rows = _rows(("2026-12-07", "a", "08:00", EN))
+    assert vs.day_language(rows, date(2026, 12, 8)) == vs.day_language(rows, date(2026, 12, 9)) == "fr"
+    rows += _rows(("2026-12-09", "b", "08:00", FR))
+    assert vs.day_language(rows, date(2026, 12, 11)) == "en"
+    assert vs.day_language(rows, date(2027, 1, 20)) == "en", "weeks later it is still English's turn"
+
+
+def test_a_check_left_unfinished_does_not_use_up_the_turn():
+    rows = _rows(("2026-12-02", "a", "08:00", EN), ("2026-12-03", "b", "08:00", ("room", "vowel", "reading_fr")))
+    assert vs.day_language(rows, date(2026, 12, 4)) == "fr"
+
+
+def test_a_day_keeps_the_language_its_check_started_reading():
+    """Also for a second check on that day, and whatever earlier days say."""
+    earlier = _rows(("2026-12-02", "a", "08:00", EN))
+    today = date(2026, 12, 3)
+    assert vs.day_language(earlier, today) == "fr"
+    started = earlier + _rows(("2026-12-03", "b", "08:00", ("room", "vowel", "reading_fr")))
+    assert vs.day_language(started, today) == "fr"
+    finished = earlier + _rows(("2026-12-03", "b", "08:00", FR))
+    assert vs.day_language(finished, today) == "fr"
+    second = finished + _rows(("2026-12-03", "c", "19:00", ("room",)))
+    assert vs.day_language(second, today) == "fr", "a second check on the day, before its first reading"
+    assert vs.day_language(finished, date(2026, 12, 4)) == "en"
+
+
+def test_the_german_check_of_the_first_content_takes_no_turn():
+    rows = _rows(("2026-12-01", "a", "10:00", GERMAN))
+    assert vs.day_language(rows, date(2026, 12, 1)) == "en", "the same day, after the German check"
+    assert vs.day_language(rows, date(2026, 12, 2)) == "en"
+    rows += _rows(("2026-12-02", "b", "08:00", EN))
+    assert vs.day_language(rows, date(2026, 12, 3)) == "fr"
+
+
+def test_each_language_counts_its_own_days():
+    rows = _rows(("2026-12-01", "g", "10:00", GERMAN), ("2026-12-02", "a", "08:00", EN),
+                 ("2026-12-03", "b", "08:00", FR), ("2026-12-04", "c", "08:00", EN),
+                 ("2026-12-04", "d", "19:00", EN), ("2026-12-05", "e", "08:00", ("room", "vowel", "reading_fr")))
+    assert vs._complete_days(rows, "en") == 2, "two checks on one day are one day"
+    assert vs._complete_days(rows, "fr") == 1, "an unfinished check is no day"
+    assert vs._complete_days(rows, "de") == 1
 
 
 # ── the recorder's own report ───────────────────────────────────────────────

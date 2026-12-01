@@ -9242,11 +9242,22 @@
         "type": "object"
       },
       "VoiceBaseline": {
-        "description": "Days with a complete check, against the days the owner's own noise band needs.",
+        "description": "Days with a complete check in today's language, against the days the\nowner's own noise band needs. Each language has its own count.",
         "properties": {
           "days": {
             "title": "Days",
             "type": "integer"
+          },
+          "language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Language"
           },
           "needed": {
             "title": "Needed",

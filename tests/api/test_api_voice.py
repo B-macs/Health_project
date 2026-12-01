@@ -7,8 +7,9 @@ voices only (tests/voice_synth.py); no network.
 What it pins:
 
 - GET /api/voice/check asks for the takes in order, with their words (the
-  room, the vowel and a reading pair in French and in English), and says
-  where today's check stands;
+  room, the vowel and the reading pair of ONE language), and says where
+  today's check stands; English and French take turns from one check day
+  to the next, and each language counts its own baseline days;
 - a take that passes is stored once, with its sound kept lossless BEFORE its
   row, and a take sent twice is one take;
 - a rejected take stores nothing and says why;
@@ -139,19 +140,17 @@ def env(tmp_path, monkeypatch):
 
 def test_a_check_asks_for_its_takes_in_order_with_their_words(env):
     body = env.check()
-    assert [t["kind"] for t in body["takes"]] == [
-        "room", "vowel", "reading_fr", "reading_carried_fr", "reading_en", "reading_carried_en"]
-    assert body["about_minutes"] == content.ABOUT_MINUTES
+    assert [t["kind"] for t in body["takes"]] == ["room", "vowel", "reading_en", "reading_carried_en"]
+    assert body["about_minutes"] == content.ABOUT_MINUTES == 3
     assert all(t["status"] == "to_record" and t["take_id"] is None for t in body["takes"])
     assert body["session_id"] is None and body["done"] is False
-    assert body["baseline"] == {"days": 0, "needed": vs.BASELINE_DAYS}
+    assert body["baseline"] == {"days": 0, "needed": vs.BASELINE_DAYS, "language": "English"}
     assert body["distance"] == content.DISTANCE and body["content_version"] == content.CONTENT_VERSION
-    room, vowel, french, french_carried, english, english_carried = body["takes"]
+    room, vowel, english, english_carried = body["takes"]
     assert room["stops_itself"] and room["text"] is None
-    assert french["text"] == french_carried["text"] == content.READINGS["fr"]["text"] and french["language"] == "fr"
     assert english["text"] == english_carried["text"] == content.READINGS["en"]["text"] and english["language"] == "en"
-    assert french["title"] == "French, everyday voice" and english_carried["title"] == "English, carried voice"
-    assert french["min_seconds"] >= 12 and vowel["max_seconds"] <= 8
+    assert english["title"] == "English, everyday voice" and english_carried["title"] == "English, carried voice"
+    assert english["min_seconds"] >= 12 and vowel["max_seconds"] <= 8
 
 
 def test_the_check_needs_the_phones_day(env):
@@ -289,20 +288,20 @@ def test_a_take_recorded_again_is_the_checks_take_from_then_on(env, takes):
 
 
 def test_a_complete_check_is_done_and_counts_one_day(env, takes):
-    for kind in content.KINDS:
+    for kind in content.kinds_for("en"):
         assert env.take(kind, takes[kind]).json()["status"] == "usable", kind
     body = env.check()
     assert body["done"] and body["session_id"] is None
-    assert [t["status"] for t in body["takes"]] == ["usable"] * 6
-    assert body["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS}
-    assert len(env.rows()) == 6 and len(env.kept) == 6
+    assert [t["status"] for t in body["takes"]] == ["usable"] * 4
+    assert body["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS, "language": "English"}
+    assert len(env.rows()) == 4 and len(env.kept) == 4
     by_kind = {r["kind"]: r for r in env.rows()}
-    french = json.loads(by_kind["reading_fr"]["record"])
-    assert french["measures"]["noise_source"] == "room_take"
-    assert (french["kind"], french["measured_as"], french["language"]) == ("reading_fr", "reading", "fr")
-    assert french["source"]["reading_id"] == content.READINGS["fr"]["reading_id"]
-    assert french["source"]["content_version"] == content.CONTENT_VERSION
-    assert by_kind["reading_fr"]["language"] == "fr" and by_kind["reading_carried_en"]["language"] == "en"
+    english = json.loads(by_kind["reading_en"]["record"])
+    assert english["measures"]["noise_source"] == "room_take"
+    assert (english["kind"], english["measured_as"], english["language"]) == ("reading_en", "reading", "en")
+    assert english["source"]["reading_id"] == content.READINGS["en"]["reading_id"]
+    assert english["source"]["content_version"] == content.CONTENT_VERSION
+    assert by_kind["reading_en"]["language"] == by_kind["reading_carried_en"]["language"] == "en"
     assert json.loads(by_kind["reading_carried_en"]["record"])["measured_as"] == "reading_carried"
     assert by_kind["reading_en"]["audio_object"].endswith("-reading_en.flac")
 
@@ -312,7 +311,7 @@ def test_a_check_in_progress_keeps_its_id_and_shows_what_is_recorded(env, takes)
     limited = env.take("vowel", takes["vowel"], capture={}).json()
     body = env.check()
     assert body["session_id"] == SESSION and not body["done"]
-    assert [t["status"] for t in body["takes"]] == ["usable", "limited"] + ["to_record"] * 4
+    assert [t["status"] for t in body["takes"]] == ["usable", "limited", "to_record", "to_record"]
     assert body["takes"][1]["warnings"] == limited["warnings"] and body["takes"][1]["take_id"] == limited["take_id"]
     assert body["baseline"]["days"] == 0
 
@@ -334,7 +333,7 @@ def test_a_later_take_is_tracked_in_the_owners_own_pitch_range(env, takes):
 
 
 def test_a_voice_check_is_never_a_training_session(env, takes):
-    for kind in content.KINDS:
+    for kind in content.kinds_for("en"):
         env.take(kind, takes[kind])
     assert env.repo.get_logged_session_dates(TODAY - timedelta(days=7), TODAY + timedelta(days=1)) == set()
     assert env.store.select_all("training_sessions") == [] and env.store.select_all("training_exercises") == []
@@ -357,12 +356,15 @@ def test_a_check_finished_under_the_first_content_is_not_todays_check(env, takes
     """The owner's check of 2026-12-01 held the room, the vowel and the two
     German readings. It is finished, and it is not a check in the form a
     check has now: the next recording starts a new one, with its own room."""
-    for kind in content.CHECKS["voice_check_content_v1"]:
+    for kind in ("room", "vowel", "reading", "reading_carried"):
         assert env.take(kind, takes[kind]).json()["stored"], kind
     body = env.check()
     assert body["done"] is False and body["session_id"] is None
-    assert [t["status"] for t in body["takes"]] == ["to_record"] * 6
+    assert [t["kind"] for t in body["takes"]] == list(content.kinds_for("en")), "German takes no turn"
+    assert [t["status"] for t in body["takes"]] == ["to_record"] * 4
     assert body["baseline"]["days"] == 0, "a day of another text does not count toward the owner's range"
+    tomorrow = env.check(local=TODAY + timedelta(days=1))
+    assert [t["kind"] for t in tomorrow["takes"]] == list(content.kinds_for("en"))
 
 
 def test_a_check_still_open_when_the_content_changed_goes_on_with_its_takes(env, takes):
@@ -371,7 +373,7 @@ def test_a_check_still_open_when_the_content_changed_goes_on_with_its_takes(env,
     env.take("reading", takes["reading"])
     body = env.check()
     assert body["session_id"] == SESSION and not body["done"]
-    assert [t["status"] for t in body["takes"]] == ["usable", "usable"] + ["to_record"] * 4
+    assert [t["status"] for t in body["takes"]] == ["usable", "usable", "to_record", "to_record"]
 
 
 def test_a_french_and_an_english_reading_are_never_one_series(env, takes):
@@ -380,6 +382,56 @@ def test_a_french_and_an_english_reading_are_never_one_series(env, takes):
     env.take("reading_fr", takes["reading_fr"])
     env.take("reading_en", takes["reading_en"])
     assert sorted((r["kind"], r["language"]) for r in env.rows()) == [("reading_en", "en"), ("reading_fr", "fr")]
+
+
+# ── one language per check, in turns ────────────────────────────────────────
+
+def _whole_check(env, takes, language: str, day: date, session: str) -> None:
+    for kind in content.kinds_for(language):
+        answer = env.take(kind, takes[kind], take_id=f"take-{kind}-{day.isoformat()}-{session[-1]}", session=session, local=day)
+        assert answer.json()["status"] == "usable", (kind, answer.text)
+
+
+def test_english_and_french_take_turns_from_one_check_day_to_the_next(env, takes):
+    """The owner, 2026-12-01: "One language per check and switch between each
+    1 day english then one day French." Each language counts its own days."""
+    day1, day2, day4 = TODAY, TODAY + timedelta(days=1), TODAY + timedelta(days=3)
+    first = env.check(local=day1)
+    assert [t["language"] for t in first["takes"]] == [None, None, "en", "en"]
+    _whole_check(env, takes, "en", day1, "01JDVOICECHECK0000000000A")
+    done = env.check(local=day1)
+    assert done["done"] and done["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS, "language": "English"}
+
+    second = env.check(local=day2)
+    assert [t["kind"] for t in second["takes"]] == list(content.kinds_for("fr"))
+    assert second["takes"][2]["text"] == content.READINGS["fr"]["text"] and second["takes"][2]["title"] == "French, everyday voice"
+    assert second["baseline"] == {"days": 0, "needed": vs.BASELINE_DAYS, "language": "French"}
+    assert not second["done"] and second["session_id"] is None
+    _whole_check(env, takes, "fr", day2, "01JDVOICECHECK0000000000B")
+    assert env.check(local=day2)["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS, "language": "French"}
+
+    # A day without a check changes nothing: after French it is English's turn.
+    third = env.check(local=day4)
+    assert [t["kind"] for t in third["takes"]] == list(content.kinds_for("en"))
+    assert third["baseline"] == {"days": 1, "needed": vs.BASELINE_DAYS, "language": "English"}
+
+
+def test_a_check_left_unfinished_is_asked_for_again_in_the_same_language(env, takes):
+    day1, day2 = TODAY, TODAY + timedelta(days=1)
+    for kind in ("room", "vowel", "reading_en"):
+        env.take(kind, takes[kind], local=day1)
+    tomorrow = env.check(local=day2)
+    assert [t["kind"] for t in tomorrow["takes"]] == list(content.kinds_for("en"))
+    assert tomorrow["baseline"]["days"] == 0 and tomorrow["session_id"] is None
+
+
+def test_a_second_check_on_a_day_reads_the_days_language(env, takes):
+    _whole_check(env, takes, "en", TODAY, "01JDVOICECHECK0000000000A")
+    env.take("room", takes["room"], take_id="take-room-second", session="01JDVOICECHECK0000000000C")
+    body = env.check()
+    assert body["session_id"] == "01JDVOICECHECK0000000000C" and not body["done"]
+    assert [t["kind"] for t in body["takes"]] == list(content.kinds_for("en"))
+    assert [t["status"] for t in body["takes"]] == ["usable", "to_record", "to_record", "to_record"]
 
 
 # ── the taps at the ends of a take ──────────────────────────────────────────

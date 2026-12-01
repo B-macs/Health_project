@@ -351,7 +351,7 @@ export function voiceCheck(local: string, run: WeekRun): Schemas['VoiceCheckOut'
   const done = takes.every((take) => take.status !== 'to_record')
   return {
     ...base, date: local, takes, done, session_id: done ? null : run.voice.session,
-    baseline: { days: done ? 1 : 0, needed: base.baseline.needed },
+    baseline: { ...base.baseline, days: done ? 1 : 0 },
   }
 }
 

@@ -3,10 +3,12 @@
 // The owner, on moving the voice app into Health: "within training it would be another tile
 // to be performed similarly like Tendon training", and, on what comes first: "how to improve
 // the stats and the input data". So this page is the input: short recordings (the room, a held
-// "aah", then for each language a reading in the everyday voice and the same reading in a
-// carried voice), each sent to the engine the moment it ends. Which recordings a check has
-// is the engine's list: French and English readings since 2026-12-01 ("French is where the
-// issue is"), German before. The page shows the list it is given and names no recording.
+// "aah", then a reading in the everyday voice and the same reading in a carried voice), each
+// sent to the engine the moment it ends. Which recordings a check has is the engine's list:
+// since 2026-12-01 the reading is in English or in French, one language per check and the
+// other one on the next check day ("French is where the issue is"; "One language per check
+// and switch between each"); German before. The page shows the list it is given and names
+// no recording.
 //
 // - What a check asks for, the words of each recording and where today's check stands are
 //   the engine's (GET /api/voice/check). The phone holds no rule about a recording: the
@@ -114,7 +116,7 @@ export function VoiceTile() {
     <button className="card tile tile--button tile--wide" data-testid="tile-voice" onClick={() => go('/training/voice')}>
       <span className="eyebrow">{S.voice.title}</span>
       <span className="tile__line">{tileLine(check)}</span>
-      {check && <span className="caption">{S.voice.range(check.baseline.days, check.baseline.needed)}</span>}
+      {check && <span className="caption">{S.voice.range(check.baseline.days, check.baseline.needed, check.baseline.language)}</span>}
     </button>
   )
 }
@@ -238,7 +240,7 @@ export function VoiceCheckBody(p: VoiceBodyProps) {
         <section className="card group">
           <h3 className="voice__title">{waiting > 0 ? S.voice.doneWaitingTitle : S.voice.doneTitle}</h3>
           <p className="caption" data-testid="voice-done-line">{waiting > 0 ? S.voice.doneWaiting(waiting) : S.voice.doneLine}</p>
-          <p className="note">{S.voice.range(check.baseline.days, check.baseline.needed)}</p>
+          <p className="note">{S.voice.range(check.baseline.days, check.baseline.needed, check.baseline.language)}</p>
         </section>
         <TakeList check={check} local={local} />
         <div className="pair">

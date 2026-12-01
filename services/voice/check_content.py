@@ -11,7 +11,7 @@ WHY THESE TAKES (docs/voice/voice_check_design_2026-11-30.md).
                    at once that the phone is processing the sound.
   vowel            A held "aah": pitch, clarity, upper tones and how far the
                    lowest tone dominates, on steady voice.
-  a reading        Speech in the everyday voice, once per language of the
+  a reading        Speech in the everyday voice, in the language of the
                    check. 20 seconds or more: a 3 s sample moved the
                    hoarseness index twice as much between sessions as voiced
                    speech of a full reading.
@@ -27,9 +27,20 @@ sense to do them first"). A reading in a language that is still being learned
 measures the reading: its pauses, its restarts and a held-back voice belong
 to the language, not to the voice. His first German readings ran far over the
 time a fluent reader takes. So a check reads the same fable in French, where
-he says the issue is, and then in English. German comes back when he reads it
-as he reads the other two. Its two takes stay known (RETIRED_TAKES), so their
+he says the issue is, or in English. German comes back when he reads it as he
+reads the other two. Its two takes stay known (RETIRED_TAKES), so their
 stored rows keep their meaning and a recording of them is still taken in.
+
+ONE LANGUAGE PER CHECK, IN TURNS (the owner, the same day, asked whether both
+languages go into every check: "One language per check and switch between
+each 1 day english then one day French"; and of the length: "3 senteces is
+ok"). A check is four takes again: the room, the vowel and the reading pair
+of ONE language. Which language a day reads is decided in
+services/voice_session.py (day_language): the one whose turn it is after the
+last day with a complete check, English first. What it costs: each language
+has a check every second check day, so its five baseline days take ten check
+days; and French is compared with English across days, never inside one
+check, so that comparison needs the middle of several checks of each.
 
 A LANGUAGE IS NEVER POOLED WITH ANOTHER. A voice sits differently in each
 language, so a French reading is compared with French readings only. The
@@ -77,11 +88,14 @@ TASKS = (TASK_ROOM, TASK_VOWEL, TASK_READING, TASK_READING_CARRIED)
 KIND_ROOM = "room"
 KIND_VOWEL = "vowel"
 
-CONTENT_VERSION = "voice_check_content_v2"
-"""Bump when a take's task changes (its text, its length, its distance rule):
-takes recorded under two versions answer two different tasks.
+CONTENT_VERSION = "voice_check_content_v3"
+"""Bump when a take's task changes (its text, its length, its distance rule),
+or what a check holds: takes recorded under two versions answer two different
+tasks.
 
-v2 (2026-12-01): a French and an English reading in place of the German one."""
+v2 (2026-12-01): a French and an English reading in place of the German one,
+both in every check. No take was ever recorded under v2.
+v3 (the same day): one language per check, English and French in turns."""
 
 READINGS: dict[str, dict] = {
     "fr": {
@@ -128,10 +142,10 @@ in the wording phonetics uses as its standard passage ("La bise et le
 soleil", "Nordwind und Sonne"). The voice app read only the opening clause of
 the German text (about 6 s, 4 to 6 s of voice)."""
 
-CHECK_LANGUAGES = ("fr", "en")
-"""The readings of a check, in this order. French first: it is where the owner
-says the issue is. The order is fixed, so each language is always read at the
-same point of a check."""
+CHECK_LANGUAGES = ("en", "fr")
+"""The languages a check reads, in the order of their turns: one language per
+check, and the next day with a check reads the next one ("1 day english then
+one day French"). services/voice_session.day_language takes the turns."""
 RETIRED_LANGUAGES = ("de",)
 """Read by the first check (content v1) and set aside on 2026-12-01; see the
 module's note. Not removed: German comes back when he reads it fluently."""
@@ -143,8 +157,8 @@ DISTANCE = (
 )
 DISTANCE_RULE = "one_hand_span_chin_to_phone"
 
-ABOUT_MINUTES = 5
-"""What a whole check takes, for the tile's line: about two minutes of
+ABOUT_MINUTES = 3
+"""What a whole check takes, for the tile's line: a little over a minute of
 recording and the time to read each instruction."""
 
 
@@ -180,55 +194,60 @@ def _reading_takes(language: str) -> tuple[dict, dict]:
     )
 
 
-TAKES: tuple[dict, ...] = (
-    {
-        "kind": KIND_ROOM,
-        "measure_as": TASK_ROOM,
-        "title": "The room",
-        "position": "Sit or stand where you will record, with the phone at its distance.",
-        "task": "Stay silent until the recording stops.",
-        "text": None,
-        "language": None,
-        "reading_id": None,
-        "min_seconds": 3.0,
-        "max_seconds": 3.0,
-        "stops_itself": True,
-    },
-    {
-        "kind": KIND_VOWEL,
-        "measure_as": TASK_VOWEL,
-        "title": "A held \"aah\"",
-        "position": "Sit or stand upright, with the phone at its distance.",
-        "task": ("Breathe in. Say \"aah\" at your everyday pitch and loudness for about 5 seconds. "
-                 "Stop before you run out of air."),
-        "text": None,
-        "language": None,
-        "reading_id": None,
-        "min_seconds": 3.5,
-        "max_seconds": 8.0,
-        "stops_itself": False,
-    },
-    *(take for language in CHECK_LANGUAGES for take in _reading_takes(language)),
-)
-"""The takes of a check, in the order they are recorded."""
+ROOM_TAKE: dict = {
+    "kind": KIND_ROOM,
+    "measure_as": TASK_ROOM,
+    "title": "The room",
+    "position": "Sit or stand where you will record, with the phone at its distance.",
+    "task": "Stay silent until the recording stops.",
+    "text": None,
+    "language": None,
+    "reading_id": None,
+    "min_seconds": 3.0,
+    "max_seconds": 3.0,
+    "stops_itself": True,
+}
+VOWEL_TAKE: dict = {
+    "kind": KIND_VOWEL,
+    "measure_as": TASK_VOWEL,
+    "title": "A held \"aah\"",
+    "position": "Sit or stand upright, with the phone at its distance.",
+    "task": ("Breathe in. Say \"aah\" at your everyday pitch and loudness for about 5 seconds. "
+             "Stop before you run out of air."),
+    "text": None,
+    "language": None,
+    "reading_id": None,
+    "min_seconds": 3.5,
+    "max_seconds": 8.0,
+    "stops_itself": False,
+}
+
+READING_LANGUAGES = (*CHECK_LANGUAGES, *RETIRED_LANGUAGES)
+"""Every language a reading take exists in: those a check reads now, then
+those set aside."""
+_READING_TAKES = {language: _reading_takes(language) for language in READING_LANGUAGES}
 
 RETIRED_TAKES: tuple[dict, ...] = tuple(
-    take for language in RETIRED_LANGUAGES for take in _reading_takes(language))
+    take for language in RETIRED_LANGUAGES for take in _READING_TAKES[language])
 """Takes no check asks for now. Still known: a stored row of one keeps its
 words, and a recording of one that reaches the engine late is taken in."""
 
-KINDS = tuple(take["kind"] for take in TAKES)
+ALL_TAKES: tuple[dict, ...] = (
+    ROOM_TAKE, VOWEL_TAKE, *(take for language in READING_LANGUAGES for take in _READING_TAKES[language]))
+"""Every take the engine knows, in a check now or set aside."""
 
-CHECKS: dict[str, tuple[str, ...]] = {
-    "voice_check_content_v1": (KIND_ROOM, KIND_VOWEL, "reading", "reading_carried"),
-    CONTENT_VERSION: KINDS,
-}
-"""What a complete check holds under each content version. A check recorded
-under an older version is complete by that version's own list."""
+_BY_KIND = {take["kind"]: take for take in ALL_TAKES}
 
-_BY_KIND = {take["kind"]: take for take in (*TAKES, *RETIRED_TAKES)}
+
+def takes_for(language: str) -> tuple[dict, ...]:
+    """The takes of a check that reads `language`, in the order they are recorded."""
+    return (ROOM_TAKE, VOWEL_TAKE, *_READING_TAKES[language])
+
+
+def kinds_for(language: str) -> tuple[str, ...]:
+    return tuple(take["kind"] for take in takes_for(language))
 
 
 def take_for(kind: str) -> dict | None:
-    """The take of this kind, in a check now or retired; None for a kind that never was one."""
+    """The take of this kind, in a check now or set aside; None for a kind that never was one."""
     return _BY_KIND.get(kind)

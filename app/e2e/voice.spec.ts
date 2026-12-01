@@ -72,10 +72,10 @@ test('the voice tile opens the check, and a recording is recorded raw and sent o
   await onboard(page)
   await openTraining(page)
   await expect(page.getByTestId('tile-voice')).toContainText(S.voice.title)
-  await expect(page.getByTestId('tile-voice')).toContainText(S.voice.tileOpenWith(6, 5))
+  await expect(page.getByTestId('tile-voice')).toContainText(S.voice.tileOpenWith(4, 3))
   await openVoice(page)
   expect(await kind(page)).toBe('room')
-  await expect(page.getByTestId('voice-take')).toContainText(S.voice.recordingOf(1, 6))
+  await expect(page.getByTestId('voice-take')).toContainText(S.voice.recordingOf(1, 4))
 
   await record(page)
   // The room is usable: the page moves on to the held "aah" without a question.
@@ -108,7 +108,7 @@ test('the voice tile opens the check, and a recording is recorded raw and sent o
 
   // Back on Training, the tile says how far today's check is.
   await page.getByRole('button', { name: S.extras.back }).click()
-  await expect(page.getByTestId('tile-voice')).toContainText(S.voice.tileStarted(1, 6))
+  await expect(page.getByTestId('tile-voice')).toContainText(S.voice.tileStarted(1, 4))
 })
 
 test('a rejected recording shows the engine’s reason and is recorded again', async ({ page, context }) => {
@@ -125,7 +125,7 @@ test('a rejected recording shows the engine’s reason and is recorded again', a
   expect(await kind(page)).toBe('vowel')
   await page.getByTestId('voice-again').click()
   await record(page)
-  await expect.poll(() => kind(page), { timeout: 20_000 }).toBe('reading_fr')
+  await expect.poll(() => kind(page), { timeout: 20_000 }).toBe('reading_en')
   await expect(page.getByTestId('voice-text')).toBeVisible()
 
   const sent = (await takes(page)).slice(before)
@@ -195,7 +195,7 @@ test('a late answer that rejects a recording brings the page back to it, with th
   await expect(page.getByTestId('voice-held')).toBeVisible({ timeout: 15_000 })
   expect(await kind(page)).toBe('vowel')
   await page.getByTestId('voice-go-on').click()
-  await expect.poll(() => kind(page)).toBe('reading_fr')
+  await expect.poll(() => kind(page)).toBe('reading_en')
   await setEngineDown(context, false)
   // The engine's answer comes later and rejects the "aah": the page is back on it.
   await expect(page.getByTestId('voice-rejected')).toBeVisible({ timeout: 45_000 })
@@ -203,7 +203,7 @@ test('a late answer that rejects a recording brings the page back to it, with th
   await expect(page.getByTestId('voice-reasons')).toContainText(VOICE_REASON.slice(3))
   await page.getByTestId('voice-again').click()
   await record(page)
-  await expect.poll(() => kind(page), { timeout: 20_000 }).toBe('reading_fr')
+  await expect.poll(() => kind(page), { timeout: 20_000 }).toBe('reading_en')
   await expect(page.getByTestId('voice-takes').locator('li[data-status="usable"]')).toHaveCount(2)
   const sent = (await takes(page)).slice(before)
   expect(sent.map((t) => t.kind)).toEqual(['room', 'vowel', 'vowel'])
