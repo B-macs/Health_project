@@ -30,7 +30,11 @@ EVERYDAY = {"level_dbfs": -40.0, "snr_db": 36.0, "pitch_median_hz": 120.0, "pitc
 CARRIED = {"level_dbfs": -32.0, "snr_db": 44.0, "pitch_median_hz": 140.0, "pitch_sd_st": 2.4,
            "cpps_db": 9.0, "upper_tone_share_db": -15.0}
 VOWEL = {"level_dbfs": -36.0, "pitch_median_hz": 118.0, "cpps_db": 12.0, "hnr_db": 20.0,
-         "upper_tone_share_db": -22.0, "lowest_tone_dominance_db": 4.0}
+         "upper_tone_share_db": -22.0, "lowest_tone_dominance_db": 4.0,
+         "jitter_local_pct": 0.42, "jitter_ppq5_pct": 0.25, "shimmer_local_pct": 3.1,
+         "shimmer_local_db": 0.28, "shimmer_apq11_pct": 2.6}
+HOARSE = {"vowel_take_id": "v", "vowel_status": "usable", "avqi": 2.4, "chunks": 4,
+          "slope_db": -24.0, "tilt_db": -10.5}
 
 
 class _Store:
@@ -46,10 +50,12 @@ class _Store:
 
 
 def _row(day: str, session: str, kind: str, at: str, measures: dict | None = None, *, spoken: dict | None = None,
-         status: str = "usable", version: str = V2) -> dict:
+         hoarse: dict | None = None, status: str = "usable", version: str = V2) -> dict:
     record = {"measures": dict(measures or {}), "quality": {"warnings": [], "reasons": []}}
     if spoken is not None:
         record["pronunciation"] = spoken
+    if hoarse is not None:
+        record["hoarseness"] = hoarse
     return {"take_id": f"{session}-{kind}-{at}", "session_id": session, "captured_on": day, "kind": kind,
             "language": content.take_for(kind)["language"], "status": status, "analysis_version": version,
             "record": record, "stored_at": f"{day}T{at}+00:00"}
@@ -57,13 +63,14 @@ def _row(day: str, session: str, kind: str, at: str, measures: dict | None = Non
 
 def _check(day: str, language: str = "en", session: str | None = None, at: str = "08:00", *,
            everyday: dict | None = None, carried: dict | None = None, status: str = "usable",
-           version: str = V2) -> list[dict]:
+           version: str = V2, hoarse: dict | None = HOARSE, vowel_status: str = "usable") -> list[dict]:
     session = session or f"{language}-{day}-{at}"
     every, carry = content.reading_kind(language, carried=False), content.reading_kind(language, carried=True)
     return [
         _row(day, session, "room", f"{at}:00", {"noise_dbfs": -80.0}, version=version),
-        _row(day, session, "vowel", f"{at}:10", VOWEL, version=version),
-        _row(day, session, every, f"{at}:20", {**EVERYDAY, **(everyday or {})}, status=status, version=version),
+        _row(day, session, "vowel", f"{at}:10", VOWEL, status=vowel_status, version=version),
+        _row(day, session, every, f"{at}:20", {**EVERYDAY, **(everyday or {})}, hoarse=hoarse, status=status,
+             version=version),
         _row(day, session, carry, f"{at}:30", {**CARRIED, **(carried or {})}, version=version),
     ]
 
@@ -161,6 +168,28 @@ def test_a_series_carries_its_points_its_scale_and_no_range_before_five_days():
     assert axis["lo"] < 8.0 < 10.0 < axis["hi"] and len(axis["y_labels"]) == len(axis["x_labels"]) == 5
     # The chart runs from the first day with the figure to the day asked, and says so.
     assert (series["start"], series["end"]) == ("2026-12-08", DAY.isoformat())
+
+
+# ── the voice app's hoarseness measures (2026-12-01) ────────────────────────
+
+def test_the_hoarseness_measures_come_from_the_aah_and_the_everyday_reading():
+    answer = vr.results(_Store(_check("2026-12-09")), DAY)
+    shown = {s["key"]: s["latest"]["display"] for s in answer["languages"][0]["series"] if s["group"] == "hoarseness"}
+    assert shown == {"avqi": "2.40", "jitter_local": "0.42%", "jitter_ppq5": "0.25%", "shimmer_local": "3.1%",
+                     "shimmer_db": "0.28 dB", "shimmer_apq11": "2.6%", "spectral_slope": "−24.0 dB",
+                     "spectral_tilt": "−10.5 dB"}
+
+
+def test_the_hoarseness_index_counts_only_when_its_aah_was_usable():
+    """A take with a note stays out of the numbers: the index joins the "aah" to the
+    reading, so an "aah" with a note keeps the index out too, and its own jitter."""
+    answer = vr.results(_Store(_check("2026-12-09", vowel_status="limited",
+                                      hoarse={**HOARSE, "vowel_status": "limited"})), DAY)
+    keys = {s["key"] for s in answer["languages"][0]["series"]}
+    assert not keys & {"avqi", "spectral_slope", "spectral_tilt", "jitter_local", "shimmer_local"}
+    assert "carry_loudness" in keys, "the readings still count"
+    no_index = vr.results(_Store(_check("2026-12-09", hoarse=None)), DAY)
+    assert "avqi" not in {s["key"] for s in no_index["languages"][0]["series"]}
 
 
 # ── which takes count ───────────────────────────────────────────────────────
@@ -272,4 +301,5 @@ def test_every_figure_has_a_key_of_its_own_and_the_card_reads_three_of_them():
     keys = [f.key for f in vr.FIGURES]
     assert len(keys) == len(set(keys))
     assert set(vr.CARD_FIGURES) <= set(keys)
-    assert {f.group for f in vr.FIGURES} == {"carry", "everyday", "carried", "vowel", "pronunciation", "melody"}
+    assert {f.group for f in vr.FIGURES} == {"carry", "everyday", "carried", "vowel", "hoarseness",
+                                             "pronunciation", "melody"}

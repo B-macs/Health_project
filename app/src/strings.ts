@@ -1354,7 +1354,7 @@ export const S = {
     noChart: 'No reading yet',
     groups: {
       carry: 'How your voice carries', everyday: 'Everyday voice', carried: 'Carried voice',
-      vowel: 'Held "aah"', pronunciation: 'Pronunciation', melody: 'Melody',
+      vowel: 'Held "aah"', hoarseness: 'Hoarseness measures', pronunciation: 'Pronunciation', melody: 'Melody',
     } as Record<string, string>,
     figures: {
       carry_loudness: 'Loudness', carry_upper_tones: 'Upper tones', carry_pitch: 'Pitch', carry_clarity: 'Clarity',
@@ -1364,6 +1364,11 @@ export const S = {
       carried_pitch_movement: 'Pitch movement', carried_clarity: 'Clarity', carried_upper_tones: 'Upper tones',
       vowel_loudness: 'Loudness', vowel_pitch: 'Pitch', vowel_clarity: 'Clarity', vowel_hnr: 'Tone against noise',
       vowel_upper_tones: 'Upper tones', vowel_lowest_tone: 'Lowest tone',
+      // The voice app's measures (2026-12-01, "Add the app's measures"), under the names it gave them.
+      avqi: 'Hoarseness index (AVQI)', jitter_local: 'Jitter: pitch wobble (local)',
+      jitter_ppq5: 'Jitter: pitch wobble (ppq5)', shimmer_local: 'Shimmer: loudness wobble (local)',
+      shimmer_db: 'Shimmer: loudness wobble (dB)', shimmer_apq11: 'Shimmer: loudness wobble (apq11)',
+      spectral_slope: 'Spectral slope (LTAS)', spectral_tilt: 'Spectral tilt (LTAS)',
       glide_kept: '"u" after "i": tongue kept forward', words_movement: 'Eight words: how far each vowel moves',
       hum_pitch: '"Mm-hmm" pitch', question_end: 'Question: its end', question_start: 'Question: its start',
       answer_end: 'Answer: its end', answer_start: 'Answer: its start',

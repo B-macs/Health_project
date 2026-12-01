@@ -87,3 +87,18 @@ def test_the_csv_has_one_line_per_take_and_joins_lists():
     assert rows[0]["measures.level_dbfs"] == "-31.5"
     assert rows[0]["quality.warnings"].startswith("the room is a little loud")
     assert rows[1]["kind"] == vc.KIND_READING_CARRIED
+
+
+def test_only_a_take_with_a_hoarseness_index_carries_the_block():
+    """The everyday reading stores the check's index (2026-12-01); no other take has the key."""
+    from services.voice import voice_check as vc
+
+    measures = vc.TakeMeasures(kind=vc.KIND_READING, duration_s=20.0, sample_rate_hz=16000.0)
+    quality = vc.TakeQuality(status=vc.STATUS_USABLE)
+    plain = build_take_record(session_id="s", take_id="t", kind="reading_en", measures=measures,
+                                         quality=quality)
+    assert "hoarseness" not in plain
+    block = {"avqi": 2.1, "slope_db": -20.0, "tilt_db": -9.0, "vowel_take_id": "v", "vowel_status": "usable"}
+    record = build_take_record(session_id="s", take_id="t", kind="reading_en", measures=measures,
+                                          quality=quality, hoarseness=block)
+    assert record["hoarseness"] == block

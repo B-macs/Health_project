@@ -157,7 +157,7 @@ class VoiceAxis(BaseModel):
 class VoiceSeries(BaseModel):
     """One figure over the check days of one language."""
     key: str
-    group: Literal["carry", "everyday", "carried", "vowel", "pronunciation", "melody"]
+    group: Literal["carry", "everyday", "carried", "vowel", "hoarseness", "pronunciation", "melody"]
     unit: str
     dp: int
     latest: VoiceFigure

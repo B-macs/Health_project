@@ -6916,6 +6916,14 @@ class Repository:
     #: The bucket is asked for once per process, not once per take.
     _voice_bucket_ready = False
 
+    def fetch_voice_audio(self, name: str) -> bytes:
+        """One kept take's sound, as keep_voice_audio stored it: a later take of
+        the same check reads an earlier one's (the hoarseness index joins the
+        held vowel to the everyday reading). Raises when it cannot be read."""
+        if not self.supabase_record or self._sb is None:
+            raise RuntimeError("voice audio is kept in Supabase Storage; this mode cannot read it")
+        return backup.Storage(self._sb, bucket=self.VOICE_AUDIO_BUCKET).download(name)
+
     # ─── In-progress training checkpoint (local mirror) ──────────────────
     #  The durable copy lives in Notion under set_config("training_progress").
     #  One set_config is a find-then-write PAIR — a Notion query plus a page

@@ -107,7 +107,7 @@ def test_a_take_tracked_an_octave_low_corrects_itself(monkeypatch):
     """With no earlier pitch to go by, the range comes from the take. Forced
     here onto the subharmonic, the take gives itself away -- its "first
     harmonic" holds no energy -- and is tracked again an octave up."""
-    monkeypatch.setattr(vc, "analysis_range", lambda sound: (60.0, 150.0))
+    monkeypatch.setattr(vc, "analysis_range", lambda sound, *width: (60.0, 150.0))
     frames = vc.voiced_frames(vc.prepare(_sound(_doubled_period())))
     assert frames.range_source == "octave_corrected"
     assert float(np.median(frames.f0[frames.voiced])) == pytest.approx(200.0, abs=1.0)
@@ -123,7 +123,7 @@ def test_the_low_octave_alone_reads_an_impossible_first_harmonic(monkeypatch):
 
 
 def test_the_speakers_own_pitch_keeps_the_tracker_on_the_right_octave(monkeypatch):
-    monkeypatch.setattr(vc, "analysis_range", lambda sound: (60.0, 150.0))
+    monkeypatch.setattr(vc, "analysis_range", lambda sound, *width: (60.0, 150.0))
     measures = vc.measure_take(_sound(_doubled_period()), vc.KIND_VOWEL, expected_pitch_hz=200.0)
     assert measures.pitch_range_source == "own_pitch"
     assert measures.pitch_median_hz == pytest.approx(200.0, abs=1.0)
@@ -388,3 +388,51 @@ def test_no_take_is_normalised_before_its_level_is_read():
     measures the index on. It must not appear in voice_check.py."""
     source = Path(vc.__file__).read_text(encoding="utf-8")
     assert "Scale intensity" not in source
+
+
+# ── the voice app's measures on a held vowel (v3, 2026-12-01) ───────────────
+
+def test_a_held_vowel_records_the_voice_apps_jitter_and_shimmer_on_its_own_window():
+    """On the voice app's 3 s window with that window's own range, so the numbers
+    mean what they meant in the voice app."""
+    from services.voice.praat_metrics import SV_CS_RANGE_WIDTH, analysis_range, compute_jitter, compute_shimmer
+    from services.voice.window import standardize_sample
+
+    sound = _sound(synth_voice(4.0, f0=140.0, seed=21))
+    measures = vc.measure_take(sound, vc.KIND_VOWEL)
+    window = standardize_sample(vc.prepare(sound), "sv").sound
+    pitch_range = analysis_range(window, SV_CS_RANGE_WIDTH)
+    jitter, shimmer = compute_jitter(window, pitch_range), compute_shimmer(window, pitch_range)
+    assert measures.jitter_local_pct == pytest.approx(jitter["jitter_local_pct"])
+    assert measures.jitter_ppq5_pct == pytest.approx(jitter["jitter_ppq5_pct"])
+    assert measures.shimmer_local_pct == pytest.approx(shimmer["shimmer_local_pct"])
+    assert measures.shimmer_local_db == pytest.approx(shimmer["shimmer_local_db"])
+    assert measures.shimmer_apq11_pct == pytest.approx(shimmer["shimmer_apq11_pct"])
+    assert 0.0 <= measures.jitter_local_pct < 5.0 and 0.0 <= measures.shimmer_local_pct < 20.0
+
+
+def test_only_a_held_vowel_with_a_window_records_them():
+    reading = vc.measure_take(_sound(synth_voice(4.0, f0=140.0, seed=22)), vc.KIND_READING)
+    assert reading.jitter_local_pct is None and reading.shimmer_local_db is None
+    short = vc.measure_take(_sound(synth_voice(1.2, f0=140.0, seed=23)), vc.KIND_VOWEL)
+    assert short.jitter_local_pct is None, "no 3 s window, no number"
+
+
+def test_the_hoarseness_index_also_returns_the_formulas_slope_and_tilt():
+    """The voice app's "LTAS slope" and "LTAS tilt": the formula's own inputs on
+    the joined vowel and speech, chunk by chunk, and their mean."""
+    from services.voice.avqi import compute_avqi
+    from services.voice.audio import concatenate
+    from services.voice.window import standardize_sample
+
+    vowel = _sound(synth_voice(4.0, f0=140.0, seed=24))
+    reading = _sound(synth_voice(7.0, f0=130.0, seed=25))
+    result = vc.avqi_balanced(vowel, reading)
+    window = standardize_sample(vc.prepare(vowel), "sv").sound
+    speech = vc.voiced_only(vc.prepare(reading))
+    chunks = [speech.extract_part(i * vc.AVQI_CHUNK_SECONDS, (i + 1) * vc.AVQI_CHUNK_SECONDS)
+              for i in range(int(speech.duration // vc.AVQI_CHUNK_SECONDS))]
+    parts = [compute_avqi(concatenate(window, chunk)) for chunk in chunks]
+    assert result["chunks"] == len(parts) >= 1
+    assert result["slope_db"] == pytest.approx(np.mean([p.slope_db for p in parts]))
+    assert result["tilt_db"] == pytest.approx(np.mean([p.tilt_db for p in parts]))

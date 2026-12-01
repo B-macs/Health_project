@@ -73,13 +73,19 @@ def build_take_record(
     source: Mapping[str, Any] | None = None,
     capture: Mapping[str, Any] | None = None,
     pronunciation: Mapping[str, Any] | None = None,
+    hoarseness: Mapping[str, Any] | None = None,
 ) -> dict:
     """`captured_on` is the speaker's local calendar day (YYYY-MM-DD) as the
     recorder gave it; this module never works a date out for itself.
 
     `kind` is the take as the check names it; a reading carries its language
     there ("reading_fr"), so takes grouped by kind never mix two languages.
-    How it was measured is `measures.kind`, one of TAKE_KINDS."""
+    How it was measured is `measures.kind`, one of TAKE_KINDS.
+
+    `pronunciation` is the French takes' own block (services/voice/
+    pronunciation.py); `hoarseness` is the everyday reading's hoarseness index
+    with the held vowel of its check (voice_check.avqi_balanced). A take that
+    has neither has neither key."""
     if not kind:
         raise ValueError("A take needs its kind")
     if measures.kind not in TAKE_KINDS:
@@ -102,6 +108,8 @@ def build_take_record(
     }
     if pronunciation is not None:
         record["pronunciation"] = dict(pronunciation)
+    if hoarseness is not None:
+        record["hoarseness"] = dict(hoarseness)
     return record
 
 

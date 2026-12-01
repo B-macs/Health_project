@@ -69,6 +69,15 @@ THE DAY IS THE PHONE'S (rebuild rule 3). `today` and the take's own day come
 from the caller; nothing here reads a clock. `now` is the instant the route
 read, used only to stamp the row.
 
+THE EVERYDAY READING CARRIES THE CHECK'S HOARSENESS INDEX (the owner, asked
+which metrics work came first: "Add the app's measures"). The index is read
+on the held vowel joined to voiced speech (voice_check.avqi_balanced), so the
+reading reads the check's newest held vowel back from its kept sound and
+stores the index, with the formula's spectral slope and tilt, in its own row
+(`hoarseness`). The index is secondary: a vowel whose sound cannot be read
+leaves it out, never the reading. The held vowel itself records jitter and
+shimmer (voice_check v3).
+
 A CHECK ENDS WITH A QUESTION (the owner, 2026-12-01, asked whether each
 check should end with "Did your throat stay easy?": "Yes, add it"). Once
 today's check holds every take of its plan, the answer names it (`throat`:
@@ -87,6 +96,7 @@ from __future__ import annotations
 
 import base64
 import binascii
+import logging
 from datetime import date, datetime
 
 from services.voice import check_content as content
@@ -95,6 +105,8 @@ from services.voice import check_content as content
 #: (services/voice/tracking_stats.MIN_BASELINE_CHECKS; written out here so the
 #: plan can be answered without importing the analysis).
 BASELINE_DAYS = 5
+
+_log = logging.getLogger(__name__)
 
 STATUS_REJECTED = "rejected"
 #: What a take is called when its pitch is compared with earlier takes: every
@@ -352,6 +364,30 @@ def _check_anchor(rows: list[dict], session_id: str) -> float | None:
     return None
 
 
+def _hoarseness(repo, rows: list[dict], session_id: str, reading) -> dict | None:
+    """The check's hoarseness index: its newest held vowel's kept sound joined to
+    this reading (voice_check.avqi_balanced), with the formula's spectral slope
+    and tilt, and which vowel it read. None when the check holds no held vowel,
+    when the vowel's sound cannot be read (logged), or when the vowel or the
+    reading is too short for the formula."""
+    from services.voice import audio
+    from services.voice import voice_check as vc
+
+    vowel = next((r for r in reversed(rows) if r["session_id"] == session_id and r.get("audio_object")
+                  and (content.take_for(r["kind"]) or {}).get("measure_as") == content.TASK_VOWEL), None)
+    if vowel is None:
+        return None
+    try:
+        kept = audio.sound_from_flac(repo.fetch_voice_audio(vowel["audio_object"]))
+    except Exception as exc:  # secondary by design: the reading is stored without it
+        _log.warning("voice check %s: the hoarseness index was left out (%s)", session_id, exc)
+        return None
+    result = vc.avqi_balanced(audio.without_ends(kept, TAP_SECONDS), reading)
+    if result is None:
+        return None
+    return {"vowel_take_id": vowel["take_id"], "vowel_status": vowel["status"], **result}
+
+
 def decode_wav(audio_wav_base64: str) -> bytes:
     if not audio_wav_base64:
         raise TakeRefused("no_audio")
@@ -430,6 +466,8 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
     if quality.warnings and quality.status == vc.STATUS_USABLE:
         quality.status = vc.STATUS_LIMITED
 
+    hoarseness = _hoarseness(repo, rows, session_id, measured_part) if task == content.TASK_READING else None
+
     conditions = {**(capture or {}), "container": facts["container"],
                   "source_sample_rate_hz": facts["source_sample_rate_hz"]}
     record = take_table.build_take_record(
@@ -441,6 +479,7 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
                 "ends_left_out_s": TAP_SECONDS if measured_part is not sound else 0.0},
         capture=conditions,
         pronunciation=spoken,
+        hoarseness=hoarseness,
     )
     name = audio_object_name(today.isoformat(), session_id, take_id, kind)
     repo.keep_voice_audio(name, audio.flac_from_wav(data))
