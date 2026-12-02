@@ -155,14 +155,80 @@ describe('the sound runs only while a bell or a beep plays (his choice, 2026-10-
     expect(audioReport({} as Navigator).sound).toBe('suspended')
   })
 
-  it('writes the first wakes and releases into the log', async () => {
+  it('writes the starts and releases into the log, the first tap\'s start too', async () => {
     const lines: string[] = []
     setSoundLog((kind) => lines.push(kind))
     await start()
     await vi.advanceTimersByTimeAsync(RELEASE_AFTER_MS)
     tick()
     await vi.advanceTimersByTimeAsync(120 + RELEASE_AFTER_MS)
-    expect(lines).toEqual(['sound let go', 'sound woken for a bell', 'sound let go'])
+    expect(lines).toEqual(['sound started at the first tap', 'sound let go', 'sound woken for a bell', 'sound let go'])
+  })
+})
+
+// His report of 2026-12-02: "The beeper stops the music again, this time about a half a
+// second before 3 starts". The log kept only the first 12 starts and stops of an app start,
+// so a stop later in a session left no line to read.
+describe('every start of the sound is in the log (his report, 2026-12-02)', () => {
+  class FakeContext {
+    state = 'suspended'
+    resume() {
+      this.state = 'running'
+      return Promise.resolve()
+    }
+    suspend() {
+      this.state = 'suspended'
+      return Promise.resolve()
+    }
+    close() {
+      return Promise.resolve()
+    }
+  }
+
+  afterEach(() => {
+    setSoundWay(DEFAULT_SOUND_WAY)
+    setBells(false)
+    setBells(true)
+    setSoundLog(null)
+    vi.useRealTimers()
+    vi.unstubAllGlobals()
+  })
+
+  const begin = async (audioSession: { type: string; state?: string }) => {
+    vi.useFakeTimers()
+    vi.stubGlobal('window', { AudioContext: FakeContext })
+    vi.stubGlobal('navigator', { audioSession })
+    const lines: { kind: string; detail: Record<string, unknown> }[] = []
+    setSoundLog((kind, detail) => lines.push({ kind, detail }))
+    unlockAudio({ audioSession } as unknown as Navigator)
+    await vi.advanceTimersByTimeAsync(HELD_RELEASE_MS)
+    return lines
+  }
+
+  it('a long session: every start and stop is written, past the first twelve', async () => {
+    const lines = await begin({ type: 'ambient', state: 'inactive' })
+    for (let rest = 0; rest < 30; rest += 1) {
+      wakeAhead(WAKE_AHEAD_MS)
+      await vi.advanceTimersByTimeAsync(WAKE_AHEAD_MS + HELD_RELEASE_MS)
+    }
+    expect(lines.filter((l) => l.kind === 'sound woken ahead of a beep')).toHaveLength(30)
+    expect(lines.filter((l) => l.kind === 'sound let go')).toHaveLength(31)
+    // Counted over the app start: the first tap's start, then one more for each wake.
+    const counted = lines.map((l) => l.detail.start).filter((n): n is number => typeof n === 'number')
+    expect(counted).toHaveLength(31)
+    expect(counted.slice(1).every((n, i) => n === counted[i] + 1)).toBe(true)
+  })
+
+  it('"ambient" is declared again before every start, and the log says what it was', async () => {
+    const audioSession = { type: 'ambient', state: 'inactive' }
+    const lines = await begin(audioSession)
+    audioSession.type = 'play-and-record'          // the voice recorder's type for a take
+    wakeAhead(WAKE_AHEAD_MS)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(audioSession.type).toBe('ambient')
+    expect(lines.find((l) => l.kind === 'sound woken ahead of a beep')?.detail).toMatchObject({
+      type_before: 'play-and-record', type: 'ambient', session: 'inactive', sound: 'running',
+    })
   })
 })
 
