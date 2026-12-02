@@ -25,6 +25,10 @@ the 10 days come over as the voice app wrote them, with these changes:
     card that named a code id to the reader names the move instead.
   - "Tongue Home Base" mouths its syllables silently instead of whispering them: every other card
     says not to whisper, because whispering takes more effort, not less.
+  - Day 10's melody card reads its own question, then the same words as an answer ("Le magasin
+    ouvre à midi ?"). The voice app's card read its French ladder's test sentences, which the
+    French check records, so the check's melody figures would have read practice of those two
+    sentences (the owner, 2026-12-02: "Give the melody card a different pair").
 
 WHY THE CARDS ARE WHAT THEY ARE (the voice app's catalogue, rebuilt there in August 2026 around
 less effort in the throat): release first, then an easy voice, then carrying it into speech, and
@@ -47,8 +51,9 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 #: Changes whenever a card's words, a card or a day changes: a stored entry names the version it
-#: was done under.
-CONTENT_VERSION = "voice_training_v1"
+#: was done under. v2 (2026-12-02, the day v1 went live): the melody card's own pair. No card
+#: could be stored under v1, because the plan waits for ten range check days.
+CONTENT_VERSION = "voice_training_v2"
 
 SOURCE = ("the voice app's card library (B-macs/health-voice-training, ui/exercise_library.py and "
           "docs/training_activity_catalogue.md at 5a7d0c8)")
@@ -56,9 +61,10 @@ SOURCE = ("the voice app's card library (B-macs/health-voice-training, ui/exerci
 PULMO_TRAIN = "Pulmo-Train"
 
 # ── The texts read on a card ───────────────────────────────────────────────────────────────
-# The voice app's own (config.py). The practice paragraphs are content-matched across the
-# languages; they are NOT the check's reading ("The North Wind and the Sun"), so practice never
-# rehearses the text the check measures.
+# The voice app's own (config.py), except the melody pair. None is a text the check measures:
+# the practice paragraphs are content-matched across the languages and are NOT the check's
+# reading ("The North Wind and the Sun"), and the melody pair is not the check's question and
+# answer, so practice never rehearses what the check measures.
 
 #: The general practice text.
 ENGLISH_PRACTICE = (
@@ -83,7 +89,11 @@ FRENCH_SENTENCES = {
     "nasal": "Un bon vin blanc accompagne enfin le grand dîner d'Étienne.",
     "rounded": "Une jeune Européenne heureuse cueille deux fleurs bleues.",
     "consonant": "Le petit chat blanc traverse doucement le plancher de la cuisine.",
-    "melody": "Tu viens avec nous demain matin ? Oui, je viens avec vous demain matin.",
+    # Health's own pair, not the voice app's (the French check records that one): a question
+    # asked without inversion, then the same words as an answer, so only the melody changes.
+    # Every sound of it is voiced, so the melody is heard unbroken. The no-break space keeps the
+    # "?" on its line, as in the check's question.
+    "melody": "Le magasin ouvre à midi\u00a0? Le magasin ouvre à midi.",
 }
 #: The tongue-position drills of the French grade ladder's first three grades.
 FRENCH_DRILLS = {
@@ -521,7 +531,9 @@ CARDS: tuple[Card, ...] = (
          "Keep alternating the question and the answer until the timer runs out. If either one starts "
          "higher than the anchor, stop and find the anchor again."),
         goal="French question and answer melody, starting from the anchor.",
-        reason="The French melody of day 10, after the anchor of day 5.",
+        reason="The French melody of day 10, after the anchor of day 5. Its own pair, never the "
+               "check's question and answer, so the check measures the melody and not practice of "
+               "its sentences.",
         text=FRENCH_SENTENCES["melody"], text_language="fr"),
     Card(
         "french_carryover_easy_voice", "French Resonant Carryover", "French", 180, 3,
