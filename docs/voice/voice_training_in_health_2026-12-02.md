@@ -35,6 +35,7 @@ answers: *"All else is as recommended, I do have the pulmo train"*, and to the s
 | No back-pain or dizziness lines; position stated on every card; plain words for "phonate", "/v/" and the like; plain groups for the categories | Key Rule 24, the screen-text rules, and his word that the lightheadedness caution is not true for him |
 | "Tongue Home Base" mouths its syllables silently instead of whispering them | Every other card says not to whisper |
 | The day turns at his midnight; a recording after a finished day counts for nothing; the VHI-10 after day 10 always comes due | Three faults of the voice app (from reading its code) |
+| Day 10's melody card reads its own question, then the same words as an answer: "Le magasin ouvre à midi ?" (content `voice_training_v2`) | The voice app's pair is the question and answer the French check records, so the check's melody figures would have read practice of those two sentences. His word, the same day: *"Give the melody card a different pair"* |
 
 **Left out** (his answer 8): XP, streak and freeze (two of them never connected), the results
 screen of placeholders, the four pictures every card shared, the 10-slider check-in and the
@@ -59,8 +60,16 @@ anything. Its measured grades read the French check's own takes.
   does the day's check once every take of it is recorded on the phone; only the engine counts a
   day.
 
-## A trade-off to watch
+## Practice never rehearses the check
 
-Day 10's melody card practises the question and answer the French check records (the voice app
-practised its test sentences too). The check's melody numbers from day 10 on may partly reflect
-practice of those two sentences. If that matters, the card can take another pair.
+No card the plan runs shares three words in a row with a sentence the check records (the two
+readings, the French question and answer), holds one of the French check's eight words, or holds
+its "i" to "u" example (`tests/test_voice_training.py`). Day 10's melody card first read the
+check's own question and answer, the voice app's pair; it now reads its own (the table above).
+The new pair is the same words twice, so only the melody changes, and every sound of it is
+voiced, so the melody is heard unbroken.
+
+Outside the plan, two of the library's French ladder drills still carry the ladder's own words:
+"Lips Round, Tongue Stays" holds the check's "si → su" and two of its eight words (fée, ces), and
+"Pure Vowels, No Glide" holds four (peau, thé, faux, quai). They run only when opened from the
+library.

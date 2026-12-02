@@ -99,6 +99,48 @@ def test_practice_never_rehearses_the_checks_reading():
         assert tc.ENGLISH_PRACTICE not in reading and tc.FRENCH_PRACTICE not in reading
 
 
+def _runs_of_three(text: str) -> set[tuple[str, ...]]:
+    """Every three words in a row of a text, lower-case and without punctuation."""
+    words = re.findall(r"\w+", text.lower())
+    return {tuple(words[i:i + 3]) for i in range(len(words) - 2)}
+
+
+def test_no_card_the_plan_runs_rehearses_a_take_of_the_check():
+    """The owner, 2026-12-02, of day 10's melody card, which read the check's own question and
+    answer: "Give the melody card a different pair". No card of the plan shares three words in a
+    row with a sentence the check records, holds one of its eight French words, or holds its "i"
+    to "u" example, so the check measures the voice and not practice of its own texts."""
+    takes = {take["kind"]: take["text"] for take in check.takes_for("fr")}
+    sentences = [takes["question_fr"], takes["answer_fr"],
+                 *(check.READINGS[code]["text"] for code in check.CHECK_LANGUAGES)]
+    eight = set(re.findall(r"\w+", takes["words_fr"].lower()))
+    assert len(eight) == 8 and "si → su" in takes["glide_fr"]
+    for card_id in sorted({card for day in tc.PLAN for card in day}):
+        text = tc.CARD_BY_ID[card_id].text
+        if text is None:
+            continue
+        for sentence in sentences:
+            assert not _runs_of_three(text) & _runs_of_three(sentence), (card_id, sentence)
+        assert not set(re.findall(r"\w+", text.lower())) & eight, card_id
+        assert "si → su" not in text, card_id
+
+
+def test_the_old_melody_pair_would_fail_the_rule():
+    """The rule above is not empty: the voice app's pair, the check's own sentences, fails it."""
+    takes = {take["kind"]: take["text"] for take in check.takes_for("fr")}
+    old = "Tu viens avec nous demain matin ? Oui, je viens avec vous demain matin."
+    assert _runs_of_three(old) & _runs_of_three(takes["question_fr"])
+    assert _runs_of_three(old) & _runs_of_three(takes["answer_fr"])
+
+
+def test_the_melody_card_reads_a_question_then_the_same_words_as_an_answer():
+    """Only the melody changes between the two, and the "?" never starts a line on the phone."""
+    text = tc.CARD_BY_ID["french_intonation_range"].text
+    assert text == tc.FRENCH_SENTENCES["melody"] and tc.CARD_BY_ID["french_intonation_range"].text_language == "fr"
+    question, answer = text.split(" ? ")
+    assert answer == f"{question}." and " ?" not in text
+
+
 def test_every_card_has_four_steps_a_place_to_be_and_a_countdown():
     for card in tc.CARDS:
         assert len(card.steps) == 4 and all(s.strip() for s in card.steps), card.id
