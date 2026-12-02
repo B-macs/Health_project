@@ -785,7 +785,103 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v3"
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "locked",
+    "opened_on": null,
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
   },
   "vhi10_before": {
    "date": "2026-10-20",
@@ -830,7 +926,103 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v3"
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "locked",
+    "opened_on": null,
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
   },
   "readiness": {
    "date": "2026-10-20",
@@ -881,7 +1073,103 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v3"
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "locked",
+    "opened_on": null,
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
   },
   "readiness_worse": {
    "date": "2026-10-20",
@@ -932,7 +1220,103 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v3"
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "locked",
+    "opened_on": null,
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
   },
   "day1": {
    "date": "2026-10-20",
@@ -1009,7 +1393,103 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v3"
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "locked",
+    "opened_on": null,
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
   },
   "day_check": {
    "date": "2026-10-20",
@@ -1091,7 +1571,103 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v3"
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "locked",
+    "opened_on": null,
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
   },
   "day": {
    "date": "2026-10-20",
@@ -1173,7 +1749,103 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v3"
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "locked",
+    "opened_on": null,
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
   },
   "done_today": {
    "date": "2026-10-20",
@@ -1224,7 +1896,1788 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v3"
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "locked",
+    "opened_on": null,
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_contrast": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 10,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 10,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "contrast",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": false,
+     "done_on": null,
+     "recorded": 0,
+     "needed": 4,
+     "grades": []
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_grade1": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 10,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 10,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "grade",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "current",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": {
+     "number": 1,
+     "title": "Home base",
+     "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+     "test": "self",
+     "card_ids": [
+      "french_home_base"
+     ],
+     "passing_days": 0,
+     "prompt": "Sit in a supported chair or stand easily. Mouth the syllables once with no sound, then say them at half voice.",
+     "text": "mi · mé · ma · mo · mou — pas · mais · beau · vous",
+     "text_language": "fr",
+     "self_check": "Did your tongue tip stay resting behind your bottom front teeth the whole way, with no hard bulge under your chin on 'mo' and 'mou'?",
+     "check_language_today": null
+    },
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": true,
+     "done_on": "2026-09-20",
+     "recorded": 4,
+     "needed": 4,
+     "grades": [
+      {
+       "number": 2,
+       "heard": true
+      },
+      {
+       "number": 3,
+       "heard": true
+      }
+     ]
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_grade1_tested": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 10,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 10,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "grade",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "current",
+      "passing_days": 1,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": {
+     "number": 1,
+     "title": "Home base",
+     "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+     "test": "self",
+     "card_ids": [
+      "french_home_base"
+     ],
+     "passing_days": 1,
+     "prompt": "Sit in a supported chair or stand easily. Mouth the syllables once with no sound, then say them at half voice.",
+     "text": "mi · mé · ma · mo · mou — pas · mais · beau · vous",
+     "text_language": "fr",
+     "self_check": "Did your tongue tip stay resting behind your bottom front teeth the whole way, with no hard bulge under your chin on 'mo' and 'mou'?",
+     "check_language_today": null
+    },
+    "tested_today": true,
+    "today": {
+     "date": "2026-10-20",
+     "grade": 1,
+     "passed": true,
+     "source": "self",
+     "lines": [
+      {
+       "key": "technique_yes",
+       "passed": true
+      },
+      {
+       "key": "throat_easy",
+       "passed": true
+      }
+     ]
+    },
+    "contrast": {
+     "done": true,
+     "done_on": "2026-09-20",
+     "recorded": 4,
+     "needed": 4,
+     "grades": [
+      {
+       "number": 2,
+       "heard": true
+      },
+      {
+       "number": 3,
+       "heard": true
+      }
+     ]
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_grade2_french": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 11,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 10,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "grade",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "current",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": {
+     "number": 2,
+     "title": "Lips round, tongue stays",
+     "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+     "test": "check",
+     "card_ids": [
+      "french_lips_round_tongue_stays",
+      "french_rounded_vowels"
+     ],
+     "passing_days": 0,
+     "prompt": null,
+     "text": null,
+     "text_language": null,
+     "self_check": null,
+     "check_language_today": "French"
+    },
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": true,
+     "done_on": "2026-09-20",
+     "recorded": 4,
+     "needed": 4,
+     "grades": [
+      {
+       "number": 2,
+       "heard": true
+      },
+      {
+       "number": 3,
+       "heard": true
+      }
+     ]
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_grade2_english": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 10,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 11,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "grade",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "current",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": {
+     "number": 2,
+     "title": "Lips round, tongue stays",
+     "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+     "test": "check",
+     "card_ids": [
+      "french_lips_round_tongue_stays",
+      "french_rounded_vowels"
+     ],
+     "passing_days": 0,
+     "prompt": null,
+     "text": null,
+     "text_language": null,
+     "self_check": null,
+     "check_language_today": "English"
+    },
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": true,
+     "done_on": "2026-09-20",
+     "recorded": 4,
+     "needed": 4,
+     "grades": [
+      {
+       "number": 2,
+       "heard": true
+      },
+      {
+       "number": 3,
+       "heard": true
+      }
+     ]
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_grade2_tested": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 10,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 11,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "grade",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "current",
+      "passing_days": 1,
+      "heard": true
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": true
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": {
+     "number": 2,
+     "title": "Lips round, tongue stays",
+     "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+     "test": "check",
+     "card_ids": [
+      "french_lips_round_tongue_stays",
+      "french_rounded_vowels"
+     ],
+     "passing_days": 1,
+     "prompt": null,
+     "text": null,
+     "text_language": null,
+     "self_check": null,
+     "check_language_today": "French"
+    },
+    "tested_today": true,
+    "today": {
+     "date": "2026-10-20",
+     "grade": 2,
+     "passed": true,
+     "source": "check",
+     "lines": [
+      {
+       "key": "tongue_forward",
+       "passed": true
+      },
+      {
+       "key": "lips_rounded",
+       "passed": true
+      },
+      {
+       "key": "throat_easy",
+       "passed": true
+      }
+     ]
+    },
+    "contrast": {
+     "done": true,
+     "done_on": "2026-09-20",
+     "recorded": 4,
+     "needed": 4,
+     "grades": [
+      {
+       "number": 2,
+       "heard": true
+      },
+      {
+       "number": 3,
+       "heard": true
+      }
+     ]
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_grade3_own": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 10,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 13,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "grade",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": true
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "self",
+      "status": "current",
+      "passing_days": 0,
+      "heard": false
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "locked",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": {
+     "number": 3,
+     "title": "Pure vowels",
+     "skill": "Each vowel holds one shape to the end, with no English glide.",
+     "test": "self",
+     "card_ids": [
+      "french_pure_vowels"
+     ],
+     "passing_days": 0,
+     "prompt": "Sit in a supported chair or stand easily. Say the words slowly, letting each vowel simply stop at its end.",
+     "text": "beau · mot · chaud — nez · les · chez — vélo · bébé · nouveau",
+     "text_language": "fr",
+     "self_check": "Did every vowel hold one shape to its end, with no slide into 'oo' or 'ee'?",
+     "check_language_today": null
+    },
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": true,
+     "done_on": "2026-09-20",
+     "recorded": 4,
+     "needed": 4,
+     "grades": [
+      {
+       "number": 2,
+       "heard": true
+      },
+      {
+       "number": 3,
+       "heard": false
+      }
+     ]
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_grade8": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 10,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 19,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "grade",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": true
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": true
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "current",
+      "passing_days": 0,
+      "heard": null
+     }
+    ],
+    "current": {
+     "number": 8,
+     "title": "Carryover",
+     "skill": "Ordinary French costs no more voice than the same text in English.",
+     "test": "own_test",
+     "card_ids": [
+      "french_carryover_easy_voice"
+     ],
+     "passing_days": 0,
+     "prompt": null,
+     "text": null,
+     "text_language": null,
+     "self_check": null,
+     "check_language_today": null
+    },
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": true,
+     "done_on": "2026-09-20",
+     "recorded": 4,
+     "needed": 4,
+     "grades": [
+      {
+       "number": 2,
+       "heard": true
+      },
+      {
+       "number": 3,
+       "heard": true
+      }
+     ]
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  },
+  "ladder_complete": {
+   "date": "2026-10-20",
+   "stage": "complete",
+   "plan_days": 10,
+   "days_done": 10,
+   "started_on": "2026-09-10",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 10,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 19,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-09-09",
+     "total": 10
+    },
+    {
+     "when": "after",
+     "date": "2026-09-20",
+     "total": 6
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v3",
+   "ladder": {
+    "date": "2026-10-20",
+    "stage": "complete",
+    "opened_on": "2026-09-20",
+    "pass_days": 3,
+    "grades": [
+     {
+      "number": 1,
+      "title": "Home base",
+      "skill": "The tongue tip rests behind the bottom front teeth while the vowels change.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 2,
+      "title": "Lips round, tongue stays",
+      "skill": "The French 'u' and 'eu' come from the lips; the tongue stays forward.",
+      "test": "check",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": true
+     },
+     {
+      "number": 3,
+      "title": "Pure vowels",
+      "skill": "Each vowel holds one shape to the end, with no English glide.",
+      "test": "check",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": true
+     },
+     {
+      "number": 4,
+      "title": "Return to base",
+      "skill": "The tip taps up for t, d, n, l and s, then drops straight back.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 5,
+      "title": "Nasal vowels forward",
+      "skill": "The four nasal vowels buzz in the face, not squeezed at the back.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 6,
+      "title": "Light R",
+      "skill": "The R is a soft breath of friction at the back; the tongue tip stays down.",
+      "test": "self",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 7,
+      "title": "Melody from the anchor",
+      "skill": "Questions rise and answers settle, both starting from your 'mm-hmm' pitch.",
+      "test": "check",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     },
+     {
+      "number": 8,
+      "title": "Carryover",
+      "skill": "Ordinary French costs no more voice than the same text in English.",
+      "test": "own_test",
+      "status": "passed",
+      "passing_days": 3,
+      "heard": null
+     }
+    ],
+    "current": null,
+    "tested_today": false,
+    "today": null,
+    "contrast": {
+     "done": true,
+     "done_on": "2026-09-20",
+     "recorded": 4,
+     "needed": 4,
+     "grades": [
+      {
+       "number": 2,
+       "heard": true
+      },
+      {
+       "number": 3,
+       "heard": true
+      }
+     ]
+    },
+    "technique_answers": [
+     "yes",
+     "partly",
+     "not_yet"
+    ],
+    "version": "french_ladder_v1"
+   }
+  }
+ },
+ "recordings": {
+  "contrast": {
+   "date": "2026-10-20",
+   "test": "contrast",
+   "session_id": null,
+   "done": false,
+   "distance": "Hold the phone upright in front of your mouth, with the screen toward you. Set the distance with your free hand: thumb on your chin, little finger on the bottom edge of the phone. Take the hand away and keep the phone there until the recording ends.",
+   "takes": [
+    {
+     "kind": "contrast_glide_en",
+     "title": "English, \"ee\" to \"oo\"",
+     "position": "Sit or stand upright, with the phone at its distance.",
+     "task": "On one breath, say a long \"ee\" as in \"see\", then let it become the \"oo\" of \"sue\", the way you say it in English. Hold each sound for about 2 seconds.",
+     "text": "eeee → oooo   (see → sue)",
+     "language": "en",
+     "min_seconds": 3.0,
+     "max_seconds": 8.0,
+     "stops_itself": false,
+     "status": "to_record",
+     "warnings": [],
+     "take_id": null
+    },
+    {
+     "kind": "contrast_glide_fr",
+     "title": "French, \"i\" to \"u\"",
+     "position": "Sit or stand upright, with the phone at its distance.",
+     "task": "On one breath, say a long \"i\" as in \"si\", then round your lips into the French \"u\" as in \"su\". Keep your tongue where it is. Hold each sound for about 2 seconds.",
+     "text": "iiii → uuuu   (si → su)",
+     "language": "fr",
+     "min_seconds": 3.0,
+     "max_seconds": 8.0,
+     "stops_itself": false,
+     "status": "to_record",
+     "warnings": [],
+     "take_id": null
+    },
+    {
+     "kind": "contrast_words_en",
+     "title": "English, eight short words",
+     "position": "Sit or stand upright, with the phone at its distance.",
+     "task": "Say each word once, the way you say it in English, with a short pause after each word.",
+     "text": "Poe · Tay · foe · Kay · toe · Fay · sew · say",
+     "language": "en",
+     "min_seconds": 5.0,
+     "max_seconds": 20.0,
+     "stops_itself": false,
+     "status": "to_record",
+     "warnings": [],
+     "take_id": null
+    },
+    {
+     "kind": "contrast_words_fr",
+     "title": "French, eight short words",
+     "position": "Sit or stand upright, with the phone at its distance.",
+     "task": "Say each word once, with a short pause after each word. Hold each vowel still to its end.",
+     "text": "peau · thé · faux · quai · tôt · fée · seau · ces",
+     "language": "fr",
+     "min_seconds": 5.0,
+     "max_seconds": 20.0,
+     "stops_itself": false,
+     "status": "to_record",
+     "warnings": [],
+     "take_id": null
+    }
+   ],
+   "content_version": "french_ladder_v1",
+   "about_minutes": 2,
+   "throat": null
+  },
+  "carryover": {
+   "date": "2026-10-20",
+   "test": "carryover",
+   "session_id": null,
+   "done": false,
+   "distance": "Hold the phone upright in front of your mouth, with the screen toward you. Set the distance with your free hand: thumb on your chin, little finger on the bottom edge of the phone. Take the hand away and keep the phone there until the recording ends.",
+   "takes": [
+    {
+     "kind": "carryover_fr",
+     "title": "French, the paragraph",
+     "position": "Sit or stand upright, with the phone at its distance.",
+     "task": "Read it at an easy, ordinary volume, as you speak to one person across a table.",
+     "text": "Le matin, je marche lentement dans le parc et j'écoute les oiseaux dans les arbres. Ensuite, j'achète du pain frais et je parle de ma journée à voix normale et calme. À la maison, je bois un verre d'eau et je fais une courte pause.",
+     "language": "fr",
+     "min_seconds": 8.0,
+     "max_seconds": 60.0,
+     "stops_itself": false,
+     "status": "to_record",
+     "warnings": [],
+     "take_id": null
+    },
+    {
+     "kind": "carryover_en",
+     "title": "English, the same paragraph",
+     "position": "Sit or stand upright, with the phone at its distance.",
+     "task": "Now read the same paragraph in English, the same way.",
+     "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+     "language": "en",
+     "min_seconds": 8.0,
+     "max_seconds": 60.0,
+     "stops_itself": false,
+     "status": "to_record",
+     "warnings": [],
+     "take_id": null
+    }
+   ],
+   "content_version": "french_ladder_v1",
+   "about_minutes": 2,
+   "throat": null
   }
  }
 }

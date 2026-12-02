@@ -9718,6 +9718,553 @@
         "title": "VoiceFigure",
         "type": "object"
       },
+      "VoiceLadder": {
+        "description": "Where the owner stands on the French grade ladder, on the phone's day.\n\n`stage`: `locked` (the plan is not complete), `contrast` (the one-off contrast first),\n`grade` (the current grade), `complete`.",
+        "properties": {
+          "contrast": {
+            "$ref": "#/components/schemas/VoiceLadderContrast"
+          },
+          "current": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceLadderCurrent"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "grades": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceLadderGrade"
+            },
+            "title": "Grades",
+            "type": "array"
+          },
+          "opened_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Opened On"
+          },
+          "pass_days": {
+            "title": "Pass Days",
+            "type": "integer"
+          },
+          "stage": {
+            "enum": [
+              "locked",
+              "contrast",
+              "grade",
+              "complete"
+            ],
+            "title": "Stage",
+            "type": "string"
+          },
+          "technique_answers": {
+            "items": {
+              "enum": [
+                "yes",
+                "partly",
+                "not_yet"
+              ],
+              "type": "string"
+            },
+            "title": "Technique Answers",
+            "type": "array"
+          },
+          "tested_today": {
+            "title": "Tested Today",
+            "type": "boolean"
+          },
+          "today": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceLadderTestResult"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "version": {
+            "title": "Version",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "stage",
+          "opened_on",
+          "pass_days",
+          "grades",
+          "current",
+          "tested_today",
+          "today",
+          "contrast",
+          "technique_answers",
+          "version"
+        ],
+        "title": "VoiceLadder",
+        "type": "object"
+      },
+      "VoiceLadderAttemptIn": {
+        "description": "His own answer on today's test of a grade of his own answer.",
+        "properties": {
+          "at": {
+            "anyOf": [
+              {
+                "maxLength": 40,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At"
+          },
+          "ease": {
+            "enum": [
+              "easy",
+              "slightly_tight",
+              "tight"
+            ],
+            "title": "Ease",
+            "type": "string"
+          },
+          "grade": {
+            "maximum": 8.0,
+            "minimum": 1.0,
+            "title": "Grade",
+            "type": "integer"
+          },
+          "id": {
+            "maxLength": 64,
+            "minLength": 8,
+            "pattern": "^[A-Za-z0-9_-]+$",
+            "title": "Id",
+            "type": "string"
+          },
+          "technique": {
+            "enum": [
+              "yes",
+              "partly",
+              "not_yet"
+            ],
+            "title": "Technique",
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "grade",
+          "technique",
+          "ease"
+        ],
+        "title": "VoiceLadderAttemptIn",
+        "type": "object"
+      },
+      "VoiceLadderAttemptOut": {
+        "properties": {
+          "already_stored": {
+            "title": "Already Stored",
+            "type": "boolean"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "id": {
+            "title": "Id",
+            "type": "string"
+          },
+          "stored": {
+            "title": "Stored",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "grade",
+          "stored",
+          "already_stored"
+        ],
+        "title": "VoiceLadderAttemptOut",
+        "type": "object"
+      },
+      "VoiceLadderContrast": {
+        "properties": {
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "done_on": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Done On"
+          },
+          "grades": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceLadderHeard"
+            },
+            "title": "Grades",
+            "type": "array"
+          },
+          "needed": {
+            "title": "Needed",
+            "type": "integer"
+          },
+          "recorded": {
+            "title": "Recorded",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "done",
+          "done_on",
+          "recorded",
+          "needed",
+          "grades"
+        ],
+        "title": "VoiceLadderContrast",
+        "type": "object"
+      },
+      "VoiceLadderCurrent": {
+        "description": "The grade he is on. A grade of his own answer reads `text` and asks `self_check`.",
+        "properties": {
+          "card_ids": {
+            "items": {
+              "maxLength": 60,
+              "minLength": 2,
+              "pattern": "^[a-z][a-z0-9_]*$",
+              "type": "string"
+            },
+            "title": "Card Ids",
+            "type": "array"
+          },
+          "check_language_today": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Check Language Today"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "passing_days": {
+            "title": "Passing Days",
+            "type": "integer"
+          },
+          "prompt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Prompt"
+          },
+          "self_check": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Self Check"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "test": {
+            "enum": [
+              "self",
+              "check",
+              "own_test"
+            ],
+            "title": "Test",
+            "type": "string"
+          },
+          "text": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text"
+          },
+          "text_language": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Language"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "skill",
+          "test",
+          "card_ids",
+          "passing_days",
+          "prompt",
+          "text",
+          "text_language",
+          "self_check",
+          "check_language_today"
+        ],
+        "title": "VoiceLadderCurrent",
+        "type": "object"
+      },
+      "VoiceLadderGrade": {
+        "properties": {
+          "heard": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Heard"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          },
+          "passing_days": {
+            "title": "Passing Days",
+            "type": "integer"
+          },
+          "skill": {
+            "title": "Skill",
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "passed",
+              "current",
+              "locked"
+            ],
+            "title": "Status",
+            "type": "string"
+          },
+          "test": {
+            "enum": [
+              "self",
+              "check",
+              "own_test"
+            ],
+            "title": "Test",
+            "type": "string"
+          },
+          "title": {
+            "title": "Title",
+            "type": "string"
+          }
+        },
+        "required": [
+          "number",
+          "title",
+          "skill",
+          "test",
+          "status",
+          "passing_days",
+          "heard"
+        ],
+        "title": "VoiceLadderGrade",
+        "type": "object"
+      },
+      "VoiceLadderHeard": {
+        "properties": {
+          "heard": {
+            "title": "Heard",
+            "type": "boolean"
+          },
+          "number": {
+            "title": "Number",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "number",
+          "heard"
+        ],
+        "title": "VoiceLadderHeard",
+        "type": "object"
+      },
+      "VoiceLadderLine": {
+        "description": "One thing a test looked at, by its name (the phone holds the words), and whether it held.",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "key",
+          "passed"
+        ],
+        "title": "VoiceLadderLine",
+        "type": "object"
+      },
+      "VoiceLadderRecordingOut": {
+        "description": "One of the ladder's own recordings (the contrast, grade 8's paragraph), in the check's\nown shape, so the check's page records it.",
+        "properties": {
+          "about_minutes": {
+            "title": "About Minutes",
+            "type": "integer"
+          },
+          "content_version": {
+            "title": "Content Version",
+            "type": "string"
+          },
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "distance": {
+            "title": "Distance",
+            "type": "string"
+          },
+          "done": {
+            "title": "Done",
+            "type": "boolean"
+          },
+          "session_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Session Id"
+          },
+          "takes": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceTakePlan"
+            },
+            "title": "Takes",
+            "type": "array"
+          },
+          "test": {
+            "enum": [
+              "contrast",
+              "carryover"
+            ],
+            "title": "Test",
+            "type": "string"
+          },
+          "throat": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceThroat"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "date",
+          "test",
+          "session_id",
+          "done",
+          "distance",
+          "takes",
+          "content_version",
+          "about_minutes"
+        ],
+        "title": "VoiceLadderRecordingOut",
+        "type": "object"
+      },
+      "VoiceLadderTestResult": {
+        "properties": {
+          "date": {
+            "title": "Date",
+            "type": "string"
+          },
+          "grade": {
+            "title": "Grade",
+            "type": "integer"
+          },
+          "lines": {
+            "items": {
+              "$ref": "#/components/schemas/VoiceLadderLine"
+            },
+            "title": "Lines",
+            "type": "array"
+          },
+          "passed": {
+            "title": "Passed",
+            "type": "boolean"
+          },
+          "source": {
+            "enum": [
+              "self",
+              "check",
+              "own_test"
+            ],
+            "title": "Source",
+            "type": "string"
+          }
+        },
+        "required": [
+          "date",
+          "grade",
+          "passed",
+          "source",
+          "lines"
+        ],
+        "title": "VoiceLadderTestResult",
+        "type": "object"
+      },
       "VoiceLanguageResults": {
         "properties": {
           "baseline": {
@@ -10459,6 +11006,16 @@
           "days_done": {
             "title": "Days Done",
             "type": "integer"
+          },
+          "ladder": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/VoiceLadder"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "library": {
             "items": {
@@ -15994,6 +16551,297 @@
           }
         },
         "summary": "Get Voice Check"
+      }
+    },
+    "/api/voice/ladder/answers": {
+      "post": {
+        "operationId": "post_voice_ladder_answer_api_voice_ladder_answers_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceAnswerIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceAnswerOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Voice Ladder Answer"
+      }
+    },
+    "/api/voice/ladder/attempts": {
+      "post": {
+        "operationId": "post_voice_ladder_attempt_api_voice_ladder_attempts_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceLadderAttemptIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceLadderAttemptOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Voice Ladder Attempt"
+      }
+    },
+    "/api/voice/ladder/recording": {
+      "get": {
+        "operationId": "get_voice_ladder_recording_api_voice_ladder_recording_get",
+        "parameters": [
+          {
+            "in": "query",
+            "name": "test",
+            "required": true,
+            "schema": {
+              "enum": [
+                "contrast",
+                "carryover"
+              ],
+              "title": "Test",
+              "type": "string"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceLadderRecordingOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Get Voice Ladder Recording"
+      }
+    },
+    "/api/voice/ladder/takes": {
+      "post": {
+        "operationId": "post_voice_ladder_take_api_voice_ladder_takes_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/VoiceTakeIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VoiceTakeOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Voice Ladder Take"
       }
     },
     "/api/voice/results": {

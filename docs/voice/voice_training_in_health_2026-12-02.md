@@ -42,9 +42,10 @@ answers: *"All else is as recommended, I do have the pulmo train"*, and to the s
 screen of placeholders, the four pictures every card shared, the 10-slider check-in and the
 YouTube follow-along tag (both stored there, never read).
 
-**Not yet**: the French grade ladder, after the plan (his answer 6): its pass lines were set
-without a real voice, so his five French range days are compared with them before they decide
-anything. Its measured grades read the French check's own takes.
+**The French grade ladder** (built the same day: `docs/voice/french_ladder_in_health_2026-12-02.md`)
+opens after the plan (his answer 6): its pass lines were set without a real voice, so his five
+French range days are compared with them before it opens. Its measured grades read the French
+check's own takes.
 
 ## Where it lives
 

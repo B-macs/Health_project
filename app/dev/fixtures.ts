@@ -336,12 +336,24 @@ export interface VoiceRun {
   throat: Record<string, Schemas['VoiceAnswerIn']['throat']>
   /** The voice training (2026-12-02): the stage the run has moved to, and the entries taken. */
   training: { stage: string | null; ids: string[] }
+  /** The French grade ladder's own recordings (2026-12-02): the recording in progress, its
+   *  stored takes by kind, the answers given, grade 8's throat answers, the answers taken. */
+  ladder: {
+    session: string | null
+    stored: Record<string, { take_id: string; status: 'usable'; warnings: string[] }>
+    answered: Record<string, Schemas['VoiceTakeOut']>
+    throat: Record<string, Schemas['VoiceAnswerIn']['throat']>
+    ids: string[]
+  }
 }
 
 export const newRun = (): WeekRun => ({
   applied: [], swaps: [], carry: false, shift: false, redo: false, flare: false, reasons: {}, yoga: {},
   outdoor: {}, flexStep: null, flexFinished: false, syncedAt: null, eveningSwaps: [],
-  voice: { session: null, stored: {}, answered: {}, rejectedOnce: false, throat: {}, training: { stage: null, ids: [] } },
+  voice: {
+    session: null, stored: {}, answered: {}, rejectedOnce: false, throat: {}, training: { stage: null, ids: [] },
+    ladder: { session: null, stored: {}, answered: {}, throat: {}, ids: [] },
+  },
 })
 
 // ── The voice check (2026-11-30) ─────────────────────────────────────────────
@@ -418,17 +430,78 @@ interface TrainingFixture {
   cards: Schemas['VoiceTrainingCard'][]
   library: Schemas['VoiceLibraryGroup'][]
   stages: Record<string, Omit<Schemas['VoiceTrainingOut'], 'cards' | 'library'>>
+  recordings: Record<string, Schemas['VoiceLadderRecordingOut']>
 }
 const TRAINING = voiceTrainingFixture as unknown as TrainingFixture
 
+function trainingStage(run: WeekRun, scenario: ReadonlySet<string>): string {
+  const named = [...scenario].find((s) => s.startsWith('voice_training_'))?.slice('voice_training_'.length)
+  return run.voice.training.stage ?? (named && TRAINING.stages[named] ? named : 'range')
+}
+
 /** The voice training: the engine's own answer at a stage of the plan (dev/
  *  voice_training_fixture.json, scripts/make_voice_fixture.py) for today. The stage is the
- *  one this run moved to, else `voice_training_<stage>` in the scenario, else the range. */
+ *  one this run moved to, else `voice_training_<stage>` in the scenario, else the range. The
+ *  answer carries the French grade ladder at that stage (ladder_grade1, ...). */
 export function voiceTrainingFor(local: string, run: WeekRun, scenario: ReadonlySet<string>): Schemas['VoiceTrainingOut'] {
-  const named = [...scenario].find((s) => s.startsWith('voice_training_'))?.slice('voice_training_'.length)
-  const stage = run.voice.training.stage ?? (named && TRAINING.stages[named] ? named : 'range')
-  const base = TRAINING.stages[stage]
-  return { ...base, date: local, cards: TRAINING.cards, library: base.started_on ? TRAINING.library : [] }
+  const base = TRAINING.stages[trainingStage(run, scenario)]
+  const ladder = base.ladder ? { ...base.ladder, date: local } : base.ladder
+  return { ...base, date: local, cards: TRAINING.cards, library: base.started_on ? TRAINING.library : [], ladder }
+}
+
+// ── The French grade ladder (2026-12-02) ────────────────────────────────────────
+
+/** One of the ladder's recordings as the engine first asks for it (dev/
+ *  voice_training_fixture.json), with this run's stored takes laid over it. Null for a
+ *  recording the ladder does not have. */
+export function voiceLadderRecording(test: string, local: string, run: WeekRun): Schemas['VoiceLadderRecordingOut'] | null {
+  const base = TRAINING.recordings[test]
+  if (!base) return null
+  const takes = base.takes.map((take) => {
+    const stored = run.voice.ladder.stored[take.kind]
+    return stored ? { ...take, status: stored.status, warnings: stored.warnings, take_id: stored.take_id } : take
+  })
+  const done = takes.every((take) => take.status !== 'to_record')
+  const session = run.voice.ladder.session
+  return {
+    ...base, date: local, takes, done, session_id: done ? null : session,
+    throat: test === 'carryover' && done && session ? { session_id: session, answer: run.voice.ladder.throat[session] ?? null } : null,
+  }
+}
+
+/** One take of the ladder's recordings in, as the engine answers it: stored once by its id. */
+export function voiceLadderTake(body: Schemas['VoiceTakeIn'], run: WeekRun): Schemas['VoiceTakeOut'] {
+  const ladder = run.voice.ladder
+  const before = ladder.answered[body.take_id]
+  if (before) return { ...before, already_stored: true }
+  if (ladder.session !== body.session_id) ladder.stored = {}
+  ladder.session = body.session_id
+  ladder.stored[body.kind] = { take_id: body.take_id, status: 'usable', warnings: [] }
+  const answer: Schemas['VoiceTakeOut'] = {
+    take_id: body.take_id, kind: body.kind, status: 'usable', reasons: [], warnings: [], stored: true, already_stored: false,
+  }
+  ladder.answered[body.take_id] = answer
+  return answer
+}
+
+/** Grade 8's throat answer, kept for its test; refused for a test with no recording. */
+export function voiceLadderAnswer(body: Schemas['VoiceAnswerIn'], run: WeekRun): Schemas['VoiceAnswerOut'] | null {
+  if (body.session_id !== run.voice.ladder.session) return null
+  run.voice.ladder.throat[body.session_id] = body.throat
+  return { session_id: body.session_id, throat: body.throat, stored: true }
+}
+
+/** His own answer on today's test: stored once by its id, and the run moves to the step where
+ *  today's test is taken, when the fixture has one (ladder_grade1 to ladder_grade1_tested). */
+export function voiceLadderAttempt(body: Schemas['VoiceLadderAttemptIn'], run: WeekRun,
+  scenario: ReadonlySet<string>): Schemas['VoiceLadderAttemptOut'] {
+  const already = run.voice.ladder.ids.includes(body.id)
+  if (!already) {
+    run.voice.ladder.ids.push(body.id)
+    const tested = `${trainingStage(run, scenario)}_tested`
+    if (TRAINING.stages[tested]) run.voice.training.stage = tested
+  }
+  return { id: body.id, grade: body.grade, stored: true, already_stored: already }
 }
 
 /** A voice training entry in, as the engine answers it: each id stored once. The run moves on

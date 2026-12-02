@@ -2465,6 +2465,40 @@ button.card {
   min-width: 0;
 }
 
+/* The French grade ladder (2026-12-02): a grade not reached yet is muted, and a test's result
+   is one line for each thing it looked at, a tick when it held. A line that did not hold is
+   in the page's own muted ink, never an alarm colour. */
+.voice__plan li[data-state='locked'] {
+  color: var(--muted);
+}
+
+.ladder__lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--fs-small);
+}
+
+.ladder__lines li {
+  display: flex;
+  gap: var(--sp-s);
+}
+
+.ladder__lines li::before {
+  content: '·';
+  flex: none;
+  width: var(--sp-m);
+  color: var(--muted);
+}
+
+.ladder__lines li[data-passed='true']::before {
+  content: '✓';
+  color: inherit;
+}
+
 /* A card's four steps, read before and during its countdown. */
 .voice__steps {
   display: flex;

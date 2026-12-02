@@ -76,7 +76,35 @@ def test_the_training_fixture_is_what_the_engine_answers_at_each_stage():
     fixture = json.loads(script.TRAINING_OUT.read_text(encoding="utf-8"))
     assert len(fixture["cards"]) == 43 and fixture["library"]
     stages = {name: answer["stage"] for name, answer in fixture["stages"].items()}
-    assert set(stages.values()) == {"range", "vhi10_before", "readiness", "day", "done_today"}
+    # The plan's own stages, then the plan done, under the French grade ladder's steps.
+    assert set(stages.values()) == {"range", "vhi10_before", "readiness", "day", "done_today", "complete"}
     day = fixture["stages"]["day"]["day"]
     assert [i["state"] for i in day["items"]][:2] == ["done", "next"], "the check done, the first card next"
     assert fixture["stages"]["day_check"]["day"]["items"][0]["state"] == "next"
+
+
+def test_the_training_fixture_walks_the_french_ladder_step_by_step():
+    """The French grade ladder (2026-12-02) in the phone's browser tests: the engine's own answers
+    over a made-up finished plan and made-up ladder records; locked during the plan."""
+    fixture = json.loads(_script().TRAINING_OUT.read_text(encoding="utf-8"))
+    ladders = {name: answer["ladder"] for name, answer in fixture["stages"].items()}
+    assert {ladders[name]["stage"] for name, answer in fixture["stages"].items()
+            if answer["stage"] != "complete"} == {"locked"}
+    steps = {name: (ladder["stage"], (ladder["current"] or {}).get("number"), (ladder["current"] or {}).get("test"))
+             for name, ladder in ladders.items() if name.startswith("ladder_")}
+    assert steps == {
+        "ladder_contrast": ("contrast", None, None),
+        "ladder_grade1": ("grade", 1, "self"),
+        "ladder_grade1_tested": ("grade", 1, "self"),
+        "ladder_grade2_french": ("grade", 2, "check"),
+        "ladder_grade2_english": ("grade", 2, "check"),
+        "ladder_grade2_tested": ("grade", 2, "check"),
+        "ladder_grade3_own": ("grade", 3, "self"),
+        "ladder_grade8": ("grade", 8, "own_test"),
+        "ladder_complete": ("complete", None, None),
+    }
+    assert ladders["ladder_grade1_tested"]["today"]["passed"] and ladders["ladder_grade2_tested"]["today"]["passed"]
+    assert ladders["ladder_grade2_french"]["current"]["check_language_today"] == "French"
+    assert ladders["ladder_grade2_english"]["current"]["check_language_today"] == "English"
+    assert [g["heard"] for g in ladders["ladder_grade3_own"]["contrast"]["grades"]] == [True, False]
+    assert [len(r["takes"]) for r in fixture["recordings"].values()] == [4, 2]

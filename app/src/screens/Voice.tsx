@@ -31,8 +31,12 @@
 //   behind the check's takes, and is shown as kept only once the engine has it. It decides
 //   nothing: the check counts with or without it.
 // - A voice check is not training: it never marks a day trained and never counts in strain.
+// - The French grade ladder's own recordings (2026-12-02: the contrast, grade 8's paragraph)
+//   are recorded on this same page from another source (RecordingSource): the engine sends
+//   them in the check's own shape and judges them as it judges a check's take.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useRef, useState } from 'react'
+import type { HealthDB } from '../db/schema'
 import { localDay } from '../lib/api'
 import { useApp } from '../lib/appState'
 import { useCached } from '../lib/cache'
@@ -40,9 +44,9 @@ import { markCheckRecorded } from '../lib/voiceTraining'
 import { RecorderError, startRecording, type RecorderFault, type Recording } from '../lib/recorder'
 import { ulid } from '../lib/ulid'
 import {
-  THROAT_ANSWERS, VOICE_CHECK, listStatus, nextTake, sendAnswer, sendTake, sessionIdFor, takeSent, throatQuestion,
-  throatView, toRecordAgain, waitingCount, writeState,
-  type Local, type TakeKind, type TakeSent, type ThroatAnswer, type ThroatLine, type ThroatSent, type VoiceCheck,
+  THROAT_ANSWERS, VOICE_ANSWERS, VOICE_CHECK, VOICE_TAKES, listStatus, nextTake, sendAnswer, sendTake, sessionIdFor,
+  takeSent, throatQuestion, throatView, toRecordAgain, waitingCount, writeState,
+  type Local, type RecordingPlan, type TakeKind, type TakeSent, type ThroatAnswer, type ThroatLine, type ThroatSent,
   type VoiceTakePlan, type VoiceVerdict, type Waiting,
 } from '../lib/voice'
 import { S } from '../strings'
@@ -54,6 +58,35 @@ import { Head } from './Extras'
  *  it says the recording is kept on the phone and goes on. A try that failed (no
  *  connection, the engine down) says so at once; this is for an answer that never comes. */
 export const HELD_AFTER_MS = 30_000
+
+/** The words of the page once every recording is made. */
+export interface DoneTexts {
+  title: string
+  waitingTitle: string
+  line: string
+}
+
+/** Where a recording page reads what to record, and where it sends: the voice check, or one of
+ *  the French grade ladder's own recordings (2026-12-02), recorded the same way. */
+export interface RecordingSource {
+  read: string
+  takes: string
+  /** Where the answer to "Did your throat stay easy?" goes; null when it is not asked. */
+  answers: string | null
+  title: string
+  back: string
+  done: DoneTexts
+  /** The voice check: the training's day counts it at once, and "Do another check" is offered. */
+  isCheck: boolean
+  /** After each write: the training page reads the engine again once it has its answer. */
+  afterSend?: (store: HealthDB, outboxId: string) => Promise<unknown>
+}
+
+export const CHECK_SOURCE: RecordingSource = {
+  read: VOICE_CHECK, takes: VOICE_TAKES, answers: VOICE_ANSWERS, title: S.voice.title, back: S.voice.back,
+  done: { title: S.voice.doneTitle, waitingTitle: S.voice.doneWaitingTitle, line: S.voice.doneLine },
+  isCheck: true,
+}
 
 export type Phase =
   | { at: 'ready' }
@@ -112,7 +145,7 @@ function Reasons({ lines, testId }: { lines: readonly string[]; testId: string }
   )
 }
 
-function TakeList({ check, local }: { check: VoiceCheck; local: Local }) {
+function TakeList({ check, local }: { check: RecordingPlan; local: Local }) {
   return (
     <ol className="voice__list" data-testid="voice-takes">
       {check.takes.map((take) => {
@@ -161,7 +194,7 @@ function Throat({ shown, onAnswer }: { shown: ThroatShown; onAnswer: (answer: Th
 }
 
 export interface VoiceBodyProps {
-  check: VoiceCheck | undefined
+  check: RecordingPlan | undefined
   local: Local
   phase: Phase
   loading: boolean
@@ -174,7 +207,10 @@ export interface VoiceBodyProps {
   onAgain: (kind: TakeKind) => void
   onGoOn: () => void
   onDone: () => void
-  onAnother: () => void
+  /** "Do another check": the voice check only. */
+  onAnother?: () => void
+  /** The words once every recording is made; the voice check's by default. */
+  done?: DoneTexts
 }
 
 function Controls({ take, phase, p }: { take: VoiceTakePlan; phase: Phase; p: VoiceBodyProps }) {
@@ -253,17 +289,22 @@ export function VoiceCheckBody(p: VoiceBodyProps) {
   const take = (named && check.takes.find((t) => t.kind === named)) || nextTake(check, local)
   if (!take) {
     const waiting = waitingCount(check, local)
+    const done = p.done ?? CHECK_SOURCE.done
     return (
       <div className="group" data-testid="voice-done">
         <section className="card group">
-          <h3 className="voice__title">{waiting > 0 ? S.voice.doneWaitingTitle : S.voice.doneTitle}</h3>
-          <p className="caption" data-testid="voice-done-line">{waiting > 0 ? S.voice.doneWaiting(waiting) : S.voice.doneLine}</p>
-          <p className="note">{S.voice.range(check.baseline.days, check.baseline.needed, check.baseline.language)}</p>
+          <h3 className="voice__title">{waiting > 0 ? done.waitingTitle : done.title}</h3>
+          <p className="caption" data-testid="voice-done-line">{waiting > 0 ? S.voice.doneWaiting(waiting) : done.line}</p>
+          {check.baseline && (
+            <p className="note">{S.voice.range(check.baseline.days, check.baseline.needed, check.baseline.language)}</p>
+          )}
         </section>
         {p.throat && <Throat shown={p.throat} onAnswer={p.onThroat} />}
         <TakeList check={check} local={local} />
         <div className="pair">
-          <button className="btn btn--glass btn--gym" data-testid="voice-another" onClick={p.onAnother}>{S.voice.another}</button>
+          {p.onAnother && (
+            <button className="btn btn--glass btn--gym" data-testid="voice-another" onClick={p.onAnother}>{S.voice.another}</button>
+          )}
           <button className="btn btn--primary btn--gym" data-testid="voice-finish" onClick={p.onDone}>{S.voice.done}</button>
         </div>
       </div>
@@ -303,11 +344,11 @@ function without<K extends string, V>(from: Partial<Record<K, V>>, key: K): Part
   return next
 }
 
-/** The voice check's page. */
-export function VoiceCheckScreen() {
+/** The voice check's page, or one of the French grade ladder's recordings (`source`). */
+export function VoiceCheckScreen({ source = CHECK_SOURCE }: { source?: RecordingSource }) {
   const { store, ctx, go } = useApp()
   const today = localDay()
-  const view = useCached<VoiceCheck>(store, VOICE_CHECK, null, ctx, { today: true })
+  const view = useCached<RecordingPlan>(store, source.read, null, ctx, { today: true })
   const engine = view.data && view.data.date === today ? view.data : undefined
   const [another, setAnother] = useState(false)
   const [minted, setMinted] = useState(() => ulid())
@@ -323,7 +364,7 @@ export function VoiceCheckScreen() {
     ? { ...engine, session_id: null, done: false, takes: engine.takes.map((t) => ({ ...t, status: 'to_record' as const, warnings: [], take_id: null })) }
     : engine
   const sessionId = sessionIdFor(check, minted)
-  const question = throatQuestion(engine, sessionId, another)
+  const question = source.answers ? throatQuestion(engine, sessionId, another) : null
   // Where the answer given in this visit stands, by its outbox item.
   const throatState = useLiveQuery(
     async () => (throatSent ? writeState(store, throatSent.outboxId) : undefined),
@@ -348,7 +389,8 @@ export function VoiceCheckScreen() {
     setPhase({ at: 'checking', kind })
     try {
       const done = await active.stop()
-      const sent = await sendTake(store, sessionId, kind, done)
+      const sent = await sendTake(store, sessionId, kind, done, new Date(), source.takes)
+      if (source.afterSend) await source.afterSend(store, sent.outboxId)
       setLocal((was) => ({ ...was, [kind]: 'sent' }))
       setWaiting((was) => ({ ...was, [kind]: sent }))
     } catch (err) {
@@ -421,8 +463,9 @@ export function VoiceCheckScreen() {
   }, [throatSent, throatState, readAgain])
 
   const answerThroat = async (throat: ThroatAnswer) => {
-    if (!question) return
-    const outboxId = await sendAnswer(store, question.sessionId, throat)
+    if (!question || !source.answers) return
+    const outboxId = await sendAnswer(store, question.sessionId, throat, new Date(), source.answers)
+    if (source.afterSend) await source.afterSend(store, outboxId)
     setThroatSent({ sessionId: question.sessionId, throat, outboxId })
   }
 
@@ -438,11 +481,11 @@ export function VoiceCheckScreen() {
   }, [checking])
 
   // Every take of today's check recorded on the phone, sent or still waiting: the voice
-  // training's list counts the check at once (lib/voiceTraining.ts).
+  // training's list counts the check at once (lib/voiceTraining.ts). The voice check only.
   const allRecorded = !!check && !nextTake(check, local)
   useEffect(() => {
-    if (allRecorded) void markCheckRecorded(store, today)
-  }, [allRecorded, store, today])
+    if (allRecorded && source.isCheck) void markCheckRecorded(store, today)
+  }, [allRecorded, store, today, source.isCheck])
 
   // Leaving the page ends a running recording and lets the microphone go.
   useEffect(() => () => recording.current?.cancel(), [])
@@ -450,7 +493,7 @@ export function VoiceCheckScreen() {
   return (
     <div className="screen train" data-testid="voice">
       <div className="sky" aria-hidden="true" />
-      <Head title={S.voice.title} back={S.voice.back} onBack={() => go('/training/voice')} />
+      <Head title={source.title} back={source.back} onBack={() => go('/training/voice')} />
       <Freshness view={view} />
       <VoiceCheckBody
         check={check} local={local} phase={phase} loading={view.state === 'loading'}
@@ -465,14 +508,15 @@ export function VoiceCheckScreen() {
         }}
         onGoOn={() => setPhase({ at: 'ready' })}
         onDone={() => go('/training/voice')}
-        onAnother={() => {
+        done={source.done}
+        onAnother={source.isCheck ? () => {
           setMinted(ulid())
           setLocal({})
           setWaiting({})
           setThroatSent(null)
           setAnother(true)
           setPhase({ at: 'ready' })
-        }}
+        } : undefined}
       />
     </div>
   )

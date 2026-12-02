@@ -35,6 +35,7 @@ import { HomeItems, Timeline } from '../ui/timeline'
 import { DailyOverview, TrainingTiles } from './Daily'
 import { VoiceCheckScreen } from './Voice'
 import { VoiceCardScreen } from './VoiceCard'
+import { VoiceLadderRecordingScreen, VoiceLadderTestScreen } from './VoiceLadder'
 import { VoiceTrainingScreen } from './VoiceTraining'
 import { VoiceVhi10Screen } from './VoiceVhi10'
 import { AccessoryOverview, EgymOverview, ExtrasMenu, Outdoor, YogaDetail, YogaList } from './Extras'
@@ -413,7 +414,7 @@ function WeekPage({ onStart, starting }: { onStart: (plan: Plan, garmin: boolean
 /** The screens by address: the daily tendon session and the "+" menu's screens. No
  *  address, or "day": the week page, with the two tiles under its week dates. */
 export type Extra = 'day' | 'daily' | 'yoga' | 'outdoor' | 'accessory' | 'egym' | 'voice' | 'voice-check'
-  | 'voice-card' | 'voice-vhi10'
+  | 'voice-card' | 'voice-vhi10' | 'voice-ladder-test' | 'voice-ladder-recording'
 
 export function TrainingTab({ extra, slug, day }: { extra?: Extra; slug?: string; day?: string }) {
   const { store, go } = useApp()
@@ -456,5 +457,9 @@ export function TrainingTab({ extra, slug, day }: { extra?: Extra; slug?: string
   if (extra === 'voice-check') return <VoiceCheckScreen />
   if (extra === 'voice-card' && slug) return <VoiceCardScreen cardId={slug} planDay={day ? Number(day) : null} />
   if (extra === 'voice-vhi10') return <VoiceVhi10Screen when={slug === 'after' ? 'after' : 'before'} />
+  // The French grade ladder (2026-12-02): the test of a grade of his own answer, and its two
+  // recordings, made on the check's own page.
+  if (extra === 'voice-ladder-test') return <VoiceLadderTestScreen />
+  if (extra === 'voice-ladder-recording') return <VoiceLadderRecordingScreen test={slug === 'carryover' ? 'carryover' : 'contrast'} />
   return <WeekPage onStart={(p, garmin) => void start(p, garmin)} starting={starting} />
 }
