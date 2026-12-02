@@ -178,6 +178,28 @@ test('The capture shows the engine\'s order at the owner\'s place and stops at i
   await expect.poll(finishes).toBe(saved + 1)
 })
 
+test('The owner chooses the flexibility goal, and its test starts for that goal', async ({ page, context }) => {
+  // 2026-12-02: front split, or side split and pancake, from the list the engine sends.
+  await onboard(page)
+  await scenario(context, `e2e-goals-${Date.now()}`)
+  const goals = (fixture as unknown as { flexibility_empty: { goals: { key: string; label: string }[] } })
+    .flexibility_empty.goals
+  await openTab(page, S.nav.insights)
+  await page.getByTestId('tile-flexibility').click()
+  const choice = page.getByRole('radiogroup', { name: S.flex.goalChoice })
+  await expect(choice.getByRole('radio')).toHaveCount(goals.length)
+  await expect(choice.getByRole('radio', { name: goals[0]!.label })).toHaveAttribute('aria-checked', 'true')
+  await choice.getByRole('radio', { name: goals[1]!.label }).click()
+  await expect(choice.getByRole('radio', { name: goals[1]!.label })).toHaveAttribute('aria-checked', 'true')
+  await expect(page.getByTestId('flex-empty')).toContainText(goals[1]!.label)
+  const starts = async () => (await received(page)).filter((r) => r.method === 'POST' && r.path.endsWith('/flexibility/capture'))
+  const before = (await starts()).length
+  await page.getByRole('button', { name: S.flex.start }).click()
+  await page.getByRole('button', { name: S.flex.begin }).click()
+  await expect.poll(async () => (await starts()).length).toBe(before + 1)
+  expect((await starts()).at(-1)!.body).toMatchObject({ cold: true, cluster: goals[1]!.key })
+})
+
 test('Engine data and the other screens keep their saved answers with the engine down', async ({ page, context }) => {
   await onboard(page)
   await scenario(context, `e2e-down-${Date.now()}`)

@@ -30,6 +30,25 @@ export interface Guide {
  *  early answer: kept while the app runs, as the old app kept them for its session. */
 export const position = { step: 0, keepGoing: false }
 
+/** A flexibility goal the engine offers (flexibility.GOAL_CLUSTERS, 2026-12-02). */
+export type Goal = { key: string; label: string }
+
+/** The goal the owner chose to see and test: null is the engine's first goal, which keeps
+ *  its answer at the plain address. Kept while the app runs, as `position` is, with the
+ *  last list of goals so the choice stays on screen while another goal's answer loads. */
+export const choice: { goal: string | null; goals: Goal[] } = { goal: null, goals: [] }
+
+/** The engine's address for a goal's screen: the plain address for the first goal. */
+export function flexibilityPath(goal: string | null): string {
+  return goal ? `${FLEXIBILITY}?cluster=${encodeURIComponent(goal)}` : FLEXIBILITY
+}
+
+/** The goal an answer shows, as `choice.goal` keeps it: null for the engine's first goal. */
+export function goalOf(answer: { goal?: string; goals?: Goal[] } | undefined): string | null {
+  if (!answer?.goal) return null
+  return answer.goal === answer.goals?.[0]?.key ? null : answer.goal
+}
+
 /** A new assessment opens on its first test (Start, Re-assess); Resume keeps the place. */
 export function freshCapture(): void {
   position.step = 0

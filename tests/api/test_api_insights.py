@@ -226,6 +226,37 @@ def test_the_capture_names_its_tests_and_says_why_it_stopped(env, monkeypatch):
     assert all(r["label"] == labels[r["test_key"]] for r in report["readings"])
 
 
+def test_the_goal_is_chosen_from_the_engines_list(env, monkeypatch):
+    """2026-12-02: the owner chooses the goal to test (front split, or side split and
+    pancake), from a list the engine sends; an unknown goal is refused, never guessed."""
+    first = env.ok(monkeypatch, "get", "/api/insights/flexibility")
+    assert first["goal"] == "front_split"
+    assert [(g["key"], g["label"]) for g in first["goals"]] == [
+        ("front_split", "Front split"), ("a", "Side split & pancake")]
+    pancake = env.ok(monkeypatch, "get", "/api/insights/flexibility?cluster=a")
+    assert pancake["goal"] == "a" and pancake["guide"]["cluster_label"] == "Side split & pancake"
+    capture = env.ok(monkeypatch, "post", "/api/insights/flexibility/capture",
+                     {"cold": True, "cluster": "a"})
+    assert capture["cluster"] == "a"
+    first_test = capture["order"][0]
+    env.ok(monkeypatch, "put", "/api/insights/flexibility/capture", {
+        "test_key": first_test["key"],
+        "entered": {"left": 30.0, "right": 32.0} if first_test["bilateral"] else {"": 30.0},
+        "setup_value": 60.0 if first_test["setup_input"] else None})
+    done = env.ok(monkeypatch, "post", "/api/insights/flexibility/capture/finish")
+    assert done["goal"] == "a" and done["state"] == "populated"
+    assert done["report"]["cluster_label"] == "Side split & pancake"
+    assert env.ok(monkeypatch, "get", "/api/insights/flexibility")["state"] == "empty", \
+        "the front split record is its own"
+    for method, path, body in (("get", "/api/insights/flexibility?cluster=pancake", None),
+                               ("post", "/api/insights/flexibility/capture",
+                                {"cold": True, "cluster": "pancake"}),
+                               ("post", "/api/insights/flexibility/missing",
+                                {"entries": [], "cluster": "pancake"})):
+        r = env.call(monkeypatch, method, path, body)
+        assert r.status_code == 422 and r.json()["error"].startswith("unknown_goal"), path
+
+
 def test_a_capture_can_be_dropped(env, monkeypatch):
     env.ok(monkeypatch, "post", "/api/insights/flexibility/capture", {"cold": True})
     assert env.ok(monkeypatch, "delete", "/api/insights/flexibility/capture") == {"cleared": True}

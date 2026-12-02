@@ -231,6 +231,8 @@ def build() -> dict:
             ask = _Client(repo, runner)
             out: dict = {"today": TODAY.isoformat()}
             out["flexibility_empty"] = ask("get", "/api/insights/flexibility")
+            # The second goal's screen (2026-12-02: the owner chooses the goal to test).
+            out["flexibility_empty_a"] = ask("get", "/api/insights/flexibility?cluster=a")
             _seed(repo, ask)
             out["strength"] = {m["label"]: ask("get", f"/api/insights/strength?metric={m['label']}")
                                for m in ask("get", "/api/insights/strength")["metrics"]}

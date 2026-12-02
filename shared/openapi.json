@@ -391,6 +391,17 @@
       },
       "CaptureStartIn": {
         "properties": {
+          "cluster": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cluster"
+          },
           "cold": {
             "title": "Cold",
             "type": "boolean"
@@ -1735,6 +1746,25 @@
         "title": "FlexCheckOut",
         "type": "object"
       },
+      "FlexGoal": {
+        "description": "A flexibility goal the screen offers (flexibility.GOAL_CLUSTERS).",
+        "properties": {
+          "key": {
+            "title": "Key",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "key",
+          "label"
+        ],
+        "title": "FlexGoal",
+        "type": "object"
+      },
       "FlexReading": {
         "properties": {
           "label": {
@@ -2067,6 +2097,17 @@
             "title": "Count",
             "type": "integer"
           },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/FlexGoal"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
           "guide": {
             "additionalProperties": true,
             "title": "Guide",
@@ -2108,7 +2149,9 @@
           "report",
           "capture",
           "legs_loaded_yesterday",
-          "guide"
+          "guide",
+          "goal",
+          "goals"
         ],
         "title": "FlexibilityOut",
         "type": "object"
@@ -3648,6 +3691,17 @@
       },
       "MissingIn": {
         "properties": {
+          "cluster": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cluster"
+          },
           "entries": {
             "items": {
               "$ref": "#/components/schemas/MissingEntry"
@@ -12598,8 +12652,25 @@
     },
     "/api/insights/flexibility": {
       "get": {
+        "description": "The screen for one goal: `cluster` names it (a key of the answer's\n`goals`); without it, the first goal.",
         "operationId": "get_flexibility_api_insights_flexibility_get",
         "parameters": [
+          {
+            "in": "query",
+            "name": "cluster",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Cluster"
+            }
+          },
           {
             "in": "header",
             "name": "x-engine-key",

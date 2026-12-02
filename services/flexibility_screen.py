@@ -420,21 +420,37 @@ def capture_out(repo, today: date, draft: btry.Assessment) -> dict:
     }
 
 
-def screen(repo, today: date) -> dict:
-    """Insights › Flexibility: "empty" (no assessment yet) or "populated"
-    with the report; a draft in progress rides along as `capture`, and the
-    guide and the leg-day warning are always there."""
-    try:
-        data = read_data(repo, today)
-    except Exception as exc:
-        # "Could not read the flexibility record", never an empty one (I26).
-        return {"state": "unreadable", "load_error": f"{type(exc).__name__}: {exc}",
-                "count": 0, "report": None, "capture": None,
-                "legs_loaded_yesterday": False, "guide": guide(fx.GOAL_CLUSTER)}
+def chosen_goal(cluster: str | None) -> str:
+    """The goal a request names (fx.goal_key: the first goal when none is
+    named). Raises CaptureRefused("unknown_goal") for a key that is not one of
+    the goals, so a screen never shows a goal the athlete did not choose."""
+    key = fx.goal_key(cluster)
+    if key is None:
+        raise CaptureRefused("unknown_goal", [str(cluster)])
+    return key
+
+
+def screen(repo, today: date, cluster: str | None = None) -> dict:
+    """Insights › Flexibility for one goal (the first unless `cluster` names
+    another, 2026-12-02): "empty" (no assessment of that goal yet) or
+    "populated" with its report; the goals to choose between and the one shown;
+    a draft in progress rides along as `capture` whatever its goal, and the
+    guide (the draft's goal while one is open) and the leg-day warning are
+    always there."""
+    key = chosen_goal(cluster)
     try:
         draft = repo.get_flexibility_draft()
     except Exception:
         draft = None
+    shown = {"goal": key, "goals": fx.goals(),
+             "guide": guide(draft.cluster if draft is not None else key)}
+    try:
+        data = read_data(repo, today, key)
+    except Exception as exc:
+        # "Could not read the flexibility record", never an empty one (I26).
+        return {"state": "unreadable", "load_error": f"{type(exc).__name__}: {exc}",
+                "count": 0, "report": None, "capture": None,
+                "legs_loaded_yesterday": False, **shown}
     return {
         "state": "populated" if data["count"] else "empty",
         "load_error": None,
@@ -442,17 +458,19 @@ def screen(repo, today: date) -> dict:
         "report": report_out(repo, data["report"], today) if data["count"] else None,
         "capture": capture_out(repo, today, draft) if draft is not None else None,
         "legs_loaded_yesterday": legs_loaded_yesterday(repo, today),
-        "guide": guide(draft.cluster if draft is not None else fx.GOAL_CLUSTER),
+        **shown,
     }
 
 
-def start_capture(repo, today: date, cold: bool) -> dict:
-    """Begin an assessment of the caller's day (cold or warm) and store it
-    as the draft; the store keeps it, so a restart loses nothing (F13). An
-    assessment already in progress is answered, never replaced."""
+def start_capture(repo, today: date, cold: bool, cluster: str | None = None) -> dict:
+    """Begin an assessment of the caller's day (cold or warm) for the chosen
+    goal (the first unless `cluster` names another) and store it as the draft;
+    the store keeps it, so a restart loses nothing (F13). An assessment already
+    in progress is answered, never replaced, whatever its goal."""
+    key = chosen_goal(cluster)
     draft = repo.get_flexibility_draft()
     if draft is None:
-        draft = begin(today, cold, cluster=fx.GOAL_CLUSTER)
+        draft = begin(today, cold, cluster=key)
         repo.save_flexibility_draft(draft)
     return capture_out(repo, today, draft)
 
@@ -482,19 +500,21 @@ def cancel_capture(repo) -> None:
 
 
 def finish_capture(repo, today: date) -> dict:
-    """Store the draft as an assessment and answer the screen."""
+    """Store the draft as an assessment and answer the screen of its goal, so
+    the result shown is the one just measured."""
     draft = repo.get_flexibility_draft()
     if draft is None:
         raise CaptureRefused("no_capture")
     finish(repo, draft)
-    return screen(repo, today)
+    return screen(repo, today, draft.cluster)
 
 
-def add_missing(repo, today: date, entries: list[dict]) -> dict:
-    """The readings the battery is waiting on, merged into the latest
-    assessment (fill_missing) and stored, so the battery re-runs over them
-    by the path a live reading takes."""
-    own = fx.latest(repo.get_flexibility_assessments(), fx.GOAL_CLUSTER)
+def add_missing(repo, today: date, entries: list[dict], cluster: str | None = None) -> dict:
+    """The readings the battery is waiting on, merged into the chosen goal's
+    latest assessment (fill_missing) and stored, so the battery re-runs over
+    them by the path a live reading takes."""
+    key = chosen_goal(cluster)
+    own = fx.latest(repo.get_flexibility_assessments(), key)
     if own is None:
         raise CaptureRefused("no_assessment")
     battery = _battery(own.cluster)
@@ -508,4 +528,4 @@ def add_missing(repo, today: date, entries: list[dict]) -> dict:
     if updated is own:
         raise CaptureRefused("nothing_entered")
     repo.save_flexibility_assessment(updated)
-    return screen(repo, today)
+    return screen(repo, today, key)

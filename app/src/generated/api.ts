@@ -136,7 +136,11 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        /** Get Flexibility */
+        /**
+         * Get Flexibility
+         * @description The screen for one goal: `cluster` names it (a key of the answer's
+         *     `goals`); without it, the first goal.
+         */
         get: operations["get_flexibility_api_insights_flexibility_get"];
         put?: never;
         post?: never;
@@ -1323,6 +1327,8 @@ export interface components {
         };
         /** CaptureStartIn */
         CaptureStartIn: {
+            /** Cluster */
+            cluster?: string | null;
             /** Cold */
             cold: boolean;
         };
@@ -1854,6 +1860,16 @@ export interface components {
              */
             reason: string;
         };
+        /**
+         * FlexGoal
+         * @description A flexibility goal the screen offers (flexibility.GOAL_CLUSTERS).
+         */
+        FlexGoal: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+        };
         /** FlexReading */
         FlexReading: {
             /**
@@ -1977,6 +1993,10 @@ export interface components {
             capture: components["schemas"]["FlexCapture"] | null;
             /** Count */
             count: number;
+            /** Goal */
+            goal: string;
+            /** Goals */
+            goals: components["schemas"]["FlexGoal"][];
             /** Guide */
             guide: {
                 [key: string]: unknown;
@@ -2487,6 +2507,8 @@ export interface components {
         };
         /** MissingIn */
         MissingIn: {
+            /** Cluster */
+            cluster?: string | null;
             /** Entries */
             entries: components["schemas"]["MissingEntry"][];
         };
@@ -5579,7 +5601,9 @@ export interface operations {
     };
     get_flexibility_api_insights_flexibility_get: {
         parameters: {
-            query?: never;
+            query?: {
+                cluster?: string | null;
+            };
             header?: {
                 "x-engine-key"?: string | null;
                 "x-local-date"?: string | null;

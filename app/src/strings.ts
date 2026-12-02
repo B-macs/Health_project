@@ -716,6 +716,10 @@ export const S = {
     unreadable: (why: string) => `Could not read the flexibility record: ${why}`,
     inProgress: (done: number, total: number, started: string) =>
       `Assessment in progress: ${done} of ${total} tests, started ${started}. It picks up where you left off.`,
+    /** The same line when there is more than one goal: which goal's test is open. */
+    inProgressOf: (goal: string, done: number, total: number, started: string) =>
+      `${goal} assessment in progress: ${done} of ${total} tests, started ${started}. It picks up where you left off.`,
+    goalChoice: 'Which goal to show and test',
     resume: 'Resume assessment',
     standingGoal: 'Standing goal · no deadline',
     notMeasured: 'Not measured',
