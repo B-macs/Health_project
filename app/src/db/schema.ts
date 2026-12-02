@@ -125,4 +125,7 @@ export const KEYS = {
   /** The voice training's writes in the outbox (their outbox ids): the page reads the engine
    *  again once each has its answer, since a write alone does not make a screen read again. */
   voiceTrainingWaiting: 'voice_training_waiting',
+  /** His own answer on today's French grade test, sent and not yet confirmed
+   *  (lib/voiceLadder.ts, 2026-12-02): the ladder shows the test as on its way. */
+  voiceLadderPending: 'voice_ladder_pending',
 } as const

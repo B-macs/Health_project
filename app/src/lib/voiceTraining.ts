@@ -104,7 +104,9 @@ export async function readWaiting(store: HealthDB): Promise<string[]> {
   return getSetting<string[]>(store, KEYS.voiceTrainingWaiting, [])
 }
 
-async function waitFor(store: HealthDB, outboxId: string): Promise<string> {
+/** Have the training page read the engine again once this outbox write has its answer
+ *  (also the French grade ladder's writes, lib/voiceLadder.ts). */
+export async function waitFor(store: HealthDB, outboxId: string): Promise<string> {
   await setSetting(store, KEYS.voiceTrainingWaiting, [...(await readWaiting(store)), outboxId])
   return outboxId
 }

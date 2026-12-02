@@ -97,6 +97,7 @@ from __future__ import annotations
 import base64
 import binascii
 import logging
+from dataclasses import dataclass, field
 from datetime import date, datetime
 
 from services.voice import check_content as content
@@ -209,6 +210,18 @@ def check_days(rows: list[dict]) -> set[str]:
         if language in content.CHECK_LANGUAGES and kinds >= set(content.kinds_for(language)):
             days.add(day)
     return days
+
+
+def full_checks(rows: list[dict], language: str) -> list[tuple[str, str, list[dict]]]:
+    """Every check that holds every take `language` asks for now, as (its day, its id, its takes
+    oldest first): the checks the French grade ladder judges (services/voice_ladder.py)."""
+    needed = set(content.kinds_for(language))
+    found = []
+    for (day, session_id), takes in _checks(rows).items():
+        kinds = {take["kind"] for take in takes}
+        if _check_language(kinds) == language and kinds >= needed:
+            found.append((day, session_id, sorted(takes, key=lambda t: (t["stored_at"], t["take_id"]))))
+    return found
 
 
 def day_language(rows: list[dict], today: date) -> str:
@@ -414,6 +427,79 @@ def decode_wav(audio_wav_base64: str) -> bytes:
         raise TakeRefused("audio_not_base64") from None
 
 
+@dataclass
+class Analysed:
+    """A take read and judged (analyse_take). `reasons` not empty: it is rejected, and nothing
+    else is set."""
+    reasons: list[str] = field(default_factory=list)
+    data: bytes = b""
+    facts: dict | None = None
+    sound: object = None
+    measured_part: object = None
+    measures: object = None
+    quality: object = None
+    spoken: dict | None = None
+
+
+def analyse_take(rows: list[dict], *, take: dict, capture: dict | None, audio_wav_base64: str,
+                 room_noise: float | None = None, anchor_hz: float | None = None) -> Analysed:
+    """Read one take and judge it as the check judges every take.
+
+    The sound is read, its ends left out (TAP_SECONDS), measured against the room's level
+    when there is one and against the speaker's usual pitch from `rows` (the stored check
+    takes), the recorder's report is added, and a pronunciation task is read by
+    services/voice/pronunciation.py (a question or an answer against `anchor_hz`). Raises
+    TakeRefused for a body that is no sound at all (decode_wav); every other fault is a
+    rejection with its reasons. Shared by the check (submit_take) and the French ladder's own
+    recordings (services/voice_ladder.py), so a take is judged the same way wherever it is
+    stored."""
+    # Praat is imported here, not when the engine starts (services/voice/__init__.py).
+    from services.voice import audio, pronunciation
+    from services.voice import tracking_stats as stats
+    from services.voice import voice_check as vc
+
+    task = take["measure_as"]
+    data = decode_wav(audio_wav_base64)
+    try:
+        sound, facts = audio.sound_from_wav(data)
+    except audio.AudioError as exc:
+        return Analysed(reasons=[str(exc)])
+
+    group = _PITCH_GROUP.get(task)
+    usual_pitch = stats.expected_pitch(
+        r["record"]["measures"].get("pitch_median_hz") for r in rows if _pitch_group(r["kind"]) == group
+    ) if group else None
+
+    # The taps that start and stop a recording are not measured; the kept sound is whole.
+    measured_part = audio.without_ends(sound, TAP_SECONDS)
+    measures = vc.measure_take(measured_part, task, expected_pitch_hz=usual_pitch,
+                               room_noise=None if task == vc.KIND_ROOM else room_noise)
+    quality = vc.judge_take(measures)
+    reasons, warnings = capture_findings(capture or {}, facts)
+    quality.reasons.extend(reasons)
+    quality.warnings.extend(warnings)
+    if quality.reasons:
+        return Analysed(reasons=list(quality.reasons))
+
+    spoken = None
+    if task in _PRONUNCIATION_TASKS:
+        prepared = vc.prepare(measured_part)
+        try:
+            frames = pronunciation.voiced_frames_for(task, prepared, usual_pitch or anchor_hz)
+            spoken = pronunciation.measure(task, prepared, frames, items=take.get("items"),
+                                           usual_pitch_hz=usual_pitch, anchor_hz=anchor_hz)
+        except pronunciation.MeasurementError as exc:
+            return Analysed(reasons=[str(exc)])
+        if spoken.get("words_measured", 0) < spoken.get("words_expected", 0):
+            quality.warnings.append(f"it holds {spoken['words_measured']} of the "
+                                    f"{spoken['words_expected']} words")
+
+    if quality.warnings and quality.status == vc.STATUS_USABLE:
+        quality.status = vc.STATUS_LIMITED
+    return Analysed(data=data, facts=facts, sound=sound, measured_part=measured_part,
+                    measures=measures, quality=quality, spoken=spoken)
+
+
 def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: str, kind: str,
                 captured_at: str | None, capture: dict | None, audio_wav_base64: str) -> dict:
     """Read, judge and store one take; the verdict in the phone's words.
@@ -433,75 +519,41 @@ def submit_take(repo, *, today: date, now: datetime, session_id: str, take_id: s
         if row["take_id"] == take_id:
             return _answer(row, stored=True, already=True)
 
-    # Praat is imported here, not when the engine starts (services/voice/__init__.py).
-    from services.voice import audio, pronunciation, take_table
-    from services.voice import tracking_stats as stats
-    from services.voice import voice_check as vc
-
-    data = decode_wav(audio_wav_base64)
-    try:
-        sound, facts = audio.sound_from_wav(data)
-    except audio.AudioError as exc:
-        return _rejected(take_id, kind, [str(exc)])
-
     # The check's room take is its newest one (rows are oldest first): a room take
     # recorded again replaces the first for every take after it.
     room = next((r for r in reversed(rows) if r["session_id"] == session_id and r["kind"] == content.KIND_ROOM), None)
     room_noise = room["record"]["measures"].get("noise_dbfs") if room else None
-    group = _PITCH_GROUP.get(task)
-    usual_pitch = stats.expected_pitch(
-        r["record"]["measures"].get("pitch_median_hz") for r in rows if _pitch_group(r["kind"]) == group
-    ) if group else None
+    anchor = _check_anchor(rows, session_id) if task in _SENTENCES else None
+    done = analyse_take(rows, take=take, capture=capture, audio_wav_base64=audio_wav_base64,
+                        room_noise=room_noise, anchor_hz=anchor)
+    if done.reasons:
+        return _rejected(take_id, kind, done.reasons)
 
-    # The taps that start and stop a recording are not measured; the kept sound is whole.
-    measured_part = audio.without_ends(sound, TAP_SECONDS)
-    measures = vc.measure_take(measured_part, task, expected_pitch_hz=usual_pitch,
-                               room_noise=None if task == vc.KIND_ROOM else room_noise)
-    quality = vc.judge_take(measures)
-    reasons, warnings = capture_findings(capture or {}, facts)
-    quality.reasons.extend(reasons)
-    quality.warnings.extend(warnings)
-    if quality.reasons:
-        return _rejected(take_id, kind, list(quality.reasons))
+    from services.voice import audio, take_table
+    from services.voice import voice_check as vc
 
-    spoken = None
-    if task in _PRONUNCIATION_TASKS:
-        prepared = vc.prepare(measured_part)
-        anchor = _check_anchor(rows, session_id) if task in _SENTENCES else None
-        try:
-            frames = pronunciation.voiced_frames_for(task, prepared, usual_pitch or anchor)
-            spoken = pronunciation.measure(task, prepared, frames, items=take.get("items"),
-                                           usual_pitch_hz=usual_pitch, anchor_hz=anchor)
-        except pronunciation.MeasurementError as exc:
-            return _rejected(take_id, kind, [str(exc)])
-        if spoken.get("words_measured", 0) < spoken.get("words_expected", 0):
-            quality.warnings.append(f"it holds {spoken['words_measured']} of the "
-                                    f"{spoken['words_expected']} words")
+    hoarseness = _hoarseness(repo, rows, session_id, done.measured_part) if task == content.TASK_READING else None
 
-    if quality.warnings and quality.status == vc.STATUS_USABLE:
-        quality.status = vc.STATUS_LIMITED
-
-    hoarseness = _hoarseness(repo, rows, session_id, measured_part) if task == content.TASK_READING else None
-
+    facts = done.facts
     conditions = {**(capture or {}), "container": facts["container"],
                   "source_sample_rate_hz": facts["source_sample_rate_hz"]}
     record = take_table.build_take_record(
-        session_id=session_id, take_id=take_id, kind=kind, measures=measures, quality=quality,
+        session_id=session_id, take_id=take_id, kind=kind, measures=done.measures, quality=done.quality,
         captured_on=today.isoformat(), captured_at=captured_at, language=take["language"],
         source={"channels": facts["channels"], "frames": facts["frames"],
                 "content_version": content.CONTENT_VERSION, "distance_rule": content.DISTANCE_RULE,
                 "reading_id": take["reading_id"],
-                "ends_left_out_s": TAP_SECONDS if measured_part is not sound else 0.0},
+                "ends_left_out_s": TAP_SECONDS if done.measured_part is not done.sound else 0.0},
         capture=conditions,
-        pronunciation=spoken,
+        pronunciation=done.spoken,
         hoarseness=hoarseness,
     )
     name = audio_object_name(today.isoformat(), session_id, take_id, kind)
-    repo.keep_voice_audio(name, audio.flac_from_wav(data))
+    repo.keep_voice_audio(name, audio.flac_from_wav(done.data))
     row = {
         "take_id": take_id, "session_id": session_id, "captured_on": today.isoformat(),
         "captured_at": captured_at, "kind": kind, "language": take["language"],
-        "status": quality.status, "analysis_version": vc.VOICE_CHECK_ANALYSIS_VERSION,
+        "status": done.quality.status, "analysis_version": vc.VOICE_CHECK_ANALYSIS_VERSION,
         "record": record, "audio_object": name, "stored_at": now.isoformat(timespec="seconds"),
     }
     repo.save_voice_take(row)

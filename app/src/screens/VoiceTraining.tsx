@@ -11,47 +11,20 @@
 // - The library opens with day 1: every card, to practise any time; it records nothing.
 // - Voice training is not training load: it never marks a day trained and never counts in
 //   strain.
-import { useLiveQuery } from 'dexie-react-hooks'
-import { useEffect, useState } from 'react'
-import { KEYS, getSetting } from '../db/schema'
-import { localDay } from '../lib/api'
+// - The French grade ladder (2026-12-02) has its own section on this page (VoiceLadder.tsx).
+import { useState } from 'react'
 import { useApp } from '../lib/appState'
-import { useCached } from '../lib/cache'
+import { useVoiceTraining } from '../lib/useVoiceTraining'
 import {
-  VOICE_TRAINING, cardOf, forgetWrites, keepPending, nextItem, readPending, readWaiting, sendReadiness, settledWrites,
-  stillPending, withPending, type Readiness, type TrainingItem, type VoiceTraining,
+  cardOf, nextItem, sendReadiness, type Readiness, type TrainingItem, type VoiceTraining,
 } from '../lib/voiceTraining'
 import { S } from '../strings'
 import { Freshness } from '../ui/Freshness'
 import { Spinner } from '../ui/parts'
 import { Head } from './Extras'
+import { LadderSection } from './VoiceLadder'
 
-/** The training as this phone shows it: the engine's answer for today, with what this phone
- *  did and the engine has not answered yet. Undefined while nothing for today is at hand. */
-export function useVoiceTraining() {
-  const { store, ctx } = useApp()
-  const view = useCached<VoiceTraining>(store, VOICE_TRAINING, null, ctx, { today: true })
-  const today = localDay()
-  const data = view.data && view.data.date === today ? view.data : undefined
-  const pending = useLiveQuery(() => readPending(store), [store]) ?? []
-  const recordedOn = useLiveQuery(() => getSetting<string | null>(store, KEYS.voiceCheckRecorded, null), [store]) ?? null
-  // Drop what the engine's answer has: a card it counted, an earlier day's entries.
-  useEffect(() => {
-    if (!data) return
-    const keep = stillPending(data, pending)
-    if (keep.length !== pending.length) void keepPending(store, keep)
-  }, [data, pending, store])
-  // A write reaching the engine does not make a screen read again: read again once each of
-  // this page's writes has its answer, so an answer or a card moves the page on.
-  const waiting = useLiveQuery(() => readWaiting(store), [store]) ?? []
-  const settled = useLiveQuery(() => settledWrites(store, waiting), [store, waiting.join(',')]) ?? []
-  const { again } = view
-  useEffect(() => {
-    if (!settled.length) return
-    void forgetWrites(store, settled).then(again)
-  }, [settled.join(','), store, again])
-  return { view, data, shown: data ? withPending(data, pending, recordedOn) : undefined }
-}
+export { useVoiceTraining }
 
 /** The tile's line: where the training stands today. */
 export function tileLine(t: VoiceTraining | undefined): string {
@@ -261,6 +234,7 @@ export function VoiceTrainingScreen() {
           <>
             <StageBody t={shown} />
             {(shown.stage === 'complete' || shown.stage === 'vhi10_after') && <VhiTotals totals={shown.vhi10} />}
+            <LadderSection t={shown} />
             <Library t={shown} />
           </>
         )

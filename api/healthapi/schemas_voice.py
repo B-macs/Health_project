@@ -219,6 +219,121 @@ CardId = Annotated[str, Field(min_length=2, max_length=60, pattern=r"^[a-z][a-z0
 VhiWhen = Literal["before", "after"]
 
 
+# ── The French grade ladder (2026-12-02): services/voice_ladder.py ──────────────────────
+
+#: How a grade is tested for him: his own answer; judged on the day's French check; or a test
+#: of its own (grade 8).
+LadderTest = Literal["self", "check", "own_test"]
+Technique = Literal["yes", "partly", "not_yet"]
+
+
+class VoiceLadderGrade(BaseModel):
+    number: int
+    title: str
+    skill: str
+    test: LadderTest
+    status: Literal["passed", "current", "locked"]
+    passing_days: int
+    #: Grades 2 and 3 once the contrast is recorded: whether the app told his English from his
+    #: French. Null for every other grade, and before the contrast.
+    heard: bool | None
+
+
+class VoiceLadderCurrent(BaseModel):
+    """The grade he is on. A grade of his own answer reads `text` and asks `self_check`."""
+    number: int
+    title: str
+    skill: str
+    test: LadderTest
+    card_ids: list[CardId]
+    passing_days: int
+    prompt: str | None
+    text: str | None
+    text_language: str | None
+    self_check: str | None
+    #: A grade judged on the check: the language today's check reads ("French", "English").
+    check_language_today: str | None
+
+
+class VoiceLadderLine(BaseModel):
+    """One thing a test looked at, by its name (the phone holds the words), and whether it held."""
+    key: str
+    passed: bool
+
+
+class VoiceLadderTestResult(BaseModel):
+    date: str
+    grade: int
+    passed: bool
+    source: LadderTest
+    lines: list[VoiceLadderLine]
+
+
+class VoiceLadderHeard(BaseModel):
+    number: int
+    heard: bool
+
+
+class VoiceLadderContrast(BaseModel):
+    done: bool
+    done_on: str | None
+    recorded: int
+    needed: int
+    grades: list[VoiceLadderHeard]
+
+
+class VoiceLadder(BaseModel):
+    """Where the owner stands on the French grade ladder, on the phone's day.
+
+    `stage`: `locked` (the plan is not complete), `contrast` (the one-off contrast first),
+    `grade` (the current grade), `complete`."""
+    date: str
+    stage: Literal["locked", "contrast", "grade", "complete"]
+    opened_on: str | None
+    pass_days: int
+    grades: list[VoiceLadderGrade]
+    current: VoiceLadderCurrent | None
+    #: A test counted today, of any grade: the next one is tomorrow.
+    tested_today: bool
+    today: VoiceLadderTestResult | None
+    contrast: VoiceLadderContrast
+    technique_answers: list[Technique]
+    version: str
+
+
+class VoiceLadderRecordingOut(BaseModel):
+    """One of the ladder's own recordings (the contrast, grade 8's paragraph), in the check's
+    own shape, so the check's page records it."""
+    date: str
+    test: Literal["contrast", "carryover"]
+    #: The recording in progress, or null: the phone then mints a new id.
+    session_id: str | None
+    done: bool
+    distance: str
+    takes: list[VoiceTakePlan]
+    content_version: str
+    about_minutes: int
+    #: Grade 8's question once its two readings are stored; null otherwise.
+    throat: VoiceThroat | None = None
+
+
+class VoiceLadderAttemptIn(BaseModel):
+    """His own answer on today's test of a grade of his own answer."""
+    id: EntryId
+    grade: int = Field(ge=1, le=8)
+    technique: Technique
+    ease: ThroatAnswer
+    #: The phone's clock, ISO 8601 with its offset.
+    at: str | None = Field(default=None, max_length=40)
+
+
+class VoiceLadderAttemptOut(BaseModel):
+    id: str
+    grade: int
+    stored: bool
+    already_stored: bool
+
+
 class VoiceTrainingRange(BaseModel):
     """His own range in one language: its complete check days so far, of the days it needs."""
     language: str
@@ -284,6 +399,9 @@ class VoiceTrainingOut(BaseModel):
     #: Every card by group; empty until day 1 opens.
     library: list[VoiceLibraryGroup]
     content_version: str
+    #: The French grade ladder (services/voice_ladder.py). Absent from an answer kept on the
+    #: phone from before the ladder.
+    ladder: VoiceLadder | None = None
 
 
 class VoiceCardIn(BaseModel):

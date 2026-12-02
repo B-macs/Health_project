@@ -266,6 +266,8 @@ function Shell(p: ShellProps) {
               <Route path="/training/voice/day/:n/:card">{(params) => <TrainingTab extra="voice-card" slug={params.card} day={params.n} />}</Route>
               <Route path="/training/voice/practice/:card">{(params) => <TrainingTab extra="voice-card" slug={params.card} />}</Route>
               <Route path="/training/voice/vhi10/:when">{(params) => <TrainingTab extra="voice-vhi10" slug={params.when} />}</Route>
+              <Route path="/training/voice/ladder/test"><TrainingTab extra="voice-ladder-test" /></Route>
+              <Route path="/training/voice/ladder/:test">{(params) => <TrainingTab extra="voice-ladder-recording" slug={params.test} />}</Route>
               <Route path="/insights"><Insights /></Route>
               <Route path="/insights/strength"><StrengthScreen /></Route>
               <Route path="/insights/metabolism"><MetabolismScreen /></Route>

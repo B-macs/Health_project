@@ -1028,6 +1028,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/voice/ladder/answers": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voice Ladder Answer */
+        post: operations["post_voice_ladder_answer_api_voice_ladder_answers_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/ladder/attempts": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voice Ladder Attempt */
+        post: operations["post_voice_ladder_attempt_api_voice_ladder_attempts_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/ladder/recording": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Voice Ladder Recording */
+        get: operations["get_voice_ladder_recording_api_voice_ladder_recording_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/ladder/takes": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voice Ladder Take */
+        post: operations["post_voice_ladder_take_api_voice_ladder_takes_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/voice/results": {
         parameters: {
             query?: never;
@@ -4406,6 +4474,197 @@ export interface components {
             /** Value */
             value: number;
         };
+        /**
+         * VoiceLadder
+         * @description Where the owner stands on the French grade ladder, on the phone's day.
+         *
+         *     `stage`: `locked` (the plan is not complete), `contrast` (the one-off contrast first),
+         *     `grade` (the current grade), `complete`.
+         */
+        VoiceLadder: {
+            contrast: components["schemas"]["VoiceLadderContrast"];
+            current: components["schemas"]["VoiceLadderCurrent"] | null;
+            /** Date */
+            date: string;
+            /** Grades */
+            grades: components["schemas"]["VoiceLadderGrade"][];
+            /** Opened On */
+            opened_on: string | null;
+            /** Pass Days */
+            pass_days: number;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "locked" | "contrast" | "grade" | "complete";
+            /** Technique Answers */
+            technique_answers: ("yes" | "partly" | "not_yet")[];
+            /** Tested Today */
+            tested_today: boolean;
+            today: components["schemas"]["VoiceLadderTestResult"] | null;
+            /** Version */
+            version: string;
+        };
+        /**
+         * VoiceLadderAttemptIn
+         * @description His own answer on today's test of a grade of his own answer.
+         */
+        VoiceLadderAttemptIn: {
+            /** At */
+            at?: string | null;
+            /**
+             * Ease
+             * @enum {string}
+             */
+            ease: "easy" | "slightly_tight" | "tight";
+            /** Grade */
+            grade: number;
+            /** Id */
+            id: string;
+            /**
+             * Technique
+             * @enum {string}
+             */
+            technique: "yes" | "partly" | "not_yet";
+        };
+        /** VoiceLadderAttemptOut */
+        VoiceLadderAttemptOut: {
+            /** Already Stored */
+            already_stored: boolean;
+            /** Grade */
+            grade: number;
+            /** Id */
+            id: string;
+            /** Stored */
+            stored: boolean;
+        };
+        /** VoiceLadderContrast */
+        VoiceLadderContrast: {
+            /** Done */
+            done: boolean;
+            /** Done On */
+            done_on: string | null;
+            /** Grades */
+            grades: components["schemas"]["VoiceLadderHeard"][];
+            /** Needed */
+            needed: number;
+            /** Recorded */
+            recorded: number;
+        };
+        /**
+         * VoiceLadderCurrent
+         * @description The grade he is on. A grade of his own answer reads `text` and asks `self_check`.
+         */
+        VoiceLadderCurrent: {
+            /** Card Ids */
+            card_ids: string[];
+            /** Check Language Today */
+            check_language_today: string | null;
+            /** Number */
+            number: number;
+            /** Passing Days */
+            passing_days: number;
+            /** Prompt */
+            prompt: string | null;
+            /** Self Check */
+            self_check: string | null;
+            /** Skill */
+            skill: string;
+            /**
+             * Test
+             * @enum {string}
+             */
+            test: "self" | "check" | "own_test";
+            /** Text */
+            text: string | null;
+            /** Text Language */
+            text_language: string | null;
+            /** Title */
+            title: string;
+        };
+        /** VoiceLadderGrade */
+        VoiceLadderGrade: {
+            /** Heard */
+            heard: boolean | null;
+            /** Number */
+            number: number;
+            /** Passing Days */
+            passing_days: number;
+            /** Skill */
+            skill: string;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "passed" | "current" | "locked";
+            /**
+             * Test
+             * @enum {string}
+             */
+            test: "self" | "check" | "own_test";
+            /** Title */
+            title: string;
+        };
+        /** VoiceLadderHeard */
+        VoiceLadderHeard: {
+            /** Heard */
+            heard: boolean;
+            /** Number */
+            number: number;
+        };
+        /**
+         * VoiceLadderLine
+         * @description One thing a test looked at, by its name (the phone holds the words), and whether it held.
+         */
+        VoiceLadderLine: {
+            /** Key */
+            key: string;
+            /** Passed */
+            passed: boolean;
+        };
+        /**
+         * VoiceLadderRecordingOut
+         * @description One of the ladder's own recordings (the contrast, grade 8's paragraph), in the check's
+         *     own shape, so the check's page records it.
+         */
+        VoiceLadderRecordingOut: {
+            /** About Minutes */
+            about_minutes: number;
+            /** Content Version */
+            content_version: string;
+            /** Date */
+            date: string;
+            /** Distance */
+            distance: string;
+            /** Done */
+            done: boolean;
+            /** Session Id */
+            session_id: string | null;
+            /** Takes */
+            takes: components["schemas"]["VoiceTakePlan"][];
+            /**
+             * Test
+             * @enum {string}
+             */
+            test: "contrast" | "carryover";
+            throat?: components["schemas"]["VoiceThroat"] | null;
+        };
+        /** VoiceLadderTestResult */
+        VoiceLadderTestResult: {
+            /** Date */
+            date: string;
+            /** Grade */
+            grade: number;
+            /** Lines */
+            lines: components["schemas"]["VoiceLadderLine"][];
+            /** Passed */
+            passed: boolean;
+            /**
+             * Source
+             * @enum {string}
+             */
+            source: "self" | "check" | "own_test";
+        };
         /** VoiceLanguageResults */
         VoiceLanguageResults: {
             baseline: components["schemas"]["VoiceBaseline"];
@@ -4655,6 +4914,7 @@ export interface components {
             day: components["schemas"]["VoiceTrainingDay"] | null;
             /** Days Done */
             days_done: number;
+            ladder?: components["schemas"]["VoiceLadder"] | null;
             /** Library */
             library: components["schemas"]["VoiceLibraryGroup"][];
             /** Plan Days */
@@ -7196,6 +7456,148 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceCheckOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voice_ladder_answer_api_voice_ladder_answers_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceAnswerIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceAnswerOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voice_ladder_attempt_api_voice_ladder_attempts_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceLadderAttemptIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceLadderAttemptOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_voice_ladder_recording_api_voice_ladder_recording_get: {
+        parameters: {
+            query: {
+                test: "contrast" | "carryover";
+            };
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceLadderRecordingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voice_ladder_take_api_voice_ladder_takes_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceTakeIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceTakeOut"];
                 };
             };
             /** @description Validation Error */

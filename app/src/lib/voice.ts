@@ -11,6 +11,9 @@ import { ulid } from './ulid'
 
 type Schemas = components['schemas']
 export type VoiceCheck = Schemas['VoiceCheckOut']
+/** What a recording page records: the voice check, or one of the French grade ladder's own
+ *  recordings (2026-12-02), which the engine sends in the check's own shape without a range. */
+export type RecordingPlan = Omit<VoiceCheck, 'baseline'> & { baseline?: VoiceCheck['baseline'] }
 export type VoiceTakePlan = Schemas['VoiceTakePlan']
 export type VoiceTakeIn = Schemas['VoiceTakeIn']
 export type VoiceVerdict = Schemas['VoiceTakeOut']
@@ -74,7 +77,7 @@ export async function takeSent(store: HealthDB, waiting: Waiting, now: Date = ne
 }
 
 /** How many of the check's takes still wait for the engine's answer. */
-export function waitingCount(check: VoiceCheck, local: Local): number {
+export function waitingCount(check: RecordingPlan, local: Local): number {
   return check.takes.filter((take) => local[take.kind] === 'sent').length
 }
 
@@ -103,7 +106,7 @@ export function recorded(take: VoiceTakePlan, local: Local): boolean {
 }
 
 /** The first take still to record, in the engine's order; null when the check is complete. */
-export function nextTake(check: VoiceCheck, local: Local): VoiceTakePlan | null {
+export function nextTake(check: RecordingPlan, local: Local): VoiceTakePlan | null {
   return check.takes.find((take) => !recorded(take, local)) ?? null
 }
 
@@ -128,13 +131,14 @@ export function isoWithOffset(at: Date): string {
 }
 
 /** Put a take in the outbox; the outbox item's id (the screen waits on it for the answer).
- *  The take's own id is minted here, so the same take sent twice is stored once. */
+ *  The take's own id is minted here, so the same take sent twice is stored once. `path` is
+ *  where it goes: the check's takes, or the French grade ladder's. */
 export async function sendTake(
-  store: HealthDB, sessionId: string, kind: TakeKind, take: Take, now: Date = new Date(),
+  store: HealthDB, sessionId: string, kind: TakeKind, take: Take, now: Date = new Date(), path: string = VOICE_TAKES,
 ): Promise<{ outboxId: string; takeId: string }> {
   const takeId = ulid(now.getTime())
   const outboxId = await enqueue(store, {
-    kind: VOICE_TAKE_WRITE, method: 'POST', path: VOICE_TAKES, body: takeBody(sessionId, takeId, kind, take, now),
+    kind: VOICE_TAKE_WRITE, method: 'POST', path, body: takeBody(sessionId, takeId, kind, take, now),
   }, now)
   return { outboxId, takeId }
 }
@@ -149,7 +153,7 @@ export function answerFor(answer: unknown, takeId: string | null): VoiceVerdict 
 
 /** The check's id for this visit: the one the engine says is in progress today, else a new
  *  one. Minted once per visit, so every take of the visit belongs to one check. */
-export function sessionIdFor(check: VoiceCheck | undefined, minted: string): string {
+export function sessionIdFor(check: RecordingPlan | undefined, minted: string): string {
   return check?.session_id ?? minted
 }
 
@@ -167,7 +171,7 @@ export interface ThroatQuestion {
  *  check this visit's takes were sent under (`visitSession`): those may still be on their
  *  way, and the answer follows them through the outbox. "Do another check" (`another`)
  *  makes a new check, so the engine's finished one is this visit's only when its id is. */
-export function throatQuestion(engine: VoiceCheck | undefined, visitSession: string, another: boolean): ThroatQuestion | null {
+export function throatQuestion(engine: RecordingPlan | undefined, visitSession: string, another: boolean): ThroatQuestion | null {
   if (!engine || engine.throat === undefined) return null
   const asked = engine.throat
   if (asked && (!another || asked.session_id === visitSession)) return { sessionId: asked.session_id, stored: asked.answer }
@@ -203,9 +207,11 @@ export function answerBody(sessionId: string, throat: ThroatAnswer, at: Date): V
 }
 
 /** Put an answer in the outbox, behind the check's takes; the outbox item's id. A later
- *  answer about the same check replaces the first at the engine. */
-export async function sendAnswer(store: HealthDB, sessionId: string, throat: ThroatAnswer, now: Date = new Date()): Promise<string> {
+ *  answer about the same check replaces the first at the engine. `path`: the check's
+ *  answers, or the French grade ladder's (grade 8's test). */
+export async function sendAnswer(store: HealthDB, sessionId: string, throat: ThroatAnswer, now: Date = new Date(),
+  path: string = VOICE_ANSWERS): Promise<string> {
   return enqueue(store, {
-    kind: VOICE_ANSWER_WRITE, method: 'POST', path: VOICE_ANSWERS, body: answerBody(sessionId, throat, now),
+    kind: VOICE_ANSWER_WRITE, method: 'POST', path, body: answerBody(sessionId, throat, now),
   }, now)
 }

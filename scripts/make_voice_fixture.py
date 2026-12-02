@@ -18,7 +18,10 @@ value of the owner's own voice is written into this repo (it is public).
 The mock's voice training (2026-12-02) is the engine's own answer
 (services/voice_training.view) at each stage of the plan, over made-up check
 days and a made-up record: the cards and the library once, then one answer per
-stage without them (the mock puts them back).
+stage without them (the mock puts them back). Each answer carries the French
+grade ladder (services/voice_ladder.view): locked during the plan, then, after a
+made-up finished plan, the ladder at each of its steps; and the ladder's two
+recordings before anything is recorded (services/voice_ladder.recording_state).
 """
 from __future__ import annotations
 
@@ -142,11 +145,130 @@ def _check_rows(day: date, language: str) -> list[dict]:
             for minute, kind in enumerate(content.kinds_for(language))]
 
 
+def _ladder_check(day: date) -> list[dict]:
+    """A complete made-up French check whose pronunciation and melody hold the ladder's lines."""
+    from services.voice import check_content as content
+
+    session = f"ladder-fr-{day.isoformat()}"
+    spoken = {"glide_fr": {"f2_retention": 0.82}, "words_fr": {"median_drift_bark": 0.25},
+              "hum_fr": {"pitch_hz": 112.0}, "question_fr": {"end_rise_st": 3.0, "start_above_anchor_st": 1.0},
+              "answer_fr": {"end_rise_st": -1.5, "start_above_anchor_st": 0.5}}
+    return [{"take_id": f"{session}-{kind}", "session_id": session, "captured_on": day.isoformat(), "kind": kind,
+             "language": content.take_for(kind)["language"], "status": "usable",
+             "record": {"pronunciation": spoken[kind]} if kind in spoken else {},
+             "stored_at": f"{day.isoformat()}T08:{minute:02d}:00+00:00"}
+            for minute, kind in enumerate(content.kinds_for("fr"))]
+
+
+class _LadderRepo:
+    """Nothing recorded on the ladder: its recordings as the engine first asks for them."""
+
+    def get_config_value(self, key):
+        return None
+
+
+def _ladder_stages(DAY: date) -> tuple[dict[str, dict], dict[str, dict]]:
+    """The voice training once its plan is done, with the ladder at each of its steps on DAY,
+    over a made-up finished plan and a made-up ladder record; and the ladder's two recordings."""
+    from datetime import timedelta
+
+    from services import voice_ladder as vl
+    from services import voice_training as vt
+    from services.voice import ladder_content as lc
+    from services.voice import training_content as tc
+
+    start = DAY - timedelta(days=40)
+    rows = [r for n in range(10) for r in _check_rows(start - timedelta(days=12 - n), "en" if n % 2 == 0 else "fr")]
+    plan = {**vt.empty_record(),
+            "vhi10": [{"id": "vhi-before", "date": (start - timedelta(days=1)).isoformat(), "when": "before",
+                       "answers": [1] * 10, "total": 10, "stored_at": f"{start.isoformat()}T07:00:00+00:00"}],
+            "readiness": [{"id": "ready", "date": start.isoformat(), "answer": "not_worse",
+                           "stored_at": f"{start.isoformat()}T07:30:00+00:00"}]}
+    for number in range(1, tc.PLAN_DAYS + 1):
+        day = start + timedelta(days=number - 1)
+        rows += _check_rows(day, "en" if number % 2 else "fr")
+        plan["cards"] += [{"id": f"card-{number}-{n}", "date": day.isoformat(), "plan_day": number, "card": card,
+                           "outcome": "done", "stored_at": f"{day.isoformat()}T09:{n:02d}:00+00:00"}
+                          for n, card in enumerate(tc.day_cards(number))]
+    opened = start + timedelta(days=tc.PLAN_DAYS)
+    plan["vhi10"].append({"id": "vhi-after", "date": opened.isoformat(), "when": "after", "answers": [0] * 10,
+                          "total": 6, "stored_at": f"{opened.isoformat()}T08:00:00+00:00"})
+
+    def on(n: int) -> date:
+        return opened + timedelta(days=n)
+
+    def take(kind: str, day: date, measures: dict, minute: int, test_id: str) -> dict:
+        return {"take_id": f"{kind}-{day.isoformat()}", "test_id": test_id, "test": lc.test_of(kind), "kind": kind,
+                "date": day.isoformat(), "status": "usable", "warnings": [], "measures": measures,
+                "stored_at": f"{day.isoformat()}T08:{minute:02d}:00+00:00"}
+
+    def contrast(drift_fr: float = 0.2) -> list[dict]:
+        return [take("contrast_glide_en", opened, {"f2_retention": 0.40}, 1, "contrast"),
+                take("contrast_glide_fr", opened, {"f2_retention": 0.82}, 2, "contrast"),
+                take("contrast_words_en", opened, {"median_drift_bark": 1.0}, 3, "contrast"),
+                take("contrast_words_fr", opened, {"median_drift_bark": drift_fr}, 4, "contrast")]
+
+    def own(day: date, grade: int) -> dict:
+        return {"id": f"own-{grade}-{day.isoformat()}", "date": day.isoformat(), "grade": grade, "technique": "yes",
+                "ease": "easy", "stored_at": f"{day.isoformat()}T18:00:00+00:00"}
+
+    def through(last: int) -> tuple[list[dict], list[dict], list[dict], list[dict], list[dict]]:
+        """Grades 1 to `last` passed, three days each, from the day after the contrast."""
+        attempts, checks, answers, takes, ladder_answers = [], [], [], [], []
+        day = 1
+        for grade in range(1, last + 1):
+            for _ in range(lc.PASS_DAYS):
+                test = lc.GRADE_BY_NUMBER[grade].test
+                if test == lc.TEST_SELF:
+                    attempts.append(own(on(day), grade))
+                elif test == lc.TEST_CHECK:
+                    french = _ladder_check(on(day))
+                    checks += french
+                    answers.append({"session_id": french[0]["session_id"], "throat": "easy"})
+                else:
+                    test_id = f"carryover-{on(day).isoformat()}"
+                    takes += [take("carryover_fr", on(day), {"cpps_db": 11.8, "pitch_median_hz": 114.0}, 10, test_id),
+                              take("carryover_en", on(day), {"cpps_db": 12.0, "pitch_median_hz": 112.0}, 11, test_id)]
+                    ladder_answers.append({"test_id": test_id, "date": on(day).isoformat(), "throat": "easy",
+                                           "stored_at": f"{on(day).isoformat()}T08:20:00+00:00"})
+                day += 1
+        return attempts, checks, answers, takes, ladder_answers
+
+    def record(takes=(), attempts=(), answers=()) -> dict:
+        return {**vl.empty_record(), "takes": list(takes), "attempts": list(attempts), "answers": list(answers)}
+
+    yesterday = DAY - timedelta(days=1)
+    one = through(1)
+    two_by_check = through(2)
+    seven, eight = through(7), through(8)
+    french_today = _ladder_check(DAY)
+    steps = {
+        "ladder_contrast": (record(), [], []),
+        "ladder_grade1": (record(contrast()), [], []),
+        "ladder_grade1_tested": (record(contrast(), [own(DAY, 1)]), [], []),
+        "ladder_grade2_french": (record(contrast(), one[0]), _check_rows(yesterday, "en"), []),
+        "ladder_grade2_english": (record(contrast(), one[0]), _check_rows(yesterday, "fr"), []),
+        "ladder_grade2_tested": (record(contrast(), one[0]), french_today,
+                                 [{"session_id": french_today[0]["session_id"], "throat": "easy"}]),
+        "ladder_grade3_own": (record(contrast(drift_fr=0.7), two_by_check[0]), two_by_check[1], two_by_check[2]),
+        "ladder_grade8": (record(contrast(), seven[0]), seven[1], seven[2]),
+        "ladder_complete": (record(contrast() + eight[3], eight[0], eight[4]), eight[1], eight[2]),
+    }
+    stages = {}
+    for name, (ladder, checks, answers) in steps.items():
+        all_rows = rows + checks
+        training = vt.view(plan, all_rows, DAY)
+        stages[name] = {**training, "ladder": vl.view(ladder, all_rows, answers, training, DAY)}
+    recordings = {test: vl.recording_state(_LadderRepo(), DAY, test) for test in lc.TESTS}
+    return stages, recordings
+
+
 def render_training() -> str:
     """The voice training at each stage on DAY, over made-up check days and records."""
     from datetime import timedelta
 
-    from healthapi.schemas_voice import VoiceTrainingOut
+    from healthapi.schemas_voice import VoiceLadderRecordingOut, VoiceTrainingOut
+    from services import voice_ladder as vl
     from services import voice_training as vt
     from services.voice import training_content as tc
 
@@ -173,17 +295,23 @@ def render_training() -> str:
     today_check = two_days + _check_rows(DAY, "en")
     day3_done = {**started, "cards": cards + [entry("card", 40 + n, DAY, plan_day=3, card=c, outcome="done")
                                              for n, c in enumerate(tc.day_cards(3))]}
-    stages = {
-        "range": vt.view(vt.empty_record(), some, DAY),
-        "vhi10_before": vt.view(vt.empty_record(), ranges, DAY),
-        "readiness": vt.view(ready, ranges, DAY),
-        "readiness_worse": vt.view(worse, ranges, DAY),
-        "day1": vt.view(on_day1, ranges, DAY),
-        "day_check": vt.view(day3, two_days, DAY),
-        "day": vt.view(day3, today_check, DAY),
-        "done_today": vt.view(day3_done, today_check, DAY),
+    plan_stages = {
+        "range": (vt.empty_record(), some),
+        "vhi10_before": (vt.empty_record(), ranges),
+        "readiness": (ready, ranges),
+        "readiness_worse": (worse, ranges),
+        "day1": (on_day1, ranges),
+        "day_check": (day3, two_days),
+        "day": (day3, today_check),
+        "done_today": (day3_done, today_check),
     }
-    out = {"cards": None, "library": None, "stages": {}}
+    stages = {}
+    for name, (record, rows) in plan_stages.items():
+        training = vt.view(record, rows, DAY)
+        stages[name] = {**training, "ladder": vl.view(vl.empty_record(), rows, [], training, DAY)}
+    ladder_stages, recordings = _ladder_stages(DAY)
+    stages.update(ladder_stages)
+    out = {"cards": None, "library": None, "stages": {}, "recordings": {}}
     for name, answer in stages.items():
         answer = VoiceTrainingOut.model_validate(answer).model_dump(mode="json")
         out["cards"] = answer.pop("cards")
@@ -191,6 +319,8 @@ def render_training() -> str:
         if library:
             out["library"] = library
         out["stages"][name] = answer
+    for test, answer in recordings.items():
+        out["recordings"][test] = VoiceLadderRecordingOut.model_validate(answer).model_dump(mode="json")
     return json.dumps(out, indent=1, ensure_ascii=False) + "\n"
 
 
