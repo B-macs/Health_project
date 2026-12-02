@@ -360,10 +360,11 @@ describe("Training's two tiles", () => {
   // The owner, 2026-11-30, on the voice check: "within training it would be another tile to
   // be performed similarly like Tendon training". It has its own row, so the two session
   // tiles keep their halves and no tile's words are cut.
-  it('the voice check is a third tile, on its own row under the two', () => {
+  // Since 2026-12-02 the tile is the voice training's, whose days start with the check.
+  it('the voice training is a third tile, on its own row under the two', () => {
     const html = draw(<TrainingTiles onTrainingDay={() => undefined} />)
     expect(html.indexOf('tile-daily')).toBeLessThan(html.indexOf('tile-voice'))
     expect(html).toMatch(/<\/div><button class="card tile tile--button tile--wide" data-testid="tile-voice"/)
-    expect(text(html)).toContain(S.voice.title)
+    expect(text(html)).toContain(S.voiceTraining.title)
   })
 })

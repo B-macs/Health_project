@@ -1,0 +1,66 @@
+# The voice training in Health (2026-12-02)
+
+The owner, of the voice app's Training tab: *"it is actual training, currently we only have the
+recording part added"*. The plan of that day (eight questions, each with a recommendation) and his
+answers: *"All else is as recommended, I do have the pulmo train"*, and to the storage question,
+*"Im limited to only one Supabase table so I cant create another"*.
+
+## What came over
+
+- **The 10-day plan** of the voice app (B-macs/health-voice-training, `ui/training_plan.py` at
+  5a7d0c8): each day the voice check, then 2 to 4 timed cards: a release, the day's easy-voice or
+  carryover work, and a cool-down. French sounds on days 6 to 10, one a day (R, nasal vowels,
+  rounded vowels, consonants, melody); the Pulmo-Train on days 6, 8 and 9; days 1 to 3 the
+  shortest and with no device. The day budgets are the voice app's own (8 to 13 minutes on its
+  15-minute cap, its recording counted at 2 minutes).
+- **All 43 cards** (`services/voice/training_content.py`): 21 in the plan, 22 in a library. Each
+  card is four steps, a text to read when it has one, and one countdown. Each records its goal and
+  its reason (from the voice app's catalogue), as every exercise in this repo does, and neither is
+  shown.
+- **The day rules**: a day counts when its check and every card are done on one date, a date after
+  the day before counted (the next day opens tomorrow). A day left half done starts again from
+  the check; a missed date costs nothing.
+- **"Is your voice worse today?"** before day 1 only; "worse" asks again the next day.
+- **The VHI-10** (Rosen et al. 2004) before day 1 and after day 10; both totals on the Voice page.
+
+## What changed, and why
+
+| Change | Why |
+|---|---|
+| The German practice texts are English (the voice app's own English paragraph, and its English easy-onset text it never used); French cards keep French | German is set aside (2026-12-01); learn the easy voice where it comes easier, then carry it into French (his answer 3) |
+| Health's voice check is the day's recording, and it comes first | Practice must not warm up the voice the check measures |
+| A day's check counts with every take its language asks for, a French check's pronunciation and melody takes included | The plan's French days practise the very sounds those takes measure |
+| Day 1 waits until his own range is set (5 check days in each language), and the library opens with day 1 | With a check every training day, a plan started at once would make the whole ten days his range (his answer 1) |
+| A skipped card is stored as a skip; it still moves the day on | The voice app stored a skip as done |
+| No back-pain or dizziness lines; position stated on every card; plain words for "phonate", "/v/" and the like; plain groups for the categories | Key Rule 24, the screen-text rules, and his word that the lightheadedness caution is not true for him |
+| "Tongue Home Base" mouths its syllables silently instead of whispering them | Every other card says not to whisper |
+| The day turns at his midnight; a recording after a finished day counts for nothing; the VHI-10 after day 10 always comes due | Three faults of the voice app (from reading its code) |
+
+**Left out** (his answer 8): XP, streak and freeze (two of them never connected), the results
+screen of placeholders, the four pictures every card shared, the 10-slider check-in and the
+YouTube follow-along tag (both stored there, never read).
+
+**Not yet**: the French grade ladder, after the plan (his answer 6): its pass lines were set
+without a real voice, so his five French range days are compared with them before they decide
+anything. Its measured grades read the French check's own takes.
+
+## Where it lives
+
+- Engine: `services/voice_training.py` (where he stands and the saves), `GET /api/voice/training`,
+  `POST /api/voice/training/cards`, `/readiness`, `/vhi10`. Each entry carries the id the phone
+  minted, so an entry sent twice is stored once.
+- Storage: **one config row**, `voice_training_block_1`, a JSON record; no new table (his word).
+  About 200 characters a card; ten days are well inside the 200,000 a config value holds.
+- **Not training load** (his answer 4): no training session is written, so strain, the load
+  ratio, the logged days and the week strip never see it.
+- Phone: `app/src/screens/VoiceTraining.tsx` (the tile and the page), `VoiceCard.tsx` (a card,
+  with the session's own countdown, ticks and end bell), `VoiceVhi10.tsx`,
+  `app/src/lib/voiceTraining.ts`. A card sent and not yet confirmed shows as done at once, and so
+  does the day's check once every take of it is recorded on the phone; only the engine counts a
+  day.
+
+## A trade-off to watch
+
+Day 10's melody card practises the question and answer the French check records (the voice app
+practised its test sentences too). The check's melody numbers from day 10 on may partly reflect
+practice of those two sentences. If that matters, the card can take another pair.

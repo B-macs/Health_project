@@ -1062,6 +1062,74 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/voice/training": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Voice Training */
+        get: operations["get_voice_training_api_voice_training_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/training/cards": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voice Training Card */
+        post: operations["post_voice_training_card_api_voice_training_cards_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/training/readiness": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voice Training Readiness */
+        post: operations["post_voice_training_readiness_api_voice_training_readiness_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/voice/training/vhi10": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Post Voice Training Vhi10 */
+        post: operations["post_voice_training_vhi10_api_voice_training_vhi10_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -4275,6 +4343,34 @@ export interface components {
             /** Throat */
             throat: ("easy" | "slightly_tight" | "tight") | null;
         };
+        /**
+         * VoiceCardIn
+         * @description A card done or skipped on a plan day.
+         */
+        VoiceCardIn: {
+            /** At */
+            at?: string | null;
+            /** Card Id */
+            card_id: string;
+            /** Id */
+            id: string;
+            /**
+             * Outcome
+             * @enum {string}
+             */
+            outcome: "done" | "skipped";
+            /** Plan Day */
+            plan_day: number;
+        };
+        /** VoiceCardOut */
+        VoiceCardOut: {
+            /** Already Stored */
+            already_stored: boolean;
+            /** Id */
+            id: string;
+            /** Stored */
+            stored: boolean;
+        };
         /** VoiceCheckOut */
         VoiceCheckOut: {
             /** About Minutes */
@@ -4322,12 +4418,48 @@ export interface components {
             /** Throat */
             throat: components["schemas"]["VoiceThroatDay"][];
         };
+        /** VoiceLibraryGroup */
+        VoiceLibraryGroup: {
+            /** Card Ids */
+            card_ids: string[];
+            /** Group */
+            group: string;
+        };
         /** VoicePoint */
         VoicePoint: {
             /** Date */
             date: string;
             /** Value */
             value: number;
+        };
+        /**
+         * VoiceReadinessIn
+         * @description The answer to "Is your voice worse today?" before day 1.
+         */
+        VoiceReadinessIn: {
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "worse" | "not_worse";
+            /** At */
+            at?: string | null;
+            /** Id */
+            id: string;
+        };
+        /** VoiceReadinessOut */
+        VoiceReadinessOut: {
+            /** Already Stored */
+            already_stored: boolean;
+            /**
+             * Answer
+             * @enum {string}
+             */
+            answer: "worse" | "not_worse";
+            /** Id */
+            id: string;
+            /** Stored */
+            stored: boolean;
         };
         /** VoiceResultsOut */
         VoiceResultsOut: {
@@ -4336,6 +4468,8 @@ export interface components {
             date: string;
             /** Languages */
             languages: components["schemas"]["VoiceLanguageResults"][];
+            /** Vhi10 */
+            vhi10?: components["schemas"]["VoiceVhi10Total"][];
         };
         /**
          * VoiceSeries
@@ -4451,6 +4585,161 @@ export interface components {
             answer: "easy" | "slightly_tight" | "tight";
             /** Date */
             date: string;
+        };
+        /**
+         * VoiceTrainingCard
+         * @description One card as the screen shows it: four steps, a text to read when it has one, a countdown.
+         */
+        VoiceTrainingCard: {
+            /** Card Id */
+            card_id: string;
+            /** Device */
+            device: string | null;
+            /** Group */
+            group: string;
+            /** Seconds */
+            seconds: number;
+            /** Steps */
+            steps: string[];
+            /** Text */
+            text: string | null;
+            /** Text Language */
+            text_language: string | null;
+            /** Title */
+            title: string;
+        };
+        /** VoiceTrainingDay */
+        VoiceTrainingDay: {
+            /** About Minutes */
+            about_minutes: number;
+            /** Check Language */
+            check_language: string;
+            /** Items */
+            items: components["schemas"]["VoiceTrainingItem"][];
+            /** Number */
+            number: number;
+        };
+        /**
+         * VoiceTrainingItem
+         * @description One item of today's plan day: the check (card_id null), then the cards in order.
+         */
+        VoiceTrainingItem: {
+            /** Card Id */
+            card_id: string | null;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "check" | "card";
+            /**
+             * State
+             * @enum {string}
+             */
+            state: "done" | "skipped" | "next" | "upcoming";
+        };
+        /**
+         * VoiceTrainingOut
+         * @description Where the owner stands in the voice training, on the phone's day.
+         *
+         *     `stage`: `range` (his own range is not set in both languages; day 1 waits),
+         *     `vhi10_before`, `readiness` ("Is your voice worse today?"), `day` (today's plan day),
+         *     `done_today` (the next day opens tomorrow), `vhi10_after`, `complete`.
+         */
+        VoiceTrainingOut: {
+            /** Cards */
+            cards: components["schemas"]["VoiceTrainingCard"][];
+            /** Content Version */
+            content_version: string;
+            /** Date */
+            date: string;
+            day: components["schemas"]["VoiceTrainingDay"] | null;
+            /** Days Done */
+            days_done: number;
+            /** Library */
+            library: components["schemas"]["VoiceLibraryGroup"][];
+            /** Plan Days */
+            plan_days: number;
+            /** Ranges */
+            ranges: components["schemas"]["VoiceTrainingRange"][];
+            /** Readiness Today */
+            readiness_today: "worse" | null;
+            /**
+             * Stage
+             * @enum {string}
+             */
+            stage: "range" | "vhi10_before" | "readiness" | "day" | "done_today" | "vhi10_after" | "complete";
+            /** Started On */
+            started_on: string | null;
+            /** Vhi10 */
+            vhi10: components["schemas"]["VoiceVhi10Total"][];
+            /** Vhi10 Choices */
+            vhi10_choices: string[];
+            /** Vhi10 Due */
+            vhi10_due: ("before" | "after") | null;
+            /** Vhi10 Questions */
+            vhi10_questions: string[];
+        };
+        /**
+         * VoiceTrainingRange
+         * @description His own range in one language: its complete check days so far, of the days it needs.
+         */
+        VoiceTrainingRange: {
+            /** Code */
+            code: string;
+            /** Days */
+            days: number;
+            /** Language */
+            language: string;
+            /** Needed */
+            needed: number;
+        };
+        /**
+         * VoiceVhi10In
+         * @description A VHI-10: ten answers, each 0 (never) to 4 (always), in the questions' order.
+         */
+        VoiceVhi10In: {
+            /** Answers */
+            answers: number[];
+            /** At */
+            at?: string | null;
+            /** Id */
+            id: string;
+            /**
+             * When
+             * @enum {string}
+             */
+            when: "before" | "after";
+        };
+        /** VoiceVhi10Out */
+        VoiceVhi10Out: {
+            /** Already Stored */
+            already_stored: boolean;
+            /** Id */
+            id: string;
+            /** Stored */
+            stored: boolean;
+            /** Total */
+            total: number;
+            /**
+             * When
+             * @enum {string}
+             */
+            when: "before" | "after";
+        };
+        /**
+         * VoiceVhi10Total
+         * @description A VHI-10 kept: before day 1 or after day 10, and its total of 40.
+         */
+        VoiceVhi10Total: {
+            /** Date */
+            date: string;
+            /** Total */
+            total: number;
+            /**
+             * When
+             * @enum {string}
+             */
+            when: "before" | "after";
         };
         /** VolumeFull */
         VolumeFull: {
@@ -6978,6 +7267,146 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["VoiceTakeOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    get_voice_training_api_voice_training_get: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceTrainingOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voice_training_card_api_voice_training_cards_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceCardIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceCardOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voice_training_readiness_api_voice_training_readiness_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceReadinessIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceReadinessOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_voice_training_vhi10_api_voice_training_vhi10_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VoiceVhi10In"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["VoiceVhi10Out"];
                 };
             };
             /** @description Validation Error */

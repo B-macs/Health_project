@@ -184,6 +184,13 @@ class VoiceLanguageResults(BaseModel):
     throat: list[VoiceThroatDay]
 
 
+class VoiceVhi10Total(BaseModel):
+    """A VHI-10 kept: before day 1 or after day 10, and its total of 40."""
+    when: Literal["before", "after"]
+    date: str
+    total: int
+
+
 class VoiceCard(BaseModel):
     """The newest check day with the voice carrying, for Home."""
     date: str
@@ -198,3 +205,128 @@ class VoiceResultsOut(BaseModel):
     #: Null before the first check with both readings usable.
     card: VoiceCard | None
     languages: list[VoiceLanguageResults]
+    #: The VHI-10 totals kept by the voice training (2026-12-02), before day 1 first.
+    vhi10: list[VoiceVhi10Total] = Field(default_factory=list)
+
+
+# ── The voice training: the voice app's 10-day plan (2026-12-02) ─────────────────────────
+# services/voice_training.py says where the owner stands; services/voice/training_content.py
+# holds the cards. The phone shows the cards' words as sent and holds no rule about a day.
+
+#: An id the phone mints (a ULID): the same entry sent twice is stored once.
+EntryId = Annotated[str, Field(min_length=8, max_length=64, pattern=r"^[A-Za-z0-9_-]+$")]
+CardId = Annotated[str, Field(min_length=2, max_length=60, pattern=r"^[a-z][a-z0-9_]*$")]
+VhiWhen = Literal["before", "after"]
+
+
+class VoiceTrainingRange(BaseModel):
+    """His own range in one language: its complete check days so far, of the days it needs."""
+    language: str
+    code: str
+    days: int
+    needed: int
+
+
+class VoiceTrainingCard(BaseModel):
+    """One card as the screen shows it: four steps, a text to read when it has one, a countdown."""
+    card_id: CardId
+    title: str
+    group: str
+    seconds: int
+    steps: list[str]
+    text: str | None
+    #: "en" or "fr": the language the text is read in.
+    text_language: str | None
+    #: A device the card needs ("Pulmo-Train"), or null.
+    device: str | None
+
+
+class VoiceTrainingItem(BaseModel):
+    """One item of today's plan day: the check (card_id null), then the cards in order."""
+    kind: Literal["check", "card"]
+    card_id: CardId | None
+    state: Literal["done", "skipped", "next", "upcoming"]
+
+
+class VoiceTrainingDay(BaseModel):
+    number: int
+    #: The language today's check reads ("English", "French").
+    check_language: str
+    about_minutes: int
+    items: list[VoiceTrainingItem]
+
+
+class VoiceLibraryGroup(BaseModel):
+    group: str
+    card_ids: list[CardId]
+
+
+class VoiceTrainingOut(BaseModel):
+    """Where the owner stands in the voice training, on the phone's day.
+
+    `stage`: `range` (his own range is not set in both languages; day 1 waits),
+    `vhi10_before`, `readiness` ("Is your voice worse today?"), `day` (today's plan day),
+    `done_today` (the next day opens tomorrow), `vhi10_after`, `complete`."""
+    date: str
+    stage: Literal["range", "vhi10_before", "readiness", "day", "done_today", "vhi10_after", "complete"]
+    plan_days: int
+    days_done: int
+    started_on: str | None
+    ranges: list[VoiceTrainingRange]
+    day: VoiceTrainingDay | None
+    #: "worse" when today's answer was "Yes, worse": asked again tomorrow.
+    readiness_today: Literal["worse"] | None
+    vhi10_due: VhiWhen | None
+    vhi10: list[VoiceVhi10Total]
+    vhi10_questions: list[str]
+    vhi10_choices: list[str]
+    cards: list[VoiceTrainingCard]
+    #: Every card by group; empty until day 1 opens.
+    library: list[VoiceLibraryGroup]
+    content_version: str
+
+
+class VoiceCardIn(BaseModel):
+    """A card done or skipped on a plan day."""
+    id: EntryId
+    plan_day: int = Field(ge=1, le=10)
+    card_id: CardId
+    outcome: Literal["done", "skipped"]
+    #: The phone's clock, ISO 8601 with its offset.
+    at: str | None = Field(default=None, max_length=40)
+
+
+class VoiceCardOut(BaseModel):
+    id: str
+    stored: bool
+    already_stored: bool
+
+
+class VoiceReadinessIn(BaseModel):
+    """The answer to "Is your voice worse today?" before day 1."""
+    id: EntryId
+    answer: Literal["worse", "not_worse"]
+    at: str | None = Field(default=None, max_length=40)
+
+
+class VoiceReadinessOut(BaseModel):
+    id: str
+    answer: Literal["worse", "not_worse"]
+    stored: bool
+    already_stored: bool
+
+
+class VoiceVhi10In(BaseModel):
+    """A VHI-10: ten answers, each 0 (never) to 4 (always), in the questions' order."""
+    id: EntryId
+    when: VhiWhen
+    answers: list[Annotated[int, Field(ge=0, le=4)]] = Field(min_length=10, max_length=10)
+    at: str | None = Field(default=None, max_length=40)
+
+
+class VoiceVhi10Out(BaseModel):
+    id: str
+    when: VhiWhen
+    total: int
+    stored: bool
+    already_stored: bool

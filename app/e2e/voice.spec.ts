@@ -1,7 +1,8 @@
 // The voice check in the browser (2026-11-30), on the mock engine's own plan
 // (dev/voice_fixture.json, made by scripts/make_voice_fixture.py). Chromium only: it has a
 // made-up microphone (a tone, no real sound), which Playwright's WebKit has not.
-// - the tile on Training opens the page; the page asks for the room first;
+// - the tile on Training opens the voice training, whose check opens the page (2026-12-02);
+//   the page asks for the room first;
 // - a recording is really recorded: the microphone is asked for raw sound, the samples are
 //   read, the phone builds a WAV and sends it once, with its own report of the capture;
 // - the room recording stops by itself, and a usable recording moves on to the next one;
@@ -51,6 +52,9 @@ async function scenario(context: BrowserContext, tag: string, week = ''): Promis
 async function openVoice(page: Page): Promise<void> {
   await openTraining(page)
   await page.getByTestId('tile-voice').click()
+  // The voice training first (2026-12-02): before his own range is set, its check.
+  await expect(page.getByTestId('voice-training')).toBeVisible()
+  await page.getByTestId('voice-training-check').click()
   await expect(page.getByTestId('voice')).toBeVisible()
   await expect(page.getByTestId('voice-take')).toBeVisible()
 }
@@ -76,12 +80,11 @@ async function record(page: Page): Promise<void> {
   await expect(page.getByTestId('voice-recording')).toBeHidden({ timeout: 20_000 })
 }
 
-test('the voice tile opens the check, and a recording is recorded raw and sent once', async ({ page, context }) => {
+test('the voice tile opens the training, its check, and a recording is recorded raw and sent once', async ({ page, context }) => {
   await scenario(context, `voice-${Date.now()}`)
   await onboard(page)
   await openTraining(page)
-  await expect(page.getByTestId('tile-voice')).toContainText(S.voice.title)
-  await expect(page.getByTestId('tile-voice')).toContainText(S.voice.tileOpenWith(4, 3))
+  await expect(page.getByTestId('tile-voice')).toContainText(S.voiceTraining.title)
   await openVoice(page)
   expect(await kind(page)).toBe('room')
   await expect(page.getByTestId('voice-take')).toContainText(S.voice.recordingOf(1, 4))
@@ -115,9 +118,9 @@ test('the voice tile opens the check, and a recording is recorded raw and sent o
   expect(room.capture.context_sample_rate_hz).toBe(rate)
   expect(Math.abs(room.capture.clock_seconds - seconds)).toBeLessThan(0.3)
 
-  // Back on Training, the tile says how far today's check is.
+  // Back goes to the voice training, which the check is the first item of.
   await page.getByRole('button', { name: S.extras.back }).click()
-  await expect(page.getByTestId('tile-voice')).toContainText(S.voice.tileStarted(1, 4))
+  await expect(page.getByTestId('voice-training')).toBeVisible()
 })
 
 test('a rejected recording shows the engine’s reason and is recorded again', async ({ page, context }) => {

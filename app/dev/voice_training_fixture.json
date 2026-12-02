@@ -1,0 +1,1230 @@
+{
+ "cards": [
+  {
+   "card_id": "pulmo_warmup_hum",
+   "title": "Pulmo-Train Warm-Up Hum",
+   "group": "Pulmo-Train",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and seal your lips gently around the Pulmo-Train mouthpiece, with no clamping or pressing.",
+    "Take a relaxed breath, then hum a comfortable, soft pitch through the tube for about 5 seconds.",
+    "Release, rest for 2 seconds, and keep repeating the hum and the rest until the timer runs out.",
+    "Keep the loudness soft to moderate throughout: this is a warm-up, not a push. Stop if your throat starts to feel tight."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": "Pulmo-Train"
+  },
+  {
+   "card_id": "pulmo_pitch_glides",
+   "title": "Pulmo-Train Pitch Glides",
+   "group": "Pulmo-Train",
+   "seconds": 240,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, seal the tube gently in your lips, and take a relaxed breath.",
+    "Starting at your lowest comfortable pitch, glide smoothly up to your highest comfortable pitch, like a siren.",
+    "Glide back down just as smoothly to where you started, on the same breath when it feels easy.",
+    "Rest, then keep repeating the glide up and down until the timer runs out. Stop short of any note that feels like a reach."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": "Pulmo-Train"
+  },
+  {
+   "card_id": "pulmo_water_resistance",
+   "title": "Pulmo-Train Water Resistance",
+   "group": "Pulmo-Train",
+   "seconds": 240,
+   "steps": [
+    "Sit in a supported chair with your feet supported. Fill a glass with water and put the end of the Pulmo-Train tube 1 to 2 cm under the surface.",
+    "Take a breath and make a steady 'oo' through the tube, so the bubbles come out in an even stream.",
+    "Keep the bubbling going for 8 to 10 seconds per breath, steady rather than gasping.",
+    "Rest between breaths and keep going until the timer runs out. Stop if your throat starts to feel tight."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": "Pulmo-Train"
+  },
+  {
+   "card_id": "pulmo_reading_carryover",
+   "title": "Pulmo-Train Reading Carryover",
+   "group": "Pulmo-Train",
+   "seconds": 270,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily. Seal the tube gently in your lips and read the text below aloud through it, at a comfortable pitch and loudness.",
+    "Aim for steady air and an even tone, not loudness.",
+    "Take the tube out and read the same text again at once without it.",
+    "Carry the same easy, connected feeling over from the tube until the timer runs out. Stop if your throat starts to work harder."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": "Pulmo-Train"
+  },
+  {
+   "card_id": "vfe_sustained_i",
+   "title": "Sustained 'ee' Warm-Up",
+   "group": "Glides and pitch",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and let your shoulders and jaw relax.",
+    "Take a relaxed breath in.",
+    "Hold a clear 'ee' at a comfortable, soft pitch, and stop the sound while it still feels easy.",
+    "Rest, then keep repeating until the timer runs out. There is no length to beat: stop each sound well before your breath runs out."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "vfe_ascending_glide",
+   "title": "Ascending Glide (Stretch)",
+   "group": "Glides and pitch",
+   "seconds": 210,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and take a relaxed breath in.",
+    "Starting at your lowest note, glide smoothly and softly up to your highest comfortable note on 'whoop'.",
+    "Keep it light the whole way up, with no straining or pushing near the top.",
+    "Rest, then keep repeating until the timer runs out."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "vfe_descending_glide",
+   "title": "Descending Glide (Release)",
+   "group": "Glides and pitch",
+   "seconds": 210,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and take a relaxed breath in.",
+    "Starting at your highest comfortable note, glide smoothly down to your lowest comfortable note on 'whoop'.",
+    "Let the sound get easier and lighter on the way down; a little breathiness is fine.",
+    "Rest, then keep repeating until the timer runs out."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "loudness_range_glide",
+   "title": "Soft-to-Loud Range Glide",
+   "group": "Glides and pitch",
+   "seconds": 210,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and hold a comfortable 'ah', starting very softly.",
+    "Grow gradually over about 5 to 6 seconds while keeping your pitch steady, stopping at an ordinary conversational volume, never louder.",
+    "Fade back down to soft over another 5 to 6 seconds.",
+    "Rest, then keep repeating until the timer runs out. Back off at once if the growing half starts to feel like pushing."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "small_step_pitch_pattern",
+   "title": "Small-Step Pitch Pattern",
+   "group": "Glides and pitch",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and choose a comfortable middle pitch.",
+    "On 'oo', move one small step above that pitch, back to the middle, then one small step below it.",
+    "Keep the notes separate and gentle rather than sliding, and stay away from your top and bottom notes.",
+    "Rest between the patterns until the timer runs out. Stop instead of reaching for a note that feels effortful."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "resonant_humming",
+   "title": "Resonant Humming to Forward Placement",
+   "group": "Easy voice",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily. Close your lips gently and let your jaw relax.",
+    "Hum 'mmm' at a comfortable pitch, feeling a light buzz on your lips and nose.",
+    "Once the buzz feels easy, open into 'mmm-ah', keeping the same easy buzz as the vowel opens.",
+    "Keep repeating the hum into the vowel until the timer runs out. If the buzz moves into your throat, go back to the hum."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "lip_trill_ease",
+   "title": "Lip Trill Ease",
+   "group": "Easy voice",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily; change position whenever you want.",
+    "Let your lips vibrate on a quiet, comfortable middle pitch with an easy stream of air.",
+    "Use short trills with quiet rests. If your lips will not trill easily, skip this card rather than pressing.",
+    "Keep the sound light rather than louder or higher until the timer runs out, and stop if strain builds."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "voiced_v_flow",
+   "title": "Voiced 'v' Flow",
+   "group": "Easy voice",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily; change position whenever you want.",
+    "On an easy breath out, let a light 'vvv' flow into 'voo' at a comfortable middle pitch.",
+    "Keep the start gentle and connected: do not hold your breath or start the sound hard.",
+    "Use short sound-and-rest cycles until the timer runs out, without getting louder. Stop if your throat starts to work."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "nasal_resonance_ladder",
+   "title": "Nasal Resonance Ladder",
+   "group": "Easy voice",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily; change position whenever you want.",
+    "Make a soft 'mmm', then 'nnn', then 'ng' as in 'sing', keeping only a light buzz in your face.",
+    "Let the last sound open into an easy vowel such as 'mee', without getting louder.",
+    "Rest or change position between the sound ladders until the timer runs out. Stop if your throat becomes less comfortable."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "easy_onset_h_bridge",
+   "title": "Easy Onset Bridge",
+   "group": "Easy voice",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and let your jaw and tongue soften.",
+    "Start a comfortable 'ah' with a soft 'h' in front of it, 'haah', so the air is already moving before the sound arrives.",
+    "Make the 'h' quieter and quieter until it disappears, keeping the same easy, unhurried start to the vowel.",
+    "Use the same soft start on the text below, which is full of words beginning with a vowel. Stop and reset if a start begins to feel like a click or a catch."
+   ],
+   "text": "In the evening I open all the windows and let one easy breath out. I eat an apple and I tell everyone about an ordinary, easy afternoon.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "confidential_voice_practice",
+   "title": "Confidential Voice Practice",
+   "group": "Easy voice",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and imagine telling someone beside you something private.",
+    "Read the text below in that quiet, light, slightly airy voice, at about the volume you would use across a small table.",
+    "This is a soft voice, not a whisper: keep the voice switched on, because whispering takes more effort, not less.",
+    "Keep the loudness low and the start of every word gentle until the timer runs out. Stop if you find yourself pushing to be heard."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "forward_focus_chewing",
+   "title": "Chewing Voice into Speech",
+   "group": "Easy voice",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and let your jaw hang loose.",
+    "Chew gently with your mouth open and add an easy voice to it, letting a loose 'yam-yam-yam' come out with the movement.",
+    "Keeping the same loose, buzzy, forward feeling, slide straight into reading the text below aloud.",
+    "Keep alternating chewing and speaking until the timer runs out, with the buzz on your lips and face rather than in your throat. Ease off if your jaw tires."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "breath_sz_ratio",
+   "title": "Breath and Voice, 's' and 'z'",
+   "group": "Breathing",
+   "seconds": 210,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and take a quiet, relaxed breath in.",
+    "Let a soft 'sss' flow out on easy air, and stop while there is still breath left.",
+    "On a fresh breath, let a 'zzz' start just as easily, and notice how little effort it needs to begin.",
+    "Keep alternating the two until the timer runs out. This is about an easy start, not about how long either sound lasts."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "diaphragmatic_breathing_reset",
+   "title": "Belly Breathing Reset",
+   "group": "Breathing",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or lie on your back; change position whenever you need to.",
+    "Rest one hand on your upper chest and the other on your belly, without pressing.",
+    "Breathe in quietly through your nose so the belly hand moves first and the chest hand stays as still as it comfortably can.",
+    "Let each breath out slowly and unforced until the timer runs out. Stop if your breathing becomes less comfortable."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "belly_breath_phonation",
+   "title": "Belly Breath into Voice",
+   "group": "Breathing",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with one hand resting on your belly.",
+    "Take a quiet, low breath in, then let an easy 'ah' begin as the breath turns around, with no hard start.",
+    "Keep the sound soft and steady on the moving air rather than pushed from the throat, and stop each sound while it still feels easy.",
+    "Use short sound-and-rest cycles until the timer runs out. Stop if your throat starts to work harder."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "breath_hold_awareness",
+   "title": "Breath-Hold Check",
+   "group": "Breathing",
+   "seconds": 120,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and leave your breathing exactly as it is for a moment.",
+    "Notice without changing anything: are you holding your breath, or breathing high and shallow in your chest?",
+    "If so, let one slow sigh out and let the next breath arrive low and quiet on its own.",
+    "Keep noticing and gently resetting until the timer runs out. There is nothing to achieve or push for here."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "phrase_breath_placement",
+   "title": "Breath Placement in Phrases",
+   "group": "Breathing",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with the text below ready.",
+    "Read one short phrase, then take a quiet breath at the very next natural break, before you feel any need for one.",
+    "Stop each phrase with air to spare: running a phrase down to the last of your breath is what makes the throat take over.",
+    "Keep reading phrase by phrase until the timer runs out, adding more breath stops rather than fewer if a sentence feels long."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "supported_voice_reset",
+   "title": "Supported Voice Reset",
+   "group": "Setup",
+   "seconds": 120,
+   "steps": [
+    "Sit in a chair with back support and both feet supported, or stand easily; change position whenever you want.",
+    "Let your jaw, tongue and shoulders soften, and hold the phone high enough that you do not lean forward.",
+    "Breathe quietly through your nose, then make a soft mid-range 'mmm' only while it feels easy.",
+    "Reset or change position whenever you need to until the timer runs out. Stop if your throat or your breathing becomes less comfortable."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "larynx_lowering_yawn_sigh",
+   "title": "Yawn-Sigh Throat Release",
+   "group": "Release",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily; change position whenever you need to.",
+    "Begin the start of a yawn through an open mouth and notice your throat feeling wide and roomy at the back.",
+    "Let the yawn turn into a quiet, falling sigh on 'haaah', letting the sound drop rather than placing it.",
+    "Keep alternating the start of the yawn and the sigh until the timer runs out. If you rest a fingertip above the notch of your voice box, only notice what it does: never press, hold or move it."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "laryngeal_tension_release",
+   "title": "Neck & Jaw Tension Release",
+   "group": "Release",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily; keep every movement small and comfortable.",
+    "Let your jaw hang loose and move it gently as if chewing softly, without forcing the range.",
+    "Roll your shoulders slowly and let them drop, then let out an easy sigh on 'huh' at a comfortable pitch.",
+    "Keep alternating the jaw movement, the shoulder release and the sigh until the timer runs out. Leave out any movement that bothers your neck."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "resonant_phrase_carryover",
+   "title": "Resonant Phrase Carryover",
+   "group": "Into speech",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with the text below ready.",
+    "Begin with a soft 'mmm', then let it lead straight into each sentence.",
+    "Use a light, normal speaking volume: do not whisper, call, or push for extra volume.",
+    "Pause and reset between phrases until the timer runs out. Stop if your throat starts to work harder."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "habitual_pitch_anchor",
+   "title": "Habitual Pitch Anchor",
+   "group": "Into speech",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with the text below ready.",
+    "Say a relaxed, agreeing 'mm-hmm' as if answering yes, then hold that same pitch on an easy hum: that pitch is your anchor.",
+    "Start each sentence of the text from the anchor and let the sentence move naturally away from it.",
+    "Go back to the hum between sentences to find the anchor again until the timer runs out. If the anchor feels low or dull at first, that is expected: do not lift it."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "gentle_phrase_pacing",
+   "title": "Gentle Phrase Pacing",
+   "group": "Into speech",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with the text below ready.",
+    "Say one short phrase on an easy breath out, then pause at a natural phrase end before breathing again.",
+    "Let the next breath be quiet and unforced; do not rush to finish a whole sentence on one breath.",
+    "Keep the speak-and-pause pattern going until the timer runs out. Stop if you get breathless or your throat starts to strain."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "easy_articulation",
+   "title": "Easy Articulation Practice",
+   "group": "Into speech",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with the text below ready.",
+    "Speak slowly and clearly, letting your lips and tongue do the work rather than getting louder.",
+    "Keep the pitch and the volume comfortable; reduce the precision if your jaw or throat starts to catch or tire.",
+    "Pause and reset between phrases until the timer runs out, with no whispering and no forced projection."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "chant_to_speech_bridge",
+   "title": "Chant-to-Speech Bridge",
+   "group": "Into speech",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with the sentence below ready.",
+    "Say the sentence on one comfortable, gentle note, like a short chant.",
+    "Then say the same sentence as natural speech, keeping the same low-effort feeling.",
+    "Keep alternating the chant and the speech until the timer runs out. Stop if strain or hoarseness builds."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees.",
+   "text_language": "en",
+   "device": null
+  },
+  {
+   "card_id": "throat_clear_substitution",
+   "title": "Throat-Clearing Substitution",
+   "group": "Voice care",
+   "seconds": 120,
+   "steps": [
+    "Sit in a supported chair with your feet supported and water within reach, and notice the urge to clear your throat rather than acting on it.",
+    "When the urge comes, use one replacement instead: a firm silent swallow, a sip of water, or a soft voiceless huff of air.",
+    "Notice that the tickle usually fades on its own within a few seconds, without any clearing.",
+    "Keep noticing and replacing until the timer runs out. Never whisper and never clear your throat to test your voice: both irritate more than they relieve."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "voice_recovery_break",
+   "title": "Brief Voice Recovery Break",
+   "group": "Voice care",
+   "seconds": 120,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily; change position rather than holding still.",
+    "Rest quietly and take a sip of water. Do not whisper or keep clearing your throat.",
+    "Breathe quietly through your nose and soften your jaw and shoulders, checking that your throat stays comfortable.",
+    "At the end, say one easy, normal sentence only if your throat stayed comfortable; otherwise finish with quiet rest."
+   ],
+   "text": null,
+   "text_language": null,
+   "device": null
+  },
+  {
+   "card_id": "open_throat_french_r",
+   "title": "Open-Throat French R",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and start from the wide, roomy throat of the start of a yawn.",
+    "Make a soft French 'r' on flowing air, so it sounds like a light, breathy hum at the back rather than a scrape or a rattle.",
+    "Add the nasal vowels of 'un bon vin blanc' lightly and forward, letting them buzz in your face rather than squeezing your throat.",
+    "Read the French text below with the same wide throat until the timer runs out. Stop if the back of your throat starts to feel tight or sore."
+   ],
+   "text": "Le matin, je marche lentement dans le parc et j'écoute les oiseaux dans les arbres. Ensuite, j'achète du pain frais et je parle de ma journée à voix normale et calme. À la maison, je bois un verre d'eau et je fais une courte pause.",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_r_carryover",
+   "title": "French R in a Sentence",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and start from the wide, roomy throat of the start of a yawn.",
+    "Read the sentence below slowly; it has the French 'r' eight times in ordinary words.",
+    "Let every 'r' be a soft, breathy hum at the back on flowing air: never a scrape, a rattle or a hard catch.",
+    "Keep going until the timer runs out, and stop if the back of your throat starts to feel tight or sore: that is the signal this card is here to notice."
+   ],
+   "text": "Robert regarde le grand train rouge arriver près de la rivière.",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_nasal_vowels",
+   "title": "French Nasal Vowels, Forward",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and let your jaw hang loose.",
+    "Hum a soft 'mmm' first and notice the buzz on your lips and nose: that is where these vowels should sit.",
+    "Read the sentence below, which has all four French nasal vowels, letting each one buzz forward in your face.",
+    "Keep the sound light until the timer runs out. If a nasal vowel makes you squeeze at the back, go back to the hum and start that word again."
+   ],
+   "text": "Un bon vin blanc accompagne enfin le grand dîner d'Étienne.",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_rounded_vowels",
+   "title": "French Rounded Vowels, Loose Jaw",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily; let your jaw stay soft and slightly open.",
+    "Round your lips for these vowels and leave your jaw and throat as they are: the rounding comes from the lips only.",
+    "Read the sentence below at an easy volume, keeping your tongue forward and your throat as open as it was for the yawn-sigh.",
+    "Rest between readings until the timer runs out. If the pitch creeps up as you round, stop and find your 'mm-hmm' anchor again before going on."
+   ],
+   "text": "Une jeune Européenne heureuse cueille deux fleurs bleues.",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_articulation_ease",
+   "title": "French Articulation without Push",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with the sentence below ready.",
+    "Say it clearly at an ordinary speaking volume, letting your lips and the tip of your tongue do all the work.",
+    "Clarity comes from the front of the mouth, never from the throat or from getting louder: if it starts to feel like effort, reduce the precision, not the ease.",
+    "Pause and reset between readings until the timer runs out, with no whispering and no projecting."
+   ],
+   "text": "Le petit chat blanc traverse doucement le plancher de la cuisine.",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_intonation_range",
+   "title": "French Melody without Lifting",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily. Find your 'mm-hmm' pitch anchor first, then use the pair below: the same words as a question, then as an answer.",
+    "Say the question so the melody rises at the end, and the answer so it settles back down.",
+    "Let the pitch move away from the anchor and come back to it: the melody comes from where the voice travels, not from starting higher or pushing louder.",
+    "Keep alternating the question and the answer until the timer runs out. If either one starts higher than the anchor, stop and find the anchor again."
+   ],
+   "text": "Tu viens avec nous demain matin ? Oui, je viens avec vous demain matin.",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_carryover_easy_voice",
+   "title": "French Resonant Carryover",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, with the French text below ready.",
+    "Begin with a soft 'mmm' and let it lead straight into each French sentence, carrying the buzz forward with it.",
+    "Use a light, ordinary speaking volume: do not lift the pitch, project, or work harder because the language is harder.",
+    "Pause and hum again between sentences until the timer runs out. Stop if your throat starts to work harder."
+   ],
+   "text": "Le matin, je marche lentement dans le parc et j'écoute les oiseaux dans les arbres. Ensuite, j'achète du pain frais et je parle de ma journée à voix normale et calme. À la maison, je bois un verre d'eau et je fais une courte pause.",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_pitch_pacing_carryover",
+   "title": "French Pitch & Pacing Carryover",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and find your 'mm-hmm' pitch anchor first.",
+    "Say one short French phrase of the text below per easy breath out, starting each one from that anchor rather than above it.",
+    "Breathe at the end of a phrase with air still to spare, instead of pushing on to the end of the sentence.",
+    "Keep the pattern of anchor, phrase and breath going until the timer runs out. If you notice the pitch creeping up, stop and find the anchor again rather than correcting mid-sentence."
+   ],
+   "text": "Le matin, je marche lentement dans le parc et j'écoute les oiseaux dans les arbres. Ensuite, j'achète du pain frais et je parle de ma journée à voix normale et calme. À la maison, je bois un verre d'eau et je fais une courte pause.",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_home_base",
+   "title": "Tongue Home Base",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily. Close your lips, let your jaw hang with a small gap between your back teeth, and let your tongue spread wide and flat on the floor of your mouth.",
+    "Let the very tip rest lightly behind your bottom front teeth, lazy and wide, not pointed or pressed. If it keeps drifting back, rest it on your bottom lip for a while first.",
+    "Mouth the syllables below slowly with no sound, then say them at half voice, rolling the middle of your tongue forward for each vowel instead of pulling the tip back.",
+    "Keep going until the timer runs out. A thumb resting under your chin should feel no hard bulge on 'mo' and 'mou'; if it does, lighten the volume and let the tip settle again."
+   ],
+   "text": "mi · mé · ma · mo · mou — pas · mais · beau · vous",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_lips_round_tongue_stays",
+   "title": "Lips Round, Tongue Stays",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily. With your tongue tip at home base behind your bottom front teeth and your jaw loose, say a long, easy 'i' as in 'si'.",
+    "Without moving your tongue at all, round your lips forward as if to whistle. The 'i' turns into the French 'u' of 'su': only the lips moved.",
+    "Read the pairs below the same way, 'é' into 'eu' as well as 'i' into 'u', checking in a mirror that the tip stays visible behind your bottom teeth.",
+    "Keep alternating until the timer runs out. If a 'u' slides toward an English 'oo', your tongue has pulled back: stop, let the tip settle, and start again from the 'i'."
+   ],
+   "text": "si → su · vie → vu · mi → mu · fée → feu · ces → ceux",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "french_pure_vowels",
+   "title": "Pure Vowels, No Glide",
+   "group": "French",
+   "seconds": 180,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily. With your tongue tip at home base and your jaw loose, hold each French vowel in one shape from start to finish, where English slides 'oh' into 'oh-oo' and 'ay' into 'ay-ee'.",
+    "Say 'peau' and keep the 'o' still to the very end, lips rounded. Then 'thé', holding the 'é' without drifting toward 'ee'.",
+    "Read the words below slowly, ending each vowel by simply letting the sound stop, with no closing glide.",
+    "Keep going at an easy volume until the timer runs out. If a vowel starts to feel clipped or forced, let it be shorter rather than tighter."
+   ],
+   "text": "peau · thé · faux · quai — beau · mai · mot · café · côté",
+   "text_language": "fr",
+   "device": null
+  },
+  {
+   "card_id": "cooldown_carryover",
+   "title": "Cool-Down & Carryover Check",
+   "group": "Cool-down",
+   "seconds": 45,
+   "steps": [
+    "Sit in a supported chair with your feet supported, or stand easily, and take three slow, relaxed breaths.",
+    "Hum gently for about 10 seconds at a comfortable pitch.",
+    "Read the text below as normal conversation, paying attention to how your voice feels.",
+    "Compare that feeling with how your voice felt at the start of today's training."
+   ],
+   "text": "On a quiet morning, I walk slowly through the park and hear birds in the trees. Afterwards, I buy fresh bread and discuss the day at a calm, everyday volume. At home, I drink a glass of water and take a short break.",
+   "text_language": "en",
+   "device": null
+  }
+ ],
+ "library": [
+  {
+   "group": "Setup",
+   "card_ids": [
+    "supported_voice_reset"
+   ]
+  },
+  {
+   "group": "Release",
+   "card_ids": [
+    "larynx_lowering_yawn_sigh",
+    "laryngeal_tension_release"
+   ]
+  },
+  {
+   "group": "Breathing",
+   "card_ids": [
+    "breath_sz_ratio",
+    "diaphragmatic_breathing_reset",
+    "belly_breath_phonation",
+    "breath_hold_awareness",
+    "phrase_breath_placement"
+   ]
+  },
+  {
+   "group": "Easy voice",
+   "card_ids": [
+    "resonant_humming",
+    "lip_trill_ease",
+    "voiced_v_flow",
+    "nasal_resonance_ladder",
+    "easy_onset_h_bridge",
+    "confidential_voice_practice",
+    "forward_focus_chewing"
+   ]
+  },
+  {
+   "group": "Pulmo-Train",
+   "card_ids": [
+    "pulmo_warmup_hum",
+    "pulmo_pitch_glides",
+    "pulmo_water_resistance",
+    "pulmo_reading_carryover"
+   ]
+  },
+  {
+   "group": "Glides and pitch",
+   "card_ids": [
+    "vfe_sustained_i",
+    "vfe_ascending_glide",
+    "vfe_descending_glide",
+    "loudness_range_glide",
+    "small_step_pitch_pattern"
+   ]
+  },
+  {
+   "group": "Into speech",
+   "card_ids": [
+    "resonant_phrase_carryover",
+    "habitual_pitch_anchor",
+    "gentle_phrase_pacing",
+    "easy_articulation",
+    "chant_to_speech_bridge"
+   ]
+  },
+  {
+   "group": "Voice care",
+   "card_ids": [
+    "throat_clear_substitution",
+    "voice_recovery_break"
+   ]
+  },
+  {
+   "group": "French",
+   "card_ids": [
+    "open_throat_french_r",
+    "french_r_carryover",
+    "french_nasal_vowels",
+    "french_rounded_vowels",
+    "french_articulation_ease",
+    "french_intonation_range",
+    "french_carryover_easy_voice",
+    "french_pitch_pacing_carryover",
+    "french_home_base",
+    "french_lips_round_tongue_stays",
+    "french_pure_vowels"
+   ]
+  },
+  {
+   "group": "Cool-down",
+   "card_ids": [
+    "cooldown_carryover"
+   ]
+  }
+ ],
+ "stages": {
+  "range": {
+   "date": "2026-10-20",
+   "stage": "range",
+   "plan_days": 10,
+   "days_done": 0,
+   "started_on": null,
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 3,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 2,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v1"
+  },
+  "vhi10_before": {
+   "date": "2026-10-20",
+   "stage": "vhi10_before",
+   "plan_days": 10,
+   "days_done": 0,
+   "started_on": null,
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 5,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 5,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": "before",
+   "vhi10": [],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v1"
+  },
+  "readiness": {
+   "date": "2026-10-20",
+   "stage": "readiness",
+   "plan_days": 10,
+   "days_done": 0,
+   "started_on": null,
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 5,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 5,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-10-17",
+     "total": 10
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v1"
+  },
+  "readiness_worse": {
+   "date": "2026-10-20",
+   "stage": "readiness",
+   "plan_days": 10,
+   "days_done": 0,
+   "started_on": null,
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 5,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 5,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": "worse",
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-10-17",
+     "total": 10
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v1"
+  },
+  "day1": {
+   "date": "2026-10-20",
+   "stage": "day",
+   "plan_days": 10,
+   "days_done": 0,
+   "started_on": "2026-10-20",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 5,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 5,
+     "needed": 5
+    }
+   ],
+   "day": {
+    "number": 1,
+    "check_language": "English",
+    "about_minutes": 10,
+    "items": [
+     {
+      "kind": "check",
+      "card_id": null,
+      "state": "next"
+     },
+     {
+      "kind": "card",
+      "card_id": "supported_voice_reset",
+      "state": "upcoming"
+     },
+     {
+      "kind": "card",
+      "card_id": "larynx_lowering_yawn_sigh",
+      "state": "upcoming"
+     },
+     {
+      "kind": "card",
+      "card_id": "cooldown_carryover",
+      "state": "upcoming"
+     }
+    ]
+   },
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-10-17",
+     "total": 10
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v1"
+  },
+  "day_check": {
+   "date": "2026-10-20",
+   "stage": "day",
+   "plan_days": 10,
+   "days_done": 2,
+   "started_on": "2026-10-18",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 6,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 6,
+     "needed": 5
+    }
+   ],
+   "day": {
+    "number": 3,
+    "check_language": "English",
+    "about_minutes": 14,
+    "items": [
+     {
+      "kind": "check",
+      "card_id": null,
+      "state": "next"
+     },
+     {
+      "kind": "card",
+      "card_id": "laryngeal_tension_release",
+      "state": "upcoming"
+     },
+     {
+      "kind": "card",
+      "card_id": "throat_clear_substitution",
+      "state": "upcoming"
+     },
+     {
+      "kind": "card",
+      "card_id": "easy_onset_h_bridge",
+      "state": "upcoming"
+     },
+     {
+      "kind": "card",
+      "card_id": "cooldown_carryover",
+      "state": "upcoming"
+     }
+    ]
+   },
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-10-17",
+     "total": 10
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v1"
+  },
+  "day": {
+   "date": "2026-10-20",
+   "stage": "day",
+   "plan_days": 10,
+   "days_done": 2,
+   "started_on": "2026-10-18",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 7,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 6,
+     "needed": 5
+    }
+   ],
+   "day": {
+    "number": 3,
+    "check_language": "English",
+    "about_minutes": 14,
+    "items": [
+     {
+      "kind": "check",
+      "card_id": null,
+      "state": "done"
+     },
+     {
+      "kind": "card",
+      "card_id": "laryngeal_tension_release",
+      "state": "next"
+     },
+     {
+      "kind": "card",
+      "card_id": "throat_clear_substitution",
+      "state": "upcoming"
+     },
+     {
+      "kind": "card",
+      "card_id": "easy_onset_h_bridge",
+      "state": "upcoming"
+     },
+     {
+      "kind": "card",
+      "card_id": "cooldown_carryover",
+      "state": "upcoming"
+     }
+    ]
+   },
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-10-17",
+     "total": 10
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v1"
+  },
+  "done_today": {
+   "date": "2026-10-20",
+   "stage": "done_today",
+   "plan_days": 10,
+   "days_done": 3,
+   "started_on": "2026-10-18",
+   "ranges": [
+    {
+     "language": "English",
+     "code": "en",
+     "days": 7,
+     "needed": 5
+    },
+    {
+     "language": "French",
+     "code": "fr",
+     "days": 6,
+     "needed": 5
+    }
+   ],
+   "day": null,
+   "readiness_today": null,
+   "vhi10_due": null,
+   "vhi10": [
+    {
+     "when": "before",
+     "date": "2026-10-17",
+     "total": 10
+    }
+   ],
+   "vhi10_questions": [
+    "My voice makes it difficult for people to hear me.",
+    "People have difficulty understanding me in a noisy room.",
+    "My voice difficulties restrict my personal and social life.",
+    "I feel left out of conversations because of my voice.",
+    "My voice problem causes me to lose income.",
+    "I feel as though I have to strain to produce voice.",
+    "The clarity of my voice is unpredictable.",
+    "My voice problem upsets me.",
+    "My voice makes me feel handicapped.",
+    "People ask, \"What is wrong with your voice?\""
+   ],
+   "vhi10_choices": [
+    "Never",
+    "Almost never",
+    "Sometimes",
+    "Almost always",
+    "Always"
+   ],
+   "content_version": "voice_training_v1"
+  }
+ }
+}

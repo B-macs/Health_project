@@ -1,4 +1,5 @@
-// The voice check (2026-11-30): its tile on Training and its page (/training/voice).
+// The voice check (2026-11-30): its page (/training/voice/check). Since 2026-12-02 it is the
+// first item of each voice training day (screens/VoiceTraining.tsx, which holds the tile).
 //
 // The owner, on moving the voice app into Health: "within training it would be another tile
 // to be performed similarly like Tendon training", and, on what comes first: "how to improve
@@ -35,6 +36,7 @@ import { useEffect, useRef, useState } from 'react'
 import { localDay } from '../lib/api'
 import { useApp } from '../lib/appState'
 import { useCached } from '../lib/cache'
+import { markCheckRecorded } from '../lib/voiceTraining'
 import { RecorderError, startRecording, type RecorderFault, type Recording } from '../lib/recorder'
 import { ulid } from '../lib/ulid'
 import {
@@ -66,16 +68,6 @@ export type Phase =
 export function meterFill(level: number | null): number {
   if (level === null) return 0
   return Math.max(0, Math.min(1, (level + 60) / 60))
-}
-
-/** The tile's line: done today, some recorded, or what the check is. */
-export function tileLine(check: VoiceCheck | undefined): string {
-  if (!check) return S.voice.tileOpen
-  if (check.done) return S.voice.tileDone
-  const done = check.takes.filter((t) => t.status !== 'to_record').length
-  if (done > 0) return S.voice.tileStarted(done, check.takes.length)
-  // An answer kept from before the engine sent the length has none.
-  return check.about_minutes ? S.voice.tileOpenWith(check.takes.length, check.about_minutes) : S.voice.tileOpen
 }
 
 /** The recording a phase is about, when it names one: the page stays on that recording
@@ -110,21 +102,6 @@ export function stepFor(sent: TakeSent | undefined, phase: Phase, kind: TakeKind
   // again" only while the owner is still on it; taken up later, it is listed with its note.
   const shown = verdict.status === 'rejected' || (mine && verdict.status === 'limited')
   return { do: 'verdict', verdict, next: shown ? { at: 'verdict', verdict } : ready }
-}
-
-/** The third tile of Training, under the two session tiles. */
-export function VoiceTile() {
-  const { store, ctx, go } = useApp()
-  const today = localDay()
-  const view = useCached<VoiceCheck>(store, VOICE_CHECK, null, ctx, { today: true })
-  const check = view.data && view.data.date === today ? view.data : undefined
-  return (
-    <button className="card tile tile--button tile--wide" data-testid="tile-voice" onClick={() => go('/training/voice')}>
-      <span className="eyebrow">{S.voice.title}</span>
-      <span className="tile__line">{tileLine(check)}</span>
-      {check && <span className="caption">{S.voice.range(check.baseline.days, check.baseline.needed, check.baseline.language)}</span>}
-    </button>
-  )
 }
 
 function Reasons({ lines, testId }: { lines: readonly string[]; testId: string }) {
@@ -460,13 +437,20 @@ export function VoiceCheckScreen() {
     return () => clearTimeout(timer)
   }, [checking])
 
+  // Every take of today's check recorded on the phone, sent or still waiting: the voice
+  // training's list counts the check at once (lib/voiceTraining.ts).
+  const allRecorded = !!check && !nextTake(check, local)
+  useEffect(() => {
+    if (allRecorded) void markCheckRecorded(store, today)
+  }, [allRecorded, store, today])
+
   // Leaving the page ends a running recording and lets the microphone go.
   useEffect(() => () => recording.current?.cancel(), [])
 
   return (
     <div className="screen train" data-testid="voice">
       <div className="sky" aria-hidden="true" />
-      <Head title={S.voice.title} back={S.voice.back} onBack={() => go('/training')} />
+      <Head title={S.voice.title} back={S.voice.back} onBack={() => go('/training/voice')} />
       <Freshness view={view} />
       <VoiceCheckBody
         check={check} local={local} phase={phase} loading={view.state === 'loading'}
@@ -480,7 +464,7 @@ export function VoiceCheckScreen() {
           setPhase({ at: 'ready' })
         }}
         onGoOn={() => setPhase({ at: 'ready' })}
-        onDone={() => go('/training')}
+        onDone={() => go('/training/voice')}
         onAnother={() => {
           setMinted(ulid())
           setLocal({})

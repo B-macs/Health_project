@@ -478,7 +478,9 @@ def test_the_answer_decides_nothing(env, takes):
 
 def test_the_results_answer_the_home_card_and_every_figure_of_the_check(env, takes):
     empty = env.call("get", "/api/voice/results")
-    assert empty.status_code == 200 and empty.json() == {"date": TODAY.isoformat(), "card": None, "languages": []}
+    # `vhi10`: the voice training's VHI-10 totals (2026-12-02), none yet.
+    assert empty.status_code == 200 and empty.json() == {"date": TODAY.isoformat(), "card": None, "languages": [],
+                                                         "vhi10": []}
     _whole_check(env, takes, "en", TODAY, SESSION)
     env.call("post", "/api/voice/answers", _throat("easy"))
     body = env.call("get", "/api/voice/results").json()

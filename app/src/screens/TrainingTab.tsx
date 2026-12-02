@@ -34,6 +34,9 @@ import { Sheet } from '../ui/Sheet'
 import { HomeItems, Timeline } from '../ui/timeline'
 import { DailyOverview, TrainingTiles } from './Daily'
 import { VoiceCheckScreen } from './Voice'
+import { VoiceCardScreen } from './VoiceCard'
+import { VoiceTrainingScreen } from './VoiceTraining'
+import { VoiceVhi10Screen } from './VoiceVhi10'
 import { AccessoryOverview, EgymOverview, ExtrasMenu, Outdoor, YogaDetail, YogaList } from './Extras'
 import { SessionFlow } from './Session'
 import { SessionSave } from './SessionSave'
@@ -409,7 +412,8 @@ function WeekPage({ onStart, starting }: { onStart: (plan: Plan, garmin: boolean
 
 /** The screens by address: the daily tendon session and the "+" menu's screens. No
  *  address, or "day": the week page, with the two tiles under its week dates. */
-export type Extra = 'day' | 'daily' | 'yoga' | 'outdoor' | 'accessory' | 'egym' | 'voice'
+export type Extra = 'day' | 'daily' | 'yoga' | 'outdoor' | 'accessory' | 'egym' | 'voice' | 'voice-check'
+  | 'voice-card' | 'voice-vhi10'
 
 export function TrainingTab({ extra, slug, day }: { extra?: Extra; slug?: string; day?: string }) {
   const { store, go } = useApp()
@@ -446,6 +450,11 @@ export function TrainingTab({ extra, slug, day }: { extra?: Extra; slug?: string
   if (extra === 'accessory') return <AccessoryOverview />
   if (extra === 'egym') return <EgymOverview />
   if (extra === 'daily') return <DailyOverview day={day} />
-  if (extra === 'voice') return <VoiceCheckScreen />
+  // The voice training (2026-12-02): its page, the check (its first item each day), a card
+  // of the plan (`day` is the plan day) or of the library, and the VHI-10.
+  if (extra === 'voice') return <VoiceTrainingScreen />
+  if (extra === 'voice-check') return <VoiceCheckScreen />
+  if (extra === 'voice-card' && slug) return <VoiceCardScreen cardId={slug} planDay={day ? Number(day) : null} />
+  if (extra === 'voice-vhi10') return <VoiceVhi10Screen when={slug === 'after' ? 'after' : 'before'} />
   return <WeekPage onStart={(p, garmin) => void start(p, garmin)} starting={starting} />
 }
