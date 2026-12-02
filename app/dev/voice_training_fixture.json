@@ -606,12 +606,12 @@
    "group": "French",
    "seconds": 180,
    "steps": [
-    "Sit in a supported chair with your feet supported, or stand easily. With your tongue tip at home base behind your bottom front teeth and your jaw loose, say a long, easy 'i' as in 'si'.",
-    "Without moving your tongue at all, round your lips forward as if to whistle. The 'i' turns into the French 'u' of 'su': only the lips moved.",
+    "Sit in a supported chair with your feet supported, or stand easily. With your tongue tip at home base behind your bottom front teeth and your jaw loose, say a long, easy 'i' as in 'vie'.",
+    "Without moving your tongue at all, round your lips forward as if to whistle. The 'i' turns into the French 'u' of 'vu': only the lips moved.",
     "Read the pairs below the same way, 'é' into 'eu' as well as 'i' into 'u', checking in a mirror that the tip stays visible behind your bottom teeth.",
     "Keep alternating until the timer runs out. If a 'u' slides toward an English 'oo', your tongue has pulled back: stop, let the tip settle, and start again from the 'i'."
    ],
-   "text": "si → su · vie → vu · mi → mu · fée → feu · ces → ceux",
+   "text": "vie → vu · mi → mu · lit → lu · dé → deux · blé → bleu",
    "text_language": "fr",
    "device": null
   },
@@ -622,11 +622,11 @@
    "seconds": 180,
    "steps": [
     "Sit in a supported chair with your feet supported, or stand easily. With your tongue tip at home base and your jaw loose, hold each French vowel in one shape from start to finish, where English slides 'oh' into 'oh-oo' and 'ay' into 'ay-ee'.",
-    "Say 'peau' and keep the 'o' still to the very end, lips rounded. Then 'thé', holding the 'é' without drifting toward 'ee'.",
+    "Say 'beau' and keep the 'o' still to the very end, lips rounded. Then 'nez', holding the 'é' without drifting toward 'ee'.",
     "Read the words below slowly, ending each vowel by simply letting the sound stop, with no closing glide.",
     "Keep going at an easy volume until the timer runs out. If a vowel starts to feel clipped or forced, let it be shorter rather than tighter."
    ],
-   "text": "peau · thé · faux · quai — beau · mai · mot · café · côté",
+   "text": "beau · mot · chaud — nez · les · chez — vélo · bébé · nouveau",
    "text_language": "fr",
    "device": null
   },
@@ -785,7 +785,7 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v2"
+   "content_version": "voice_training_v3"
   },
   "vhi10_before": {
    "date": "2026-10-20",
@@ -830,7 +830,7 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v2"
+   "content_version": "voice_training_v3"
   },
   "readiness": {
    "date": "2026-10-20",
@@ -881,7 +881,7 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v2"
+   "content_version": "voice_training_v3"
   },
   "readiness_worse": {
    "date": "2026-10-20",
@@ -932,7 +932,7 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v2"
+   "content_version": "voice_training_v3"
   },
   "day1": {
    "date": "2026-10-20",
@@ -1009,7 +1009,7 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v2"
+   "content_version": "voice_training_v3"
   },
   "day_check": {
    "date": "2026-10-20",
@@ -1091,7 +1091,7 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v2"
+   "content_version": "voice_training_v3"
   },
   "day": {
    "date": "2026-10-20",
@@ -1173,7 +1173,7 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v2"
+   "content_version": "voice_training_v3"
   },
   "done_today": {
    "date": "2026-10-20",
@@ -1224,7 +1224,7 @@
     "Almost always",
     "Always"
    ],
-   "content_version": "voice_training_v2"
+   "content_version": "voice_training_v3"
   }
  }
 }
