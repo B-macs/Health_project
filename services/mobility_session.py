@@ -80,31 +80,57 @@ NOTE_BEFORE_TEST = ("Front split work for the front leg, the part your record po
                     "training (Insights, Flexibility): its result then picks this "
                     "session.")
 
+#: The same line for each goal he can train (2026-12-02), before that goal's
+#: first test: what the stack is for, and the test that picks it.
+NOTES_BEFORE_TEST: dict[str, str] = {
+    "front_split": NOTE_BEFORE_TEST,
+    "a": ("Side split and pancake work for the result your record points to. Take the side "
+          "split & pancake test on a cold morning after a day with no leg training "
+          "(Insights, Flexibility): its result then picks this session."),
+}
 
-def build_day(front_split_pattern: str | None = None) -> dict:
+
+def build_day(pattern: str | None = None, goal: str = "front_split") -> dict:
     """The session in the shape a plan day has, so the same guided flow runs it:
-    the front split stack for the latest front split test's pattern, or, before
-    the first test, the stack for the expected result, the front leg (goal_block.
-    evening_mobility_day, his choice of 2026-11-25)."""
-    return gb.evening_mobility_day(front_split_pattern)
+    the stack of the goal he trains for the pattern of that goal's newest test,
+    or, before its first test, the stack for the expected result (goal_block.
+    evening_mobility_day; the front split's is the front leg, his choice of
+    2026-11-25)."""
+    return gb.evening_mobility_day(pattern, goal)
 
 
-def note(front_split_pattern: str | None) -> str:
-    return NOTE if front_split_pattern else NOTE_BEFORE_TEST
+def note(pattern: str | None, goal: str = "front_split") -> str:
+    return NOTE if pattern else NOTES_BEFORE_TEST[goal]
+
+
+def training_pattern(repo, today: date) -> tuple[str, str | None]:
+    """(the goal he trains, the pattern of its newest test that reached one).
+    The goal is his pick (flexibility.TRAINING_GOAL_KEY, 2026-12-02: "Once a goal
+    is picked it only gives training for that"), the first goal with no pick or
+    when the pick cannot be read; the pattern is None with no such test or when
+    the store cannot be read (the goal's stack for the expected result runs)."""
+    from services import flexibility as fx
+    try:
+        goal = fx.training_goal(repo.get_config_value(fx.TRAINING_GOAL_KEY))
+    except Exception:
+        goal = fx.GOAL_CLUSTERS[0]
+    try:
+        assessments = repo.get_flexibility_assessments()
+    except Exception:
+        return goal, None
+    return goal, fx.newest_pattern(assessments, goal, today)
 
 
 def front_split_pattern(repo, today: date) -> str | None:
-    """The pattern of the latest front split test, or None: no test yet, no
-    pattern reached, or the store could not be read (the stack for the expected
-    result runs)."""
+    """The pattern of the newest front split test that reached one, or None: no
+    such test, or the store could not be read (the stack for the expected result
+    runs)."""
     from services import flexibility as fx
     try:
-        latest = fx.latest(repo.get_flexibility_assessments(), fx.GOAL_CLUSTER)
+        assessments = repo.get_flexibility_assessments()
     except Exception:
         return None
-    if latest is None:
-        return None
-    return fx.assess(latest, today).pattern
+    return fx.newest_pattern(assessments, fx.GOAL_CLUSTER, today)
 
 
 def scheduled_day(phases, d: date) -> dict | None:

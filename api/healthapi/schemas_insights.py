@@ -430,6 +430,13 @@ class FlexibilityOut(BaseModel):
     goal: str
     #: The goals to choose between, in the screen's order; the first is the default.
     goals: list[FlexGoal]
+    #: The goal the evening mobility session trains (a key of `goals`).
+    training_goal: str
+
+
+class TrainingGoalIn(BaseModel):
+    #: The goal the evening mobility session trains from now on (a key of goals).
+    cluster: str
 
 
 class CaptureStartIn(BaseModel):

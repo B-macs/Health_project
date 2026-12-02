@@ -115,3 +115,143 @@ def test_an_unknown_goal_is_refused(call):
         call(repo)
     assert exc.value.code == "unknown_goal"
     assert repo.draft is None, "nothing is started for a goal that does not exist"
+
+
+# ── the goal he trains (2026-12-02) ──────────────────────────────────────────
+#
+# "Once a goal is picked it only gives training for that"; what picks it: "A
+# button" ("Train this goal"); and "the most up to date pattern is the pattern
+# to train". The evening mobility session trains that one goal, at the pattern
+# of its newest test.
+
+import cluster_a_prescription as cap  # noqa: E402
+import goal_block as gb  # noqa: E402
+import training_constants as tc  # noqa: E402
+from services import mobility_session as mob  # noqa: E402
+from services import rules, sessions  # noqa: E402
+
+
+def _pancake_d(taken_on):
+    """A side split & pancake test that stops at pattern D (the worse side's
+    bent-knee reading fails), as both of his stored tests do."""
+    return btry.Assessment(cluster="a", taken_on=taken_on, readings=(
+        btry.Reading("leverage_bent", 8.0, "cm", side="left"),
+        btry.Reading("leverage_bent", 22.0, "cm", side="right"),
+        btry.Reading("leverage_straight", 95.0, "cm", side="left"),
+        btry.Reading("leverage_straight", 94.0, "cm", side="right")))
+
+
+class _Store(_Repo):
+    def __init__(self, assessments=(), goal=None):
+        super().__init__(assessments)
+        self.config = {} if goal is None else {fx.TRAINING_GOAL_KEY: goal}
+
+    def get_config_value(self, key):
+        return self.config.get(key)
+
+    def set_config(self, key, value):
+        self.config[key] = value
+
+
+@pytest.mark.parametrize("stored,expected", [
+    (None, "front_split"), ("", "front_split"), ("a", "a"), ("front_split", "front_split"),
+    ("b", "front_split"),
+])
+def test_the_goal_trained_is_the_pick_or_the_first_goal(stored, expected):
+    assert fx.training_goal(stored) == expected
+
+
+def test_the_newest_pattern_skips_a_newer_test_that_stopped_before_one():
+    older = _pancake_d(date(2026, 8, 12))
+    newer = btry.Assessment(cluster="a", taken_on=date(2026, 10, 25), readings=())
+    assert fx.assess(newer, TODAY).pattern is None
+    assert fx.newest_pattern([older, newer], "a", TODAY) == "D"
+    assert fx.newest_pattern([older, newer], "front_split", TODAY) is None
+
+
+def test_train_this_goal_stores_the_pick_and_every_screen_names_it():
+    repo = _Store()
+    assert fxs.screen(repo, TODAY, "a")["training_goal"] == "front_split", "no pick: the first"
+    shown = fxs.set_training_goal(repo, TODAY, "a")
+    assert repo.config[fx.TRAINING_GOAL_KEY] == "a"
+    assert shown["goal"] == "a" and shown["training_goal"] == "a"
+    assert fxs.screen(repo, TODAY)["training_goal"] == "a", "the first goal's screen says so too"
+    assert fxs.set_training_goal(repo, TODAY, "a")["training_goal"] == "a", "sent again: the same"
+
+
+@pytest.mark.parametrize("goal", ["pancake", "", None])
+def test_a_pick_that_is_not_a_goal_is_refused_and_nothing_is_stored(goal):
+    repo = _Store()
+    with pytest.raises(fxs.CaptureRefused) as exc:
+        fxs.set_training_goal(repo, TODAY, goal)
+    assert exc.value.code == "unknown_goal" and repo.config == {}
+
+
+def test_the_evening_trains_the_picked_goal_at_its_newest_pattern():
+    repo = _Store([_pancake_d(date(2026, 10, 25))], goal="a")
+    goal, pattern = mob.training_pattern(repo, TODAY)
+    assert (goal, pattern) == ("a", "D")
+    day = mob.build_day(pattern, goal)
+    assert [e["name"] for e in day["exercises"]] == [e["name"] for e in gb.CLUSTER_A_STACKS["D"]]
+    assert day["objective"] == "Evening mobility — Side split & pancake: Short adductors and rotators"
+    assert not {e["name"] for e in day["exercises"]} & {
+        e["name"] for stack in gb.FRONT_SPLIT_STACKS.values() for e in stack}, \
+        "only the picked goal is trained"
+    assert mob.note(pattern, goal) == mob.NOTE
+
+
+def test_with_no_pick_the_evening_trains_the_front_split():
+    repo = _Store([_pancake_d(date(2026, 10, 25))])
+    goal, pattern = mob.training_pattern(repo, TODAY)
+    assert (goal, pattern) == ("front_split", None)
+    assert mob.build_day(pattern, goal)["exercises"] == gb.evening_mobility_day()["exercises"]
+
+
+def test_a_pick_that_cannot_be_read_trains_the_first_goal():
+    class Broken(_Store):
+        def get_config_value(self, key):
+            raise RuntimeError("store unreachable")
+    assert mob.training_pattern(Broken(goal="a"), TODAY) == ("front_split", None)
+
+
+def test_before_the_pancakes_first_test_the_evening_runs_its_expected_stack():
+    goal, pattern = mob.training_pattern(_Store(goal="a"), TODAY)
+    assert (goal, pattern) == ("a", None)
+    day = mob.build_day(pattern, goal)
+    assert [e["name"] for e in day["exercises"]] == [
+        e["name"] for e in gb.CLUSTER_A_STACKS[gb.EVENING_GOALS["a"][3]]]
+    assert "side split & pancake test" in mob.note(None, "a")
+
+
+@pytest.mark.parametrize("pattern", list(cap.STACKS))
+def test_every_pancake_stack_runs_as_an_evening_inside_the_flexibility_limits(pattern):
+    day = gb.evening_mobility_day(pattern, "a")
+    assert sessions.session_shape_violations(day) == [], pattern
+    assert sessions.session_seconds(day["exercises"]) <= 30 * 60, pattern
+    assert [e["name"] for e in day["exercises"]] == [
+        i.exercise for i in cap.prescribe(pattern).live_items], "the prescription's order"
+
+
+def test_pattern_i_runs_its_split_hold_twice_between_the_abductor_sets():
+    names = [e["name"] for e in gb.CLUSTER_A_STACKS["I"]]
+    split = "Triangle side split, external-rotation cue"
+    assert names.count(split) == 2 and names.index(split) == 1 and names[3] == split
+    holds = [e for e in gb.CLUSTER_A_STACKS["I"] if e["name"] == split]
+    assert all(e["sets"] == 1 and e["hold_seconds"] == 60 for e in holds), "the '60 s' dose"
+
+
+def test_every_pancake_stack_exercise_is_safe_mapped_and_a_leg_day():
+    names = {e["name"] for stack in gb.CLUSTER_A_STACKS.values() for e in stack}
+    for name in names:
+        assert rules.check_movement(name, 2)["severity"] in ("cleared", "caution"), name
+        assert tc.EXERCISE_BODY_REGION.get(name) == "lower_body", name
+        assert name in tc.EXERCISE_REGION_SHARES and name in tc.EXERCISE_MOVEMENT_WEIGHT, name
+        assert name not in fx.RELEASE_EXERCISES, name
+    from services import models as m
+    for pattern, stack in gb.CLUSTER_A_STACKS.items():
+        session = m.SessionRecord(session_date="2026-12-04", session_duration_minutes=20.0,
+                                  session_rpe=4.0, session_au=80.0,
+                                  exercises=[m.ExerciseEntry(name=e["name"], movement_type="Mobility")
+                                             for e in stack])
+        assert fx.leg_loading_days([session]) == {date(2026, 12, 4)}, \
+            f"pattern {pattern}: an evening of it dirties the next morning's test"

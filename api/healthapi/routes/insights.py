@@ -29,7 +29,7 @@ from ..schemas_insights import (CaptureStartIn, CaptureStepIn, ClearedOut, DataC
                                 OuraLoginOut, OuraLoginStatus, PlanStartIn, ProcessOut,
                                 QueueOut, SecaImportIn, SessionChecksOut, SettingsOut,
                                 SleepArchitectureOut,
-                                StrengthOut, TrendsOut, WarningsOut)
+                                StrengthOut, TrainingGoalIn, TrendsOut, WarningsOut)
 
 router = APIRouter()
 
@@ -122,6 +122,13 @@ def delete_capture(repo: Repository = Depends(get_repository)) -> dict:
 def post_capture_finish(today: date = Depends(local_today),
                         repo: Repository = Depends(get_repository)) -> dict:
     return _capture(lambda: fxs.finish_capture(repo, today))
+
+
+@router.post("/api/insights/flexibility/training-goal", response_model=FlexibilityOut)
+def post_training_goal(body: TrainingGoalIn, today: date = Depends(local_today),
+                       repo: Repository = Depends(get_repository)) -> dict:
+    """"Train this goal": the evening mobility session trains this goal from now on."""
+    return _capture(lambda: fxs.set_training_goal(repo, today, body.cluster))
 
 
 @router.post("/api/insights/flexibility/missing", response_model=FlexibilityOut)

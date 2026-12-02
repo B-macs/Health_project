@@ -430,10 +430,32 @@ def chosen_goal(cluster: str | None) -> str:
     return key
 
 
+def training_goal(repo) -> str:
+    """The goal the evening session trains (flexibility.training_goal): his
+    pick, or the first goal with no pick. A pick that cannot be read reads as
+    the first goal, the one the evening session then trains."""
+    try:
+        return fx.training_goal(repo.get_config_value(fx.TRAINING_GOAL_KEY))
+    except Exception:
+        return fx.GOAL_CLUSTERS[0]
+
+
+def set_training_goal(repo, today: date, cluster: str | None) -> dict:
+    """"Train this goal" (2026-12-02): store the goal the evening session trains
+    from now on, and answer that goal's screen. The same pick sent again stores
+    the same row. Raises CaptureRefused("unknown_goal") for a goal not offered."""
+    if not cluster:
+        raise CaptureRefused("unknown_goal", [""])
+    key = chosen_goal(cluster)
+    repo.set_config(fx.TRAINING_GOAL_KEY, key)
+    return screen(repo, today, key)
+
+
 def screen(repo, today: date, cluster: str | None = None) -> dict:
     """Insights › Flexibility for one goal (the first unless `cluster` names
     another, 2026-12-02): "empty" (no assessment of that goal yet) or
-    "populated" with its report; the goals to choose between and the one shown;
+    "populated" with its report; the goals to choose between, the one shown and
+    the one the evening session trains;
     a draft in progress rides along as `capture` whatever its goal, and the
     guide (the draft's goal while one is open) and the leg-day warning are
     always there."""
@@ -442,7 +464,7 @@ def screen(repo, today: date, cluster: str | None = None) -> dict:
         draft = repo.get_flexibility_draft()
     except Exception:
         draft = None
-    shown = {"goal": key, "goals": fx.goals(),
+    shown = {"goal": key, "goals": fx.goals(), "training_goal": training_goal(repo),
              "guide": guide(draft.cluster if draft is not None else key)}
     try:
         data = read_data(repo, today, key)

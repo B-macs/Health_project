@@ -515,6 +515,44 @@ def test_after_the_front_split_test_the_evening_runs_its_stack(env, monkeypatch)
         e["name"] for e in gb.FRONT_SPLIT_STACKS["P"]]
 
 
+def test_the_evening_trains_only_the_goal_picked_with_train_this_goal(env, monkeypatch):
+    """The athlete, 2026-12-02: "Once a goal is picked it only gives training for
+    that"; what picks it: "A button"; and "the most up to date pattern is the
+    pattern to train". Looking at the side split & pancake changes nothing;
+    "Train this goal" makes the evening its stack for its newest test (pattern
+    D here), and the front split's stack is gone from the evening."""
+    import cluster_a_battery as cab
+    from services import battery as b
+    _log_plan_session(env, monkeypatch, MONDAY)      # the evening needs Monday trained
+    env.repo.save_flexibility_assessment(b.Assessment(
+        cluster="a", taken_on=MONDAY - timedelta(days=30), cold=True, readings=(
+            b.Reading("leverage_bent", 8.0, "cm", side="left"),
+            b.Reading("leverage_bent", 22.0, "cm", side="right"),
+            b.Reading("leverage_straight", 95.0, "cm", side="left"),
+            b.Reading("leverage_straight", 94.0, "cm", side="right"))))
+    assert cab.PATTERNS["D"]
+    shown = env.ok(monkeypatch, "get", "/api/insights/flexibility?cluster=a", local=TUESDAY)
+    assert shown["goal"] == "a" and shown["training_goal"] == "front_split"
+    looked = env.ok(monkeypatch, "get", "/api/training/daily", local=TUESDAY)
+    assert [e["name"] for e in looked["exercises"]] == [
+        e["name"] for e in gb.FRONT_SPLIT_STACKS["H"]], "looking at a goal changes nothing"
+    picked = env.ok(monkeypatch, "post", "/api/insights/flexibility/training-goal",
+                    body={"cluster": "a"}, local=TUESDAY)
+    assert picked["goal"] == "a" and picked["training_goal"] == "a"
+    plan = env.ok(monkeypatch, "get", "/api/training/daily", local=TUESDAY)
+    assert plan["kind"] == "mobility"
+    assert [e["name"] for e in plan["exercises"]] == [e["name"] for e in gb.CLUSTER_A_STACKS["D"]]
+    r = env.call(monkeypatch, "post", "/api/insights/flexibility/training-goal",
+                 body={"cluster": "pancake"}, local=TUESDAY)
+    assert r.status_code == 422 and r.json()["error"].startswith("unknown_goal")
+    back = env.ok(monkeypatch, "post", "/api/insights/flexibility/training-goal",
+                  body={"cluster": "front_split"}, local=TUESDAY)
+    assert back["training_goal"] == "front_split"
+    assert [e["name"] for e in env.ok(monkeypatch, "get", "/api/training/daily",
+                                      local=TUESDAY)["exercises"]] == [
+        e["name"] for e in gb.FRONT_SPLIT_STACKS["H"]]
+
+
 def test_the_tile_follows_the_day_picked_in_the_strip(env, monkeypatch):
     """The athlete, 2026-11-18: "When I select each day today every one of them
     is mobility ? Tomorrow should be tendon?". In week 1, asked on Tuesday with

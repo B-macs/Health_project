@@ -1455,7 +1455,8 @@
     "legs_loaded_yesterday": false,
     "load_error": null,
     "report": null,
-    "state": "empty"
+    "state": "empty",
+    "training_goal": "front_split"
   },
   "flexibility_empty": {
     "capture": null,
@@ -1529,7 +1530,8 @@
     "legs_loaded_yesterday": false,
     "load_error": null,
     "report": null,
-    "state": "empty"
+    "state": "empty",
+    "training_goal": "front_split"
   },
   "flexibility_empty_a": {
     "capture": null,
@@ -1624,7 +1626,8 @@
     "legs_loaded_yesterday": false,
     "load_error": null,
     "report": null,
-    "state": "empty"
+    "state": "empty",
+    "training_goal": "front_split"
   },
   "flexibility_populated": {
     "capture": null,
@@ -1890,7 +1893,8 @@
       "stopped_at": "Regressed",
       "trusted": false
     },
-    "state": "populated"
+    "state": "populated",
+    "training_goal": "front_split"
   },
   "metabolism": {
     "Body fat percent|all|0": {

@@ -720,6 +720,10 @@ export const S = {
     inProgressOf: (goal: string, done: number, total: number, started: string) =>
       `${goal} assessment in progress: ${done} of ${total} tests, started ${started}. It picks up where you left off.`,
     goalChoice: 'Which goal to show and test',
+    /** The goal the evening mobility session trains (2026-12-02: one goal at a time). */
+    trainsThis: 'Your evening mobility trains this goal.',
+    trainsOther: (goal: string) => `Your evening mobility trains ${goal}. Only one goal is trained at a time.`,
+    trainThis: 'Train this goal',
     resume: 'Resume assessment',
     standingGoal: 'Standing goal · no deadline',
     notMeasured: 'Not measured',

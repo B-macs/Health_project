@@ -454,13 +454,14 @@ def daily_plan(repo, today: date, day: date | None = None) -> dict:
     day_sessions = week["sessions"][d]
     targets = _swap_targets(week, today, d)
     if week["kinds"][d] == MOBILITY:
-        # The front split stack for his latest front split test (2026-11-11);
-        # before the first test, the last stack a test prescribed.
-        pattern = mob.front_split_pattern(repo, today)
-        out = compose(repo, d, kind=MOBILITY, day_num=None, content=mob.build_day(pattern),
+        # The stack of the flexibility goal he trains (his pick, 2026-12-02;
+        # the front split until he picks another) for that goal's newest test;
+        # before its first test, the stack for the expected result.
+        goal, pattern = mob.training_pattern(repo, today)
+        out = compose(repo, d, kind=MOBILITY, day_num=None, content=mob.build_day(pattern, goal),
                       decided=decided)
         out["next_day"] = None
-        out["note"] = mob.note(pattern)
+        out["note"] = mob.note(pattern, goal)
         out["reminder"] = None
         out["done_today"] = mob.done_today(day_sessions)
         out["swap_targets"] = targets

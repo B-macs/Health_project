@@ -963,6 +963,7 @@ FLEXIBILITY_TEST_NAMES: tuple[str, ...] = tuple(e["name"] for e in FLEXIBILITY_T
 
 _DOSE_HOLD = re.compile(r"^(\d+) × (\d+) s( per side)?$")
 _DOSE_REPS = re.compile(r"^(\d+) × (\d+)( per side)?$")
+_DOSE_ONE_HOLD = re.compile(r"^(\d+) s( per side)?$")
 _DOSE_ROUNDS = re.compile(r"^(\d+) rounds of (\d+) s contract, (\d+) s relax( per side)?$")
 
 
@@ -989,6 +990,9 @@ def _stack_entry(item, mech=_mech, source: str = "") -> dict:
     if m := _DOSE_HOLD.match(item.dose):
         return _ex(ex_type="hold", sets=int(m[1]), hold_seconds=int(m[2]), rest_seconds=30,
                    laterality="unilateral" if m[3] else "bilateral", **common)
+    if m := _DOSE_ONE_HOLD.match(item.dose):
+        return _ex(ex_type="hold", sets=1, hold_seconds=int(m[1]), rest_seconds=30,
+                   laterality="unilateral" if m[2] else "bilateral", **common)
     if m := _DOSE_ROUNDS.match(item.dose):
         return _ex(ex_type="hold_reps", sets=1, reps_in_set=int(m[1]), hold_seconds=int(m[2]),
                    rest_seconds=int(m[3]),
@@ -1012,6 +1016,20 @@ FRONT_SPLIT_STACKS: dict[str, list[dict]] = {
                            f"({_fs_rx.STACKS[pattern].limiter})")
               for i in stack.live_items]
     for pattern, stack in _fs_rx.STACKS.items()
+}
+
+
+#: The side split & pancake stack for every pattern its test can give
+#: (2026-12-02: the athlete picks the goal the evening trains, "Once a goal is
+#: picked it only gives training for that", and "the most up to date pattern is
+#: the pattern to train"). Written out for every pattern, as the front split's
+#: are, so each dose is read and each exercise's workflow record checked before
+#: any test gives that pattern. Pattern I runs its split hold twice, between
+#: the abductor sets, as the prescription writes it.
+CLUSTER_A_STACKS: dict[str, list[dict]] = {
+    pattern: [_stack_entry(i, _mech, f"cluster_a_prescription pattern {pattern} ({stack.limiter})")
+              for i in stack.live_items]
+    for pattern, stack in _rx.STACKS.items()
 }
 
 
@@ -1093,19 +1111,31 @@ def _flexibility_day(week: int) -> dict:
 EVENING_PATTERN_BEFORE_TEST: str = _fs_battery.EXPECTED_PATTERN
 
 
-def evening_mobility_day(front_split_pattern: str | None = None) -> dict:
+#: Each flexibility goal the evening can train (services/flexibility.py's
+#: GOAL_CLUSTERS): its prescription, its stacks, its name, and the pattern its
+#: stack is for before the goal's first test (the expected result).
+EVENING_GOALS: dict[str, tuple] = {
+    "front_split": (_fs_rx, FRONT_SPLIT_STACKS, _fs_mech.CLUSTER_LABEL, EVENING_PATTERN_BEFORE_TEST),
+    "a": (_rx, CLUSTER_A_STACKS, _mech.CLUSTER_LABEL, _battery.EXPECTED_PATTERN),
+}
+
+
+def evening_mobility_day(pattern: str | None = None, goal: str = "front_split") -> dict:
     """The evening mobility session from week 4 (EVENING_MOBILITY_FROM_WEEK).
     Not a plan day: services/mobility_session.py offers it on the evening of a
     strength day and stores it under its own Type.
 
-    The flexibility goal is the front split from 2026-11-11, and the session is
-    the front split stack for the pattern of his latest front split test; before
-    that test, the stack for the expected result (EVENING_PATTERN_BEFORE_TEST),
-    his choice of 2026-11-25. front_split_prescription.prescribe still refuses a
-    missing pattern: the expected one is named here, never guessed there."""
-    stack = _fs_rx.prescribe(front_split_pattern or EVENING_PATTERN_BEFORE_TEST)
-    objective = f"Evening mobility — Front split: {stack.limiter}"
-    exercises = list(FRONT_SPLIT_STACKS[stack.pattern])
+    It trains ONE flexibility goal, the one he picked (2026-12-02: "Once a goal
+    is picked it only gives training for that"; the front split until he picks
+    another): the goal's stack for the pattern of its newest test; before the
+    goal's first test, the stack for the expected result (for the front split,
+    EVENING_PATTERN_BEFORE_TEST, his choice of 2026-11-25). The prescriptions
+    still refuse a missing pattern: the expected one is named here, never
+    guessed there."""
+    rx, stacks, label, expected = EVENING_GOALS[goal]
+    stack = rx.prescribe(pattern or expected)
+    objective = f"Evening mobility — {label}: {stack.limiter}"
+    exercises = list(stacks[stack.pattern])
     return {
         "objective": objective,
         "phase": BLOCK_NAME,

@@ -268,6 +268,22 @@ _LOWER_BODY_EXERCISES: tuple[str, ...] = (
     "Front split slides, hips square",
     "Front split on blocks, hips square",
     "Front split heel-press holds",
+    # The rest of the side split & pancake stacks (2026-12-02): the evening
+    # trains the goal he picks, at the newest pattern of its test, so every
+    # pattern's stack is mapped (cluster_a_mechanics.LIBRARY). Lower body: the
+    # tissue worked is the adductors, the hamstrings and the hip muscles.
+    "Elevated flat-back straddle hinge",
+    "Isometric side split, hands off",
+    "Supine wall straddle, unloaded",
+    "Seated pelvic rock, mid-range",
+    "Flat-back hip hinge, legs together",
+    "Flat-back straddle hinge holding a light weight at the chest",
+    "Pancake, own power, arms crossed",
+    "Adductor squeezes at width",
+    "Copenhagen plank",
+    "Standing side leg raises",
+    "Banded end-range abduction",
+    "Side leg raises with eccentric overload",
     "Bunkie — Posterior Power Line (Timed)",
     "Bunkie — Posterior Stabilizing Line (Timed)",
     "Bunkie — Lateral Stabilizing Line (Timed)",
@@ -570,6 +586,22 @@ EXERCISE_REGION_SHARES: dict[str, dict[str, float]] = {
     "Front split slides, hips square":             {"upper_body": 0.05, "core": 0.10, "lower_body": 0.85},
     "Front split on blocks, hips square":          {"upper_body": 0.05, "core": 0.10, "lower_body": 0.85},
     "Front split heel-press holds":                {"upper_body": 0.05, "core": 0.10, "lower_body": 0.85},
+    # The rest of the side split & pancake stacks (2026-12-02): the flat-back
+    # items hold the trunk while the hips work, the pelvic rock moves the pelvis
+    # on the spine, the Copenhagen plank shares the short-lever plank's split.
+    "Elevated flat-back straddle hinge":           {"upper_body": 0.00, "core": 0.20, "lower_body": 0.80},
+    "Isometric side split, hands off":             {"upper_body": 0.00, "core": 0.15, "lower_body": 0.85},
+    "Supine wall straddle, unloaded":              {"upper_body": 0.00, "core": 0.10, "lower_body": 0.90},
+    "Seated pelvic rock, mid-range":               {"upper_body": 0.00, "core": 0.40, "lower_body": 0.60},
+    "Flat-back hip hinge, legs together":          {"upper_body": 0.05, "core": 0.25, "lower_body": 0.70},
+    "Flat-back straddle hinge holding a light weight at the chest":
+                                                   {"upper_body": 0.10, "core": 0.25, "lower_body": 0.65},
+    "Pancake, own power, arms crossed":            {"upper_body": 0.00, "core": 0.25, "lower_body": 0.75},
+    "Adductor squeezes at width":                  {"upper_body": 0.00, "core": 0.10, "lower_body": 0.90},
+    "Copenhagen plank":                            {"upper_body": 0.10, "core": 0.30, "lower_body": 0.60},
+    "Standing side leg raises":                    {"upper_body": 0.00, "core": 0.15, "lower_body": 0.85},
+    "Banded end-range abduction":                  {"upper_body": 0.00, "core": 0.15, "lower_body": 0.85},
+    "Side leg raises with eccentric overload":     {"upper_body": 0.00, "core": 0.15, "lower_body": 0.85},
     "Bunkie — Posterior Power Line (Timed)":  {"upper_body": 0.05, "core": 0.35, "lower_body": 0.60},
     "Bunkie — Anterior Power Line (Timed)":   {"upper_body": 0.20, "core": 0.60, "lower_body": 0.20},
     "Bunkie — Posterior Stabilizing Line (Timed)": {"upper_body": 0.05, "core": 0.25, "lower_body": 0.70},
@@ -887,6 +919,22 @@ EXERCISE_MOVEMENT_WEIGHT: dict[str, tuple[str, float]] = {
     "Front split slides, hips square":             ("mobility_core", 0.25),
     "Front split on blocks, hips square":          ("mobility_core", 0.25),
     "Front split heel-press holds":                ("isolation", 0.3),
+    # The rest of the side split & pancake stacks (2026-12-02): stretches and
+    # unloaded moves in the mobility tier; holds and raises under the body's own
+    # power, the light weight and the band as muscle work at length; the
+    # Copenhagen plank as the adductor ladder's planks.
+    "Elevated flat-back straddle hinge":           ("mobility_core", 0.25),
+    "Isometric side split, hands off":             ("isolation", 0.3),
+    "Supine wall straddle, unloaded":              ("mobility_core", 0.25),
+    "Seated pelvic rock, mid-range":               ("mobility_core", 0.25),
+    "Flat-back hip hinge, legs together":          ("mobility_core", 0.25),
+    "Flat-back straddle hinge holding a light weight at the chest": ("isolation", 0.3),
+    "Pancake, own power, arms crossed":            ("isolation", 0.3),
+    "Adductor squeezes at width":                  ("mobility_core", 0.25),
+    "Copenhagen plank":                            ("bodyweight_compound", 0.5),
+    "Standing side leg raises":                    ("isolation", 0.3),
+    "Banded end-range abduction":                  ("isolation", 0.3),
+    "Side leg raises with eccentric overload":     ("isolation", 0.3),
     "Reassessment Wrap-Up (Notes)":      ("mobility_core", 0.25),
     "Race Debrief (Notes)":              ("mobility_core", 0.25),
     "Bunkie — Posterior Power Line (Timed)":       ("bodyweight_compound", 0.5),

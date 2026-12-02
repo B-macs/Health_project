@@ -512,6 +512,94 @@ PICKS: dict[str, Pick] = {
            ("EGYM Back Extension", "A", "deep back", "The session's back extension."),
            ("EGYM Abdominal Crunch", "A", "abs", "The session's trunk curl, last."),
        )},
+    # The side split & pancake stacks (2026-12-02): the evening trains the goal
+    # he picks ("Once a goal is picked it only gives training for that"; what
+    # picks it: "A button"), at the pattern of that goal's newest test ("the
+    # most up to date pattern is the pattern to train"). Pattern D's five items
+    # have their records above; these are the other patterns' items, each
+    # checked against a better exercise for the same job. Pattern I's own text
+    # puts the release block before it; release work is out since 2026-09-22
+    # (Key Rule 6) and returns only if the hip symptoms return.
+    **{name: Pick(
+        "C", "the side split and pancake", job, reason,
+        f"cluster_a_prescription.py, pattern {patterns}, from the side split & pancake "
+        "test; his answers of 2026-12-02 ('Once a goal is picked it only gives training for "
+        "that', 'A button', and 'the most up to date pattern is the pattern to train')",
+        better=better)
+       for name, patterns, job, reason, better in (
+           ("Elevated flat-back straddle hinge", "C and F", "range",
+            "Sitting on a block tips the pelvis forward, so the straddle hinge stretches the "
+            "adductors and hamstrings with a flat back.",
+            "checked 2026-12-02: the assisted end the prescription names for the tilt; the "
+            "floor straddle rounds the back at his tilt, so the raised seat is the version "
+            "that keeps the back flat"),
+           ("Isometric side split, hands off", "C, E, G and H", "strength at length",
+            "Holding his own weight at the depth of the side split: the adductors work at "
+            "their longest.",
+            "checked 2026-12-02: the resisted end of the side split; the loaded horse stance "
+            "holds that would rank with it are held back in the prescription, so this is the "
+            "one that runs"),
+           ("Supine wall straddle, unloaded", "E", "range",
+            "Legs up a wall, knees straight, sliding apart: the long adductor that crosses the "
+            "knee is stretched with the back resting on the floor.",
+            "checked 2026-12-02: a standing straddle stretches the same muscle with the back "
+            "loaded; the wall takes that load away"),
+           ("Seated pelvic rock, mid-range", "F", "control",
+            "Rocks the pelvis forward and back through the middle of its range: the seated "
+            "tilt trained as a movement before any depth.",
+            "checked 2026-12-02: the first, isolated step for the tilt; no other item trains "
+            "the movement without a stretch"),
+           ("Flat-back hip hinge, legs together", "F", "strength at length",
+            "A flat-back hinge with the legs together raises the hamstring limit that holds "
+            "the seated tilt back, with no forward fold.",
+            "checked 2026-12-02 (tier_lists/hamstrings.md ranks the Romanian deadlift S): the "
+            "RDL stays in the strength sessions for strength; this unloaded hinge is the "
+            "evening's range work"),
+           ("Flat-back straddle hinge holding a light weight at the chest", "G",
+            "strength at length",
+            "The flat-back straddle hinge with a light weight at the chest: the hips hold the "
+            "forward tilt under a load.",
+            "checked 2026-12-02: the loaded step after the unloaded hinge; the weight stays at "
+            "the chest, never behind the neck"),
+           ("Pancake, own power, arms crossed", "G", "strength at length",
+            "The pancake with no hands: the hips pull the body forward under their own power, "
+            "and the first loss of a flat back is the depth.",
+            "checked 2026-12-02: the skill itself at the resisted end; a pancake pulled deeper "
+            "by the hands trains range he cannot hold"),
+           ("Adductor squeezes at width", "H", "strength at length",
+            "Short squeezes inward at a set width: adductor strength near the split's depth, "
+            "with no load on the spine.",
+            "checked 2026-12-02 (tier_lists/adductors.md: the adductor machine S, the "
+            "knees-bent ball squeeze B): the machine stays in the strength sessions; this "
+            "squeeze is at width, which is this stack's job"),
+           ("Copenhagen plank", "H", "strength at length",
+            "Side-lying with the top leg on a bench holding the body up: strong adductor work "
+            "with the spine neutral.",
+            "checked 2026-12-02 (tier_lists/adductors.md: the moving long-lever Copenhagen A, "
+            "the held short-lever plank C): the prescription holds the plank and keeps the "
+            "dose low; it stays as written until a test gives pattern H"),
+           ("Standing side leg raises", "I", "strength",
+            "Slow side raises load the hip muscles that open the legs; strong openers let the "
+            "adductors let go.",
+            "checked 2026-12-02 (tier_lists/glutes.md ranks the machine hip abduction S): the "
+            "machine is a gym item, and this raise runs in the evening at home"),
+           ("Banded end-range abduction", "I", "strength at length",
+            "The leg pushed out against a band at the end of its range: opening strength "
+            "where the split needs it.",
+            "checked 2026-12-02: the machine abduction (S) loads the middle of the range; this "
+            "one loads the end of it"),
+           ("Side leg raises with eccentric overload", "I", "strength at length",
+            "Lift bent, straighten, lower slowly: loads the top of the opening range he cannot "
+            "lift into yet.",
+            "checked 2026-12-02: the slow-lowering step of the side raise; nothing else loads "
+            "that top range without a weight"),
+           ("Straddle lift-offs from a flat back", "F and G", "strength at length",
+            "Lifting a leg off the floor from a flat-back straddle: hip flexor strength to "
+            "make the forward tilt, not only be placed in it.",
+            "checked 2026-12-02 (tier_lists/hip_flexors.md ranks the cable hip flexion from "
+            "behind the body S): the cable stays in the strength sessions; this lift trains "
+            "the hip flexors at the pancake's depth, which the cable cannot reach"),
+       )},
 }
 
 #: The picks whose check is not closed. Step 8 checked all eight on 2026-10-16

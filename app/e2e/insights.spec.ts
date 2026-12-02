@@ -178,7 +178,7 @@ test('The capture shows the engine\'s order at the owner\'s place and stops at i
   await expect.poll(finishes).toBe(saved + 1)
 })
 
-test('The owner chooses the flexibility goal, and its test starts for that goal', async ({ page, context }) => {
+test('The owner chooses the flexibility goal, trains it, and its test starts for that goal', async ({ page, context }) => {
   // 2026-12-02: front split, or side split and pancake, from the list the engine sends.
   await onboard(page)
   await scenario(context, `e2e-goals-${Date.now()}`)
@@ -192,6 +192,14 @@ test('The owner chooses the flexibility goal, and its test starts for that goal'
   await choice.getByRole('radio', { name: goals[1]!.label }).click()
   await expect(choice.getByRole('radio', { name: goals[1]!.label })).toHaveAttribute('aria-checked', 'true')
   await expect(page.getByTestId('flex-empty')).toContainText(goals[1]!.label)
+  // Looking at a goal trains nothing new; "Train this goal" makes it the evening's goal.
+  await expect(page.getByTestId('flex-trains')).toContainText(S.flex.trainsOther(goals[0]!.label))
+  const picks = async () => (await received(page)).filter((r) => r.path.endsWith('/flexibility/training-goal'))
+  const picked = (await picks()).length
+  await page.getByRole('button', { name: S.flex.trainThis }).click()
+  await expect(page.getByTestId('flex-trains')).toHaveText(S.flex.trainsThis)
+  await expect.poll(async () => (await picks()).length).toBe(picked + 1)
+  expect((await picks()).at(-1)!.body).toMatchObject({ cluster: goals[1]!.key })
   const starts = async () => (await received(page)).filter((r) => r.method === 'POST' && r.path.endsWith('/flexibility/capture'))
   const before = (await starts()).length
   await page.getByRole('button', { name: S.flex.start }).click()

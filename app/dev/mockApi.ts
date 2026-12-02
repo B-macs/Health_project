@@ -137,12 +137,18 @@ const insights = insightsFixture as unknown as {
 }
 const STRENGTH_DEFAULT = 'Overall Strength Score'
 
+/** The goal each run trains, once its "Train this goal" was pressed (2026-12-02). */
+const trainedGoal = new Map<fx.WeekRun, string>()
+
 /** The flexibility screen as one run has reached it: finished, capturing, or empty; the
- *  second goal's screen (nothing measured) when the page asks for that goal. */
+ *  second goal's screen (nothing measured) when the page asks for that goal; and the goal
+ *  the run trains. */
 function flexibilityOf(run: fx.WeekRun, scenario: Set<string>, goal: string | null): unknown {
-  if (run.flexFinished || scenario.has('flex_populated')) return insights.flexibility_populated
-  if (run.flexStep !== null) return { ...insights.flexibility_capturing, capture: insights.capture.states[run.flexStep] }
-  return goal === insights.flexibility_empty_a.goal ? insights.flexibility_empty_a : insights.flexibility_empty
+  const screen = run.flexFinished || scenario.has('flex_populated') ? insights.flexibility_populated
+    : run.flexStep !== null ? { ...insights.flexibility_capturing, capture: insights.capture.states[run.flexStep] }
+      : goal === insights.flexibility_empty_a.goal ? insights.flexibility_empty_a : insights.flexibility_empty
+  const trained = trainedGoal.get(run)
+  return trained ? { ...(screen as Record<string, unknown>), training_goal: trained } : screen
 }
 
 /** A yoga flow or an outdoor activity, logged once a day: the same save sent again answers
@@ -412,6 +418,11 @@ function handler(req: IncomingMessage, res: ServerResponse, next: () => void): v
           return send(200, insights.flexibility_populated)
         }
         if (url.pathname === '/api/insights/flexibility/missing') return send(200, insights.flexibility_populated)
+        if (url.pathname === '/api/insights/flexibility/training-goal') {
+          const cluster = String((body as { cluster?: string } | null)?.cluster ?? '')
+          trainedGoal.set(run, cluster)
+          return send(200, flexibilityOf(run, scenarioOf(req), cluster))
+        }
       }
       if (SCHEDULE.has(url.pathname) && req.method === 'POST') {
         const [status, payload] = answerSchedule(url.pathname, body as Record<string, unknown> | null, runOf(req), scenarioOf(req))
