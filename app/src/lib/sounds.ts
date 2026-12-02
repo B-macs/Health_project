@@ -52,6 +52,16 @@
 // (wakeAhead, called by the session screen), so the "3" plays on its second; there is never
 // more than one start at a time; and a beep that could only play more than TICK_LATE_MS late
 // is left out, so two beeps never sound as one. A bell is never left out.
+//
+// His report of 2026-12-02: "The beeper stops the music again, this time about a half a
+// second before 3 starts". That is when the start made 2 s before the "3" ends: every stop
+// of his music so far came as the sound STARTED, never at a beep of a running sound. The
+// cause is inside the phone, and the log could not show it: it kept only the first 12
+// starts and stops of each app start, so a stop later in a session left no line. Now every
+// start and stop is written (MAX_NOTES), each start with how long it took, the Audio Session
+// type the phone held just before it (the voice recorder asks "play-and-record" for a take,
+// lib/recorder.ts) and the session's state; and "ambient" is declared again before every
+// start, not only at the app's start and at a tap.
 import {
   BELLS, PARTIALS, REST_OVER, TICK, partialSeconds, renderStrikes, renderTick, wav,
   type Ending, type Strike,
@@ -92,9 +102,13 @@ let waking: Promise<void> | null = null
 type SoundLog = (kind: string, detail: Record<string, unknown>) => void
 let soundLog: SoundLog | null = null
 let notes = 0
-const MAX_NOTES = 12
+/** Sound lines written per app start: every start and stop of a long session (about three
+ *  lines a countdown), with a limit only against a fault that would fill the log. */
+export const MAX_NOTES = 400
+/** Starts of the sound in this app start, counted in the log. */
+let starts = 0
 
-/** Where the first releases and wakes of each app start are written (the debug log). */
+/** Where every start and stop of the sound is written (the debug log). */
 export function setSoundLog(log: SoundLog | null): void {
   soundLog = log
 }
@@ -146,7 +160,7 @@ function holdThenRelease(c: Ctx, seconds: number): void {
   releaseTimer = setTimeout(() => {
     releaseTimer = null
     if (ctx !== c || c.state !== 'running') return
-    void c.suspend().then(() => note('sound let go', { sound: c.state }), () => undefined)
+    void c.suspend().then(() => note('sound let go', { sound: c.state, ...sessionNow() }), () => undefined)
   }, busyUntil - Date.now() + (way === 'held' ? HELD_RELEASE_MS : RELEASE_AFTER_MS))
 }
 
@@ -154,24 +168,44 @@ function context(): Ctx | null {
   if (!bellsOn || way === 'file' || typeof window === 'undefined') return null
   const Audio = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
   if (!Audio) return null
-  ctx ??= new Audio()
+  if (!ctx) {
+    const made = new Audio()
+    ctx = made
+    // Safari's own state when the phone takes the sound away ("interrupted"): written down.
+    made.onstatechange = () => {
+      if (!['running', 'suspended', 'closed'].includes(made.state)) note('sound state', { sound: made.state, ...sessionNow() })
+    }
+  }
   return ctx
 }
 
 /** The Audio Session type: sounds that mix with the music already playing (WP-29). */
 export const AUDIO_SESSION_TYPE = 'ambient'
 
-type SessionHost = Navigator & { audioSession?: { type: string } }
+type AudioSessionLike = { type: string; state?: string }
+type SessionHost = Navigator & { audioSession?: AudioSessionLike }
+
+/** The phone's Audio Session, if the browser has the API. */
+function audioSessionOf(nav: Navigator | undefined = typeof navigator === 'undefined' ? undefined : navigator): AudioSessionLike | undefined {
+  return (nav as SessionHost | undefined)?.audioSession
+}
+
+/** For the log: the Audio Session's type and state at this moment. */
+function sessionNow(): Record<string, unknown> {
+  const session = audioSessionOf()
+  return session ? { type: session.type, session: session.state ?? null } : { type: null }
+}
 
 /** Declare sounds that mix with other audio. Call at the app's start, before any sound. */
-export function declareMixing(nav: Navigator = navigator): void {
-  const session = (nav as SessionHost).audioSession
+export function declareMixing(nav: Navigator | undefined = typeof navigator === 'undefined' ? undefined : navigator): void {
+  const session = audioSessionOf(nav)
   if (session) session.type = AUDIO_SESSION_TYPE
 }
 
 /** Declare sounds that mix with other audio, and start the sound once, from a tap, so a
  *  bell may wake it later; it is let go again at once. Later taps leave it alone. */
-export function unlockAudio(nav: Navigator = navigator): void {
+export function unlockAudio(nav: Navigator | undefined = typeof navigator === 'undefined' ? undefined : navigator): void {
+  const before = audioSessionOf(nav)?.type ?? null
   declareMixing(nav)
   if (way === 'file') {
     if (bellsOn) unlockFiles()
@@ -179,10 +213,14 @@ export function unlockAudio(nav: Navigator = navigator): void {
   }
   const c = context()
   if (!c || unlocked) return
+  const asked = Date.now()
+  starts += 1
+  const n = starts
   void c.resume().then(() => {
     unlocked = true
+    note('sound started at the first tap', { start: n, start_ms: Date.now() - asked, type_before: before, sound: c.state, ...sessionNow() })
     holdThenRelease(c, 0)
-  }, () => undefined)
+  }, () => note('the first tap could not start the sound', { start: n, ...sessionNow() }))
 }
 
 export function audioState(): string {
@@ -208,9 +246,21 @@ export function reportAudioOnce(log: (detail: Record<string, unknown>) => void, 
 }
 
 /** Start the sound that was let go: one start at a time, which every sound waits for. A
- *  refused start still lets the sounds try. */
+ *  refused start still lets the sounds try. "ambient" is declared again first: the type can
+ *  have changed since the last start (the voice recorder's "play-and-record"), and the log
+ *  line says what it was (his report, 2026-12-02). */
 function wake(c: Ctx, why: string): Promise<void> {
-  waking ??= c.resume().then(() => note(why, { sound: c.state }), () => undefined)
+  if (waking) return waking
+  const asked = Date.now()
+  const before = audioSessionOf()?.type ?? null
+  declareMixing()
+  starts += 1
+  const n = starts
+  waking = c.resume()
+    .then(
+      () => note(why, { start: n, start_ms: Date.now() - asked, type_before: before, sound: c.state, ...sessionNow() }),
+      () => note('the sound could not start', { start: n, why, ...sessionNow() }),
+    )
     .finally(() => {
       waking = null
     })
