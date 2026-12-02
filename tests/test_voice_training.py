@@ -105,40 +105,64 @@ def _runs_of_three(text: str) -> set[tuple[str, ...]]:
     return {tuple(words[i:i + 3]) for i in range(len(words) - 2)}
 
 
-def test_no_card_the_plan_runs_rehearses_a_take_of_the_check():
-    """The owner, 2026-12-02, of day 10's melody card, which read the check's own question and
-    answer: "Give the melody card a different pair". No card of the plan shares three words in a
-    row with a sentence the check records, holds one of its eight French words, or holds its "i"
-    to "u" example, so the check measures the voice and not practice of its own texts."""
+def _check_texts() -> tuple[dict[str, str], list[str], set[str]]:
+    """The French check's takes by kind, the sentences it records and its eight words."""
     takes = {take["kind"]: take["text"] for take in check.takes_for("fr")}
     sentences = [takes["question_fr"], takes["answer_fr"],
                  *(check.READINGS[code]["text"] for code in check.CHECK_LANGUAGES)]
-    eight = set(re.findall(r"\w+", takes["words_fr"].lower()))
+    return takes, sentences, set(re.findall(r"\w+", takes["words_fr"].lower()))
+
+
+def _rehearsed(text: str, steps: tuple[str, ...] = ()) -> list[str]:
+    """What of the check a card would have him say: three words in a row of a sentence it records
+    (in the card's text), or one of its eight French words or its "si" to "su" (in the text or in
+    the steps, which name words to say)."""
+    _, sentences, eight = _check_texts()
+    found = [sentence for sentence in sentences if _runs_of_three(text) & _runs_of_three(sentence)]
+    words = set(re.findall(r"\w+", " ".join((*steps, text)).lower()))
+    found += sorted(words & eight)
+    if {"si", "su"} <= words:
+        found.append("si → su")
+    return found
+
+
+def test_no_card_rehearses_a_take_of_the_check():
+    """The owner, 2026-12-02, of day 10's melody card, which read the check's own question and
+    answer: "Give the melody card a different pair"; then, of the two library drills that held the
+    check's French words and its "si → su": "Yes, change them". So no card has him say a text the
+    check records, and the check measures the voice, not practice of its own words. The check's
+    "mm-hmm" is left out on purpose: it is the easy pitch the cards teach, not a text."""
+    takes, _, eight = _check_texts()
     assert len(eight) == 8 and "si → su" in takes["glide_fr"]
-    for card_id in sorted({card for day in tc.PLAN for card in day}):
-        text = tc.CARD_BY_ID[card_id].text
-        if text is None:
-            continue
-        for sentence in sentences:
-            assert not _runs_of_three(text) & _runs_of_three(sentence), (card_id, sentence)
-        assert not set(re.findall(r"\w+", text.lower())) & eight, card_id
-        assert "si → su" not in text, card_id
+    for card in tc.CARDS:
+        found = _rehearsed(card.text or "", card.steps)
+        assert not found, (card.id, found)
 
 
-def test_the_old_melody_pair_would_fail_the_rule():
-    """The rule above is not empty: the voice app's pair, the check's own sentences, fails it."""
-    takes = {take["kind"]: take["text"] for take in check.takes_for("fr")}
-    old = "Tu viens avec nous demain matin ? Oui, je viens avec vous demain matin."
-    assert _runs_of_three(old) & _runs_of_three(takes["question_fr"])
-    assert _runs_of_three(old) & _runs_of_three(takes["answer_fr"])
+def test_the_voice_apps_texts_fail_the_rule():
+    """The rule above is not empty: the voice app's melody pair and its two ladder drills fail it."""
+    takes, _, _ = _check_texts()
+    found = _rehearsed("Tu viens avec nous demain matin\u00a0? Oui, je viens avec vous demain matin.")
+    assert takes["question_fr"] in found and takes["answer_fr"] in found
+    assert _rehearsed("si → su · vie → vu · mi → mu · fée → feu · ces → ceux") == ["ces", "fée", "si → su"]
+    assert _rehearsed("peau · thé · faux · quai — beau · mai · mot · café · côté") == ["faux", "peau", "quai", "thé"]
 
 
 def test_the_melody_card_reads_a_question_then_the_same_words_as_an_answer():
     """Only the melody changes between the two, and the "?" never starts a line on the phone."""
-    text = tc.CARD_BY_ID["french_intonation_range"].text
-    assert text == tc.FRENCH_SENTENCES["melody"] and tc.CARD_BY_ID["french_intonation_range"].text_language == "fr"
-    question, answer = text.split(" ? ")
-    assert answer == f"{question}." and " ?" not in text
+    card = tc.CARD_BY_ID["french_intonation_range"]
+    assert card.text == tc.FRENCH_SENTENCES["melody"] and card.text_language == "fr"
+    question, answer = card.text.split("\u00a0? ")
+    assert answer == f"{question}." and " ?" not in card.text
+
+
+def test_the_ladder_drills_name_only_their_own_words_in_their_steps():
+    """The words a drill's steps tell him to say are words of its own list."""
+    rounding = tc.CARD_BY_ID["french_lips_round_tongue_stays"]
+    assert "vie → vu" in rounding.text and "'vie'" in rounding.steps[0] and "'vu'" in rounding.steps[1]
+    pure = tc.CARD_BY_ID["french_pure_vowels"]
+    assert {"beau", "nez"} <= set(re.findall(r"\w+", pure.text))
+    assert "'beau'" in pure.steps[1] and "'nez'" in pure.steps[1]
 
 
 def test_every_card_has_four_steps_a_place_to_be_and_a_countdown():

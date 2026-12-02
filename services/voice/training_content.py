@@ -29,6 +29,10 @@ the 10 days come over as the voice app wrote them, with these changes:
     ouvre à midi ?"). The voice app's card read its French ladder's test sentences, which the
     French check records, so the check's melody figures would have read practice of those two
     sentences (the owner, 2026-12-02: "Give the melody card a different pair").
+  - The two French ladder drills that held the check's own items take their own words: "Lips
+    Round, Tongue Stays" held its "si → su", "fée" and "ces", and "Pure Vowels, No Glide" four of
+    its eight words (the owner, the same day: "Yes, change them"). No card holds a text the check
+    records, so the check measures the voice and not practice of its own words.
 
 WHY THE CARDS ARE WHAT THEY ARE (the voice app's catalogue, rebuilt there in August 2026 around
 less effort in the throat): release first, then an easy voice, then carrying it into speech, and
@@ -51,9 +55,10 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 #: Changes whenever a card's words, a card or a day changes: a stored entry names the version it
-#: was done under. v2 (2026-12-02, the day v1 went live): the melody card's own pair. No card
-#: could be stored under v1, because the plan waits for ten range check days.
-CONTENT_VERSION = "voice_training_v2"
+#: was done under. v2 (2026-12-02, the day v1 went live): the melody card's own pair; v3 (the same
+#: day): the two ladder drills' own words. No card could be stored under v1 or v2: the plan waits
+#: for ten range check days, and a library card records nothing.
+CONTENT_VERSION = "voice_training_v3"
 
 SOURCE = ("the voice app's card library (B-macs/health-voice-training, ui/exercise_library.py and "
           "docs/training_activity_catalogue.md at 5a7d0c8)")
@@ -95,11 +100,14 @@ FRENCH_SENTENCES = {
     # "?" on its line, as in the check's question.
     "melody": "Le magasin ouvre à midi\u00a0? Le magasin ouvre à midi.",
 }
-#: The tongue-position drills of the French grade ladder's first three grades.
+#: The tongue-position drills of the French grade ladder's first three grades. The second and
+#: third take their own words, never the check's: not its "si → su" and none of its eight words,
+#: nor their syllables inside a longer word, as "café" and "côté" held them. The voice app's
+#: drills held the ladder's test words, which the French check records.
 FRENCH_DRILLS = {
     "home_base": "mi · mé · ma · mo · mou — pas · mais · beau · vous",
-    "rounding": "si → su · vie → vu · mi → mu · fée → feu · ces → ceux",
-    "pure_vowels": "peau · thé · faux · quai — beau · mai · mot · café · côté",
+    "rounding": "vie → vu · mi → mu · lit → lu · dé → deux · blé → bleu",
+    "pure_vowels": "beau · mot · chaud — nez · les · chez — vélo · bébé · nouveau",
 }
 
 # ── A card ─────────────────────────────────────────────────────────────────────────────────
@@ -577,28 +585,30 @@ CARDS: tuple[Card, ...] = (
     Card(
         "french_lips_round_tongue_stays", "Lips Round, Tongue Stays", "French", 180, 3,
         (f"{_SIT}. With your tongue tip at home base behind your bottom front teeth and your jaw loose, say "
-         "a long, easy 'i' as in 'si'.",
+         "a long, easy 'i' as in 'vie'.",
          "Without moving your tongue at all, round your lips forward as if to whistle. The 'i' turns into "
-         "the French 'u' of 'su': only the lips moved.",
+         "the French 'u' of 'vu': only the lips moved.",
          "Read the pairs below the same way, 'é' into 'eu' as well as 'i' into 'u', checking in a mirror "
          "that the tip stays visible behind your bottom teeth.",
          "Keep alternating until the timer runs out. If a 'u' slides toward an English 'oo', your tongue "
          "has pulled back: stop, let the tip settle, and start again from the 'i'."),
         goal="The French 'u' and 'eu' made with the lips while the tongue stays forward.",
-        reason="Library card; practice for the French ladder's second grade.",
+        reason="Library card; practice for the French ladder's second grade, in its own pairs, never "
+               "the check's 'si → su', 'fée' or 'ces'.",
         text=FRENCH_DRILLS["rounding"], text_language="fr"),
     Card(
         "french_pure_vowels", "Pure Vowels, No Glide", "French", 180, 3,
         (f"{_SIT}. With your tongue tip at home base and your jaw loose, hold each French vowel in one "
          "shape from start to finish, where English slides 'oh' into 'oh-oo' and 'ay' into 'ay-ee'.",
-         "Say 'peau' and keep the 'o' still to the very end, lips rounded. Then 'thé', holding the 'é' "
+         "Say 'beau' and keep the 'o' still to the very end, lips rounded. Then 'nez', holding the 'é' "
          "without drifting toward 'ee'.",
          "Read the words below slowly, ending each vowel by simply letting the sound stop, with no closing "
          "glide.",
          "Keep going at an easy volume until the timer runs out. If a vowel starts to feel clipped or "
          "forced, let it be shorter rather than tighter."),
         goal="French vowels held in one shape, without an English glide.",
-        reason="Library card; practice for the French ladder's third grade.",
+        reason="Library card; practice for the French ladder's third grade, in its own words, never "
+               "the check's eight.",
         text=FRENCH_DRILLS["pure_vowels"], text_language="fr"),
     # ── Cool-down ───────────────────────────────────────────────────────────────────────
     Card(
