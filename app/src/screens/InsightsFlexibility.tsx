@@ -282,6 +282,42 @@ function Populated({ r, goal, reduced, onAnswer, onReassess }: {
   )
 }
 
+/** Which goal the evening mobility session trains (2026-12-02: "Once a goal is picked it
+ *  only gives training for that"): said on the goal it trains; on any other goal, the one
+ *  it trains and a button that makes this goal the one. The engine stores the pick. */
+export function TrainGoal({ goals, shown, training, onAnswer }: {
+  goals: Goal[]; shown: string | undefined; training: string | undefined
+  onAnswer: (a: FlexibilityAnswer) => void
+}) {
+  const { ctx } = useApp()
+  const [error, setError] = useState<string | null>(null)
+  const [busy, setBusy] = useState(false)
+  if (goals.length < 2 || !shown || !training) return null
+  if (shown === training) return <p className="caption" data-testid="flex-trains">{S.flex.trainsThis}</p>
+  const trained = goals.find((g) => g.key === training)?.label ?? training
+  async function pick() {
+    setBusy(true)
+    setError(null)
+    try {
+      onAnswer(await api<FlexibilityAnswer>(`${FLEXIBILITY}/training-goal`, {
+        method: 'POST', key: ctx.key, engineDown: ctx.engineDown, fetchImpl: ctx.fetchImpl,
+        body: { cluster: shown },
+      }))
+    } catch (err) {
+      setError(failure(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <section className="card group" data-testid="flex-trains">
+      <p className="caption">{S.flex.trainsOther(trained)}</p>
+      {error && <p className="alert" role="alert">{error}</p>}
+      <button className="btn btn--glass" disabled={busy} onClick={() => void pick()}>{S.flex.trainThis}</button>
+    </section>
+  )
+}
+
 /** The goals to choose between (2026-12-02), as the engine lists them: the one shown is
  *  marked, and a pick shows that goal's record and starts that goal's test. One goal: no
  *  choice to make, nothing drawn. */
@@ -316,6 +352,7 @@ export function FlexibilityBody({ view, reduced, onAnswer, onResume, onAssess, g
       <div className="sky sky--quiet" aria-hidden="true" />
       <InsightsHead title={S.ins.flexibility} />
       {onPick && <GoalChoice goals={goals} shown={shown} onPick={onPick} />}
+      {onPick && d && <TrainGoal goals={goals} shown={d.goal} training={d.training_goal} onAnswer={onAnswer} />}
       <Freshness view={view} />
       {d?.state === 'unreadable' && <p className="alert" role="alert" data-testid="flex-unreadable">{S.flex.unreadable(d.load_error ?? '')}</p>}
       {capture && (

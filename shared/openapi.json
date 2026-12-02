@@ -2141,6 +2141,10 @@
           "state": {
             "title": "State",
             "type": "string"
+          },
+          "training_goal": {
+            "title": "Training Goal",
+            "type": "string"
           }
         },
         "required": [
@@ -2151,7 +2155,8 @@
           "legs_loaded_yesterday",
           "guide",
           "goal",
-          "goals"
+          "goals",
+          "training_goal"
         ],
         "title": "FlexibilityOut",
         "type": "object"
@@ -8764,6 +8769,19 @@
         "title": "TrainingDayOut",
         "type": "object"
       },
+      "TrainingGoalIn": {
+        "properties": {
+          "cluster": {
+            "title": "Cluster",
+            "type": "string"
+          }
+        },
+        "required": [
+          "cluster"
+        ],
+        "title": "TrainingGoalIn",
+        "type": "object"
+      },
       "TrainingWeekOut": {
         "properties": {
           "banner": {
@@ -13047,6 +13065,79 @@
           }
         },
         "summary": "Post Missing"
+      }
+    },
+    "/api/insights/flexibility/training-goal": {
+      "post": {
+        "description": "\"Train this goal\": the evening mobility session trains this goal from now on.",
+        "operationId": "post_training_goal_api_insights_flexibility_training_goal_post",
+        "parameters": [
+          {
+            "in": "header",
+            "name": "x-engine-key",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Engine-Key"
+            }
+          },
+          {
+            "in": "header",
+            "name": "x-local-date",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "X-Local-Date"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/TrainingGoalIn"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/FlexibilityOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "Post Training Goal"
       }
     },
     "/api/insights/metabolism": {

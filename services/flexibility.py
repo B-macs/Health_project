@@ -103,6 +103,30 @@ def goals() -> list[dict]:
     return [{"key": k, "label": CLUSTERS[k]["label"]} for k in GOAL_CLUSTERS]
 
 
+#: The config row that holds the goal he trains (2026-12-02: "Once a goal is
+#: picked it only gives training for that"; asked what picks it: "A button").
+#: No row: the first goal. One config row, no new table (his limit).
+TRAINING_GOAL_KEY: str = "flexibility_training_goal"
+
+
+def training_goal(stored: str | None) -> str:
+    """The goal the evening session trains: the stored pick when it is one of
+    the goals, else the first goal (no pick yet, or a goal since removed)."""
+    return stored if stored in GOAL_CLUSTERS else GOAL_CLUSTERS[0]
+
+
+def newest_pattern(assessments, cluster_key: str, today: date) -> str | None:
+    """The pattern of the newest test of a goal that reached one, or None. The
+    athlete, 2026-12-02: "if a later pancake test gives a new pattern then the
+    most up to date pattern is the pattern to train". A newer test that stopped
+    before a pattern does not hide the one before it."""
+    for a in reversed(of_cluster(assessments, cluster_key)):
+        pattern = assess(a, today).pattern
+        if pattern:
+            return pattern
+    return None
+
+
 def goal_key(key: str | None) -> str | None:
     """The goal a request names, or the first goal when it names none. None for a
     key that is not one of the goals: the caller refuses it, never guesses."""
@@ -508,6 +532,10 @@ MOBILITY_TIER_LOADS_LEGS: frozenset[str] = frozenset({
     # names only; the lifts, lowers, presses and the hover sit in heavier tiers,
     # where the lower-body region alone already counts them as loaded.
     *(e.name for e in _fs_mech.LIBRARY
+      if (_tc.EXERCISE_MOVEMENT_WEIGHT.get(e.name) or ("", 0))[0] == "mobility_core"),
+    # Every side split & pancake stack (2026-12-02: the evening trains the goal
+    # he picks): the same tissue the side split & pancake test measures.
+    *(e.name for e in _a_mech.LIBRARY
       if (_tc.EXERCISE_MOVEMENT_WEIGHT.get(e.name) or ("", 0))[0] == "mobility_core"),
 })
 

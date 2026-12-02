@@ -346,6 +346,21 @@ describe('Flexibility', () => {
     expect(text(choose(c))).toContain(`${label} assessment in progress`)
   })
 
+  it('says the goal the evening trains, and offers the button on any other goal', () => {
+    const goals = F.flexibility_empty.goals
+    expect(F.flexibility_empty.training_goal).toBe(goals[0]!.key)
+    const trained = text(choose(F.flexibility_empty))
+    expect(trained).toContain(S.flex.trainsThis)
+    expect(trained).not.toContain(S.flex.trainThis)
+    const other = text(choose(F.flexibility_empty_a))
+    expect(other).toContain(S.flex.trainsOther(goals[0]!.label))
+    expect(other).toContain(S.flex.trainThis)
+    const picked = text(choose({ ...F.flexibility_empty_a, training_goal: F.flexibility_empty_a.goal }))
+    expect(picked).toContain(S.flex.trainsThis)
+    expect(picked).not.toContain(S.flex.trainThis)
+    expect(flex(F.flexibility_empty_a)).not.toContain(S.flex.trainThis)
+  })
+
   it('keeps the first goal at the plain address and asks for any other by name', () => {
     expect(goalOf(F.flexibility_empty)).toBeNull()
     expect(flexibilityPath(goalOf(F.flexibility_empty))).toBe('/api/insights/flexibility')

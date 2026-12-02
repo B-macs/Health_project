@@ -203,6 +203,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/insights/flexibility/training-goal": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Post Training Goal
+         * @description "Train this goal": the evening mobility session trains this goal from now on.
+         */
+        post: operations["post_training_goal_api_insights_flexibility_training_goal_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/insights/metabolism": {
         parameters: {
             query?: never;
@@ -2008,6 +2028,8 @@ export interface components {
             report: components["schemas"]["FlexReport"] | null;
             /** State */
             state: string;
+            /** Training Goal */
+            training_goal: string;
         };
         /**
          * FlowStep
@@ -4159,6 +4181,11 @@ export interface components {
             route: string;
             swap?: components["schemas"]["SwapOffer"] | null;
         };
+        /** TrainingGoalIn */
+        TrainingGoalIn: {
+            /** Cluster */
+            cluster: string;
+        };
         /** TrainingWeekOut */
         TrainingWeekOut: {
             banner?: components["schemas"]["WeekBanner"] | null;
@@ -5781,6 +5808,42 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["MissingIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["FlexibilityOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    post_training_goal_api_insights_flexibility_training_goal_post: {
+        parameters: {
+            query?: never;
+            header?: {
+                "x-engine-key"?: string | null;
+                "x-local-date"?: string | null;
+            };
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["TrainingGoalIn"];
             };
         };
         responses: {
