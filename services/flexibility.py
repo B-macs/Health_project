@@ -87,6 +87,29 @@ DEFAULT_CLUSTER: str = "a"
 #: stay stored as its history.
 GOAL_CLUSTER: str = "front_split"
 
+#: The flexibility goals the athlete can choose between on Insights › Flexibility,
+#: in the order the screen lists them; each one is a cluster with its own test,
+#: its own record and its own stack. The athlete, 2026-12-02: "Can I choose
+#: between pancake and Front split ?", then "As we keep going, I want the final
+#: position to have lots of different goals. for now it will be pancake and Front
+#: split". A new goal is a new cluster in CLUSTERS and its key added here. The
+#: first is the one the screen opens on and the evening mobility session follows
+#: (GOAL_CLUSTER).
+GOAL_CLUSTERS: tuple[str, ...] = (GOAL_CLUSTER, "a")
+
+
+def goals() -> list[dict]:
+    """The goals the screen offers, as [{"key", "label"}], in GOAL_CLUSTERS order."""
+    return [{"key": k, "label": CLUSTERS[k]["label"]} for k in GOAL_CLUSTERS]
+
+
+def goal_key(key: str | None) -> str | None:
+    """The goal a request names, or the first goal when it names none. None for a
+    key that is not one of the goals: the caller refuses it, never guesses."""
+    if not key:
+        return GOAL_CLUSTERS[0]
+    return key if key in GOAL_CLUSTERS else None
+
 
 def latest(assessments, cluster_key: str) -> "_b.Assessment | None":
     """The newest stored assessment of one cluster, or None."""

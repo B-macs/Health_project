@@ -19,7 +19,8 @@ import { InsightsHead } from '../ui/InsightsHead'
 import { Marked, plain } from '../ui/Marked'
 import { Contributor } from '../ui/parts'
 import {
-  CAPTURE_PAGE, FLEXIBILITY, failure, freshCapture, numberOf, type FlexibilityAnswer, type Guide,
+  CAPTURE_PAGE, FLEXIBILITY, choice, failure, flexibilityPath, freshCapture, goalOf, numberOf,
+  type FlexibilityAnswer, type Goal, type Guide,
 } from './FlexibilityShared'
 
 type Schemas = components['schemas']
@@ -124,7 +125,9 @@ function Ladder({ rungs, reduced }: { rungs: Rung[]; reduced: boolean }) {
 
 /** The one or two readings the battery waits on (I42), taken here: the battery runs again
  *  over them by the path a live reading takes. */
-function MissingForm({ missing, onAnswer }: { missing: Missing[]; onAnswer: (a: FlexibilityAnswer) => void }) {
+function MissingForm({ missing, goal, onAnswer }: {
+  missing: Missing[]; goal: string | undefined; onAnswer: (a: FlexibilityAnswer) => void
+}) {
   const { ctx } = useApp()
   const [values, setValues] = useState<Record<string, string>>({})
   const [error, setError] = useState<string | null>(null)
@@ -136,7 +139,7 @@ function MissingForm({ missing, onAnswer }: { missing: Missing[]; onAnswer: (a: 
     const entries = missing.map((m) => ({ test_key: m.test_key, side: m.side, setup: m.setup, value: numberOf(values[id(m)]) }))
     try {
       onAnswer(await api<FlexibilityAnswer>(`${FLEXIBILITY}/missing`, {
-        method: 'POST', key: ctx.key, engineDown: ctx.engineDown, fetchImpl: ctx.fetchImpl, body: { entries },
+        method: 'POST', key: ctx.key, engineDown: ctx.engineDown, fetchImpl: ctx.fetchImpl, body: { entries, cluster: goal },
       }))
     } catch (err) {
       setError(err instanceof ApiError && err.code === 'nothing_entered' ? S.flex.nothingEntered : failure(err))
@@ -184,8 +187,9 @@ function StackItem({ n, item }: { n: number; item: Stack['items'][number] }) {
 }
 
 /** The pattern, the ladder, the stack, the trail, the readings and the retest (I43-I51). */
-function Populated({ r, reduced, onAnswer, onReassess }: {
-  r: Report; reduced: boolean; onAnswer: (a: FlexibilityAnswer) => void; onReassess: () => void
+function Populated({ r, goal, reduced, onAnswer, onReassess }: {
+  r: Report; goal: string | undefined; reduced: boolean; onAnswer: (a: FlexibilityAnswer) => void
+  onReassess: () => void
 }) {
   const ladder = r.ladder as Rung[]
   const slots = r.slots as Slot[]
@@ -200,7 +204,7 @@ function Populated({ r, reduced, onAnswer, onReassess }: {
           {r.reason && <p className="caption">{r.reason}</p>}
         </section>
         <p className="notice">{S.flex.notAPass}</p>
-        <MissingForm missing={r.missing as Missing[]} onAnswer={onAnswer} />
+        <MissingForm missing={r.missing as Missing[]} goal={goal} onAnswer={onAnswer} />
         <Ladder rungs={ladder} reduced={reduced} />
       </>
     )
@@ -278,28 +282,53 @@ function Populated({ r, reduced, onAnswer, onReassess }: {
   )
 }
 
-/** The screen drawn from one read: the tests draw it in each state. */
-export function FlexibilityBody({ view, reduced, onAnswer, onResume, onAssess }: {
+/** The goals to choose between (2026-12-02), as the engine lists them: the one shown is
+ *  marked, and a pick shows that goal's record and starts that goal's test. One goal: no
+ *  choice to make, nothing drawn. */
+export function GoalChoice({ goals, shown, onPick }: {
+  goals: Goal[]; shown: string | undefined; onPick: (key: string) => void
+}) {
+  if (goals.length < 2) return null
+  return (
+    <div className="segmented" role="radiogroup" aria-label={S.flex.goalChoice} data-testid="flex-goals">
+      {goals.map((g) => (
+        <button key={g.key} role="radio" aria-checked={shown === g.key}
+          className={`segmented__item${shown === g.key ? ' segmented__item--on' : ''}`}
+          onClick={() => onPick(g.key)}>{g.label}</button>
+      ))}
+    </div>
+  )
+}
+
+/** The screen drawn from one read: the tests draw it in each state. `goal` is the goal
+ *  asked for while its answer loads (the engine's first goal when null). */
+export function FlexibilityBody({ view, reduced, onAnswer, onResume, onAssess, goal = null, onPick }: {
   view: View<FlexibilityAnswer>; reduced: boolean; onAnswer: (a: FlexibilityAnswer) => void
-  onResume: () => void; onAssess: () => void
+  onResume: () => void; onAssess: () => void; goal?: string | null; onPick?: (key: string) => void
 }) {
   const d = view.data
   const capture = d?.capture
+  const goals: Goal[] = d?.goals ?? choice.goals
+  const shown = d?.goal ?? goal ?? goals[0]?.key
+  const capturing = goals.find((g) => g.key === capture?.cluster)
   return (
     <div className="screen insights" data-testid="flexibility">
       <div className="sky sky--quiet" aria-hidden="true" />
       <InsightsHead title={S.ins.flexibility} />
+      {onPick && <GoalChoice goals={goals} shown={shown} onPick={onPick} />}
       <Freshness view={view} />
       {d?.state === 'unreadable' && <p className="alert" role="alert" data-testid="flex-unreadable">{S.flex.unreadable(d.load_error ?? '')}</p>}
       {capture && (
         <section className="card group" data-testid="flex-resume">
-          <p className="caption">{S.flex.inProgress(capture.progress.done ?? 0, capture.progress.total ?? 0, shortDate(capture.taken_on))}</p>
+          <p className="caption">{goals.length > 1 && capturing
+            ? S.flex.inProgressOf(capturing.label, capture.progress.done ?? 0, capture.progress.total ?? 0, shortDate(capture.taken_on))
+            : S.flex.inProgress(capture.progress.done ?? 0, capture.progress.total ?? 0, shortDate(capture.taken_on))}</p>
           <button className="btn btn--primary" onClick={onResume}>{S.flex.resume}</button>
         </section>
       )}
       {d?.state === 'empty' && <Empty guide={d.guide as unknown as Guide} onStart={onAssess} />}
       {d?.state === 'populated' && d.report && (
-        <Populated r={d.report} reduced={reduced} onAnswer={onAnswer} onReassess={onAssess} />
+        <Populated r={d.report} goal={d.goal} reduced={reduced} onAnswer={onAnswer} onReassess={onAssess} />
       )}
     </div>
   )
@@ -307,13 +336,21 @@ export function FlexibilityBody({ view, reduced, onAnswer, onResume, onAssess }:
 
 export function FlexibilityScreen() {
   const { store, ctx, go, reduced } = useApp()
-  const view = useCached<FlexibilityAnswer>(store, FLEXIBILITY, null, ctx)
+  const [goal, setGoal] = useState<string | null>(choice.goal)
+  const view = useCached<FlexibilityAnswer>(store, flexibilityPath(goal), null, ctx)
+  if (view.data?.goals) choice.goals = view.data.goals
   async function answered(a: FlexibilityAnswer) {
-    await keepAnswer(store, FLEXIBILITY, null, a)
+    await keepAnswer(store, flexibilityPath(goalOf(a)), null, a)
     view.again()
   }
   return (
-    <FlexibilityBody view={view} reduced={reduced} onAnswer={(a) => void answered(a)}
+    <FlexibilityBody view={view} reduced={reduced} goal={goal} onAnswer={(a) => void answered(a)}
+      onPick={(key) => {
+        // The engine's first goal keeps the plain address (and its saved answer).
+        const next = key === choice.goals[0]?.key ? null : key
+        choice.goal = next
+        setGoal(next)
+      }}
       onResume={() => go(CAPTURE_PAGE)}
       onAssess={() => {
         // Start and Re-assess open a new assessment on its first test; Resume keeps the place.

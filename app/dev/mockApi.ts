@@ -129,18 +129,20 @@ function answerSchedule(path: string, body: Record<string, unknown> | null, run:
 
 const insights = insightsFixture as unknown as {
   strength: Record<string, unknown>; metabolism: Record<string, unknown>
-  flexibility_empty: unknown; flexibility_capturing: Record<string, unknown>; flexibility_populated: unknown
+  flexibility_empty: unknown; flexibility_empty_a: { goal: string }
+  flexibility_capturing: Record<string, unknown>; flexibility_populated: unknown
   capture: { states: unknown[] }; engine: unknown; queue: unknown; warnings: unknown; trends: unknown; trends_closed: unknown
   sleep_architecture: unknown; sleep_architecture_empty: unknown; tables: Record<string, unknown>
   session_checks: unknown; settings: unknown; equipment: unknown
 }
 const STRENGTH_DEFAULT = 'Overall Strength Score'
 
-/** The flexibility screen as one run has reached it: finished, capturing, or empty. */
-function flexibilityOf(run: fx.WeekRun, scenario: Set<string>): unknown {
+/** The flexibility screen as one run has reached it: finished, capturing, or empty; the
+ *  second goal's screen (nothing measured) when the page asks for that goal. */
+function flexibilityOf(run: fx.WeekRun, scenario: Set<string>, goal: string | null): unknown {
   if (run.flexFinished || scenario.has('flex_populated')) return insights.flexibility_populated
   if (run.flexStep !== null) return { ...insights.flexibility_capturing, capture: insights.capture.states[run.flexStep] }
-  return insights.flexibility_empty
+  return goal === insights.flexibility_empty_a.goal ? insights.flexibility_empty_a : insights.flexibility_empty
 }
 
 /** A yoga flow or an outdoor activity, logged once a day: the same save sent again answers
@@ -264,7 +266,9 @@ function handler(req: IncomingMessage, res: ServerResponse, next: () => void): v
       const m = insights.metabolism
       return send(200, m[`${metric}|${kind}|${offset}`] ?? m[`${metric}|${kind}|0`] ?? m[`${metric}|all|0`] ?? m['Weight|all|0'])
     }
-    if (url.pathname === '/api/insights/flexibility') return send(200, flexibilityOf(runOf(req), scenarioOf(req)))
+    if (url.pathname === '/api/insights/flexibility') {
+      return send(200, flexibilityOf(runOf(req), scenarioOf(req), url.searchParams.get('cluster')))
+    }
     if (url.pathname === '/api/insights/engine') return send(200, insights.engine)
     if (url.pathname === '/api/insights/queue') return send(200, insights.queue)
     if (url.pathname === '/api/insights/warnings') {

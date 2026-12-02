@@ -2,7 +2,7 @@
   "capture": {
     "states": [
       {
-        "cluster": "a",
+        "cluster": "front_split",
         "cold": true,
         "done": [],
         "early_pattern": null,
@@ -12,150 +12,112 @@
           {
             "adapted_from": "",
             "bilateral": true,
-            "input_hint": "The gap between the floor and the outside of each calf, in cm — left and right separately",
-            "key": "leverage_bent",
-            "label": "Knees fully bent",
-            "lock": "Your back stays flat on the wall, and your heels stay at the recorded distance. **The tell for the heels is a number, not a chalk mark** — measure from your tailbone to the back of your heels and match the figure. Heels further out drop the knees without your groin being one millimetre longer, so a session that re-places them by eye is void against the last one.",
-            "measurement": "Measure from the floor up to **the outside of each calf**. Smaller is better. Left and right separately, to the nearest half centimetre. **Also record the heel distance you actually used** — it decides what this reading means.",
+            "input_hint": "The angle on the phone at the top of the lift, in degrees — left and right separately",
+            "key": "slr_active",
+            "label": "Straight-leg raise, own power",
+            "lock": "The other leg stays straight and pressed into the mat, and your lower back stays down. **The tell: the back of the other knee leaves the mat, or the lifted knee bends.**",
+            "measurement": "Tighten the front of the thigh, kneecap and toes pointing straight up. Lift the straight leg as high as it goes under its own power and hold the top for 2 seconds. Read the angle on the phone at the top. Left and right separately, to the nearest degree. **Take this test first**: the towel and the split stretch the leg and would flatter it.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
-            "safety": "",
-            "setup": "Sit with your back flat against a wall, soles of your feet together, heels pulled in to **your recorded heel distance**. Press your knees down toward the floor **without using your hands**.",
-            "setup_input": "Tailbone to the back of your heels (cm)",
-            "slot": 1,
-            "slot_label": "Regressed",
-            "takes_load": false,
-            "unit": "cm",
-            "what_youre_testing": "Your groin muscles with the knee fully bent. Bending the knee slackens gracilis — the one groin muscle that crosses the knee — so this loads everything except it. Comparing this against the straight-knee test is what names which part of the group is short. **That comparison is why the heel distance matters more here than anywhere else**: heels pulled closer than your reference drop the knees further, so this test passes too easily, and a whole-group restriction comes out looking like a gracilis one."
-          },
-          {
-            "adapted_from": "the original used ankle weights",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one ankle and the inside of the other, in cm",
-            "key": "leverage_straight",
-            "label": "Knees fully straight",
-            "lock": "Your backside stays against the wall and your knees stay straight. **The tell: if your backside slides away from the wall or a knee bends, the trial is void.** Kneecaps stay facing the ceiling — letting them roll in cheats the load off the groin.",
-            "measurement": "Measure from the inside of one ankle to the inside of the other. **Bigger is better here** — a larger number is the good direction.",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "Unloaded and gravity-driven. The weighted version was removed — external load onto a passively held end-range hip is the practice your profile rules out.",
-            "setup": "Lie on your back with your backside against a wall and your legs straight up it. Lock your knees straight, kneecaps facing the ceiling. Let your legs slide apart under their own weight for 30 seconds. **No ankle weights.**",
+            "safety": "A click or a snap at the front of the right hip: lower the leg and write it down. Keep the kneecap pointing straight up, not turned out.",
+            "setup": "Lie on your back on a mat, both legs straight. Put your phone on the front of the shin, just below the knee, with the level in your phone's measure app open: it reads 0 with the leg flat on the floor.",
             "setup_input": "",
-            "slot": 1,
-            "slot_label": "Regressed",
-            "takes_load": false,
-            "unit": "cm",
-            "what_youre_testing": "Your groin muscles with the knee straight, which is what puts gracilis under the most stretch. Read against the bent-knee test: if the bent version is fine and this one is much worse, gracilis is the limit. If both are poor, the whole group is short."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The angle between your legs and your torso at your deepest tip, in degrees — 90 is upright, less is further over",
-            "key": "tilt_production",
-            "label": "Tilt — under your own power",
-            "lock": "Arms stay crossed, knees stay straight, kneecaps stay pointing up, **and your back stays flat**. The tell for the hands: if one comes down to the floor, even briefly, the trial is void. **The tell for the back: if it rounds, the trial is void** — the angle is read to your torso, so a folded spine buys degrees your hips never gave, and rounding is your documented compensation for exactly this.",
-            "measurement": "The angle between your legs and your torso at your deepest tip. **Smaller is better, and the scale runs 0 to 180: 0 is your stomach on the floor with your legs straight, 90 is sitting bolt upright, 180 is lying flat on your back.** Above 90 you are leaning backwards and have not started the fold at all. Take it from the side — a phone photo against a wall, or a level app laid along your breastbone.",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "",
-            "setup": "Sit tall with your legs straight and open to **your recorded straddle width** — kneecaps and toes pointing up. **Arms crossed on your chest. No hands, no strap, nothing to pull on.** Now tip your hips forward — as if your waistband were a bowl of water you are pouring out the front — as far as you can under your own power, and hold it there.",
-            "setup_input": "Straddle width — inside of one heel to the inside of the other (cm)",
-            "slot": 2,
-            "slot_label": "Prerequisite",
+            "slot": 3,
+            "slot_label": "Spectrum",
             "takes_load": false,
             "unit": "°",
-            "what_youre_testing": "Whether you can PRODUCE the position, not just be placed in it. This is the half that matters most for you: your file records that you cannot roll the pelvis forward in sitting, and that the rounding everyone notices is the compensation for it rather than the problem itself. **The lock is what stops a rounding spine faking this** — the angle is read to your torso, so a folded back would buy degrees your hips never gave. Taken before the helped version, because help flatters whatever follows it. If this fails and the helped test passes, the fix is strength at the end of the range, done last in the session."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The angle between your legs and your torso at your deepest helped tip, in degrees",
-            "key": "tilt_range",
-            "label": "Tilt — with help",
-            "lock": "Your knees stay straight, your kneecaps stay pointing up **and your back stays flat**. **The tell: if your knees bend or roll inward, or your back rounds, the trial is void** — with help the spine is what gives first, and it would buy degrees the hips never gave.",
-            "measurement": "The same angle, read the same way: legs to torso at your deepest helped tip. **Smaller is better — 90 is upright, 0 is flat on your stomach.**",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "**Help tips the hips; it must not fold the spine. Stop the moment your lower back rounds** — past that point the extra depth is coming from your spine, which is both the wrong variable and the one your discs cannot take. You predicted on 2026-08-06 that you would fail before reaching the deep position at all — this test is what checks that. If you get significantly past sitting tall, say so, because the decision to keep this test rests on that prediction being right.",
-            "setup": "The same position and **the same straddle width you just recorded**. This time use help: walk your hands forward on the floor, or pull on a strap anchored in front of you, to tip your hips further forward than you could on your own.",
-            "setup_input": "",
-            "slot": 2,
-            "slot_label": "Prerequisite",
-            "takes_load": false,
-            "unit": "°",
-            "what_youre_testing": "Whether the position exists at all when something else helps. Paired with the test before it, this separates 'cannot reach it' from 'can reach it but cannot produce it' — and those two answers send you to completely different training. It runs second on purpose: help leaves everything looser, so the own-power trial had to come first."
+            "what_youre_testing": "How high your hip muscles can lift a straight leg against the pull of the hamstrings: the range you can USE. The towel raise next reads the range you can reach with help, and the gap between them says which end of the work you need."
           },
           {
             "adapted_from": "",
             "bilateral": true,
-            "input_hint": "The angle of the raised leg, in degrees up from straight down — left and right separately",
-            "key": "spectrum_active",
-            "label": "Active — leg raise to the side",
-            "lock": "Your torso stays upright. **The tell: if you lean away from the lifting leg, the trial is void** — that buys height from your spine rather than your hip.",
-            "measurement": "The angle of the raised leg from vertical. Bigger is better. Left and right separately, to the nearest degree.",
+            "input_hint": "The angle on the phone at the firm stretch, in degrees — left and right separately",
+            "key": "slr_passive",
+            "label": "Straight-leg raise, with a towel",
+            "lock": "The other leg stays straight and pressed into the mat, the lifted knee stays straight, and the leg itself relaxes: the towel does the lifting. **The tell: the back of the other knee leaves the mat.**",
+            "measurement": "Pull the straight leg up with the towel, slowly, until you feel a firm stretch, not pain, or the other leg starts to lift. Hold 2 seconds and read the angle. Then, still there, pull your toes toward your shin: if the stretch spreads into the calf or the foot, or anything tingles, stop the test and write it down. Left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "An electric or burning feeling down the leg: stop, record where it was, and do not stretch into it.",
+            "setup": "The same position: on your back, both legs straight, the phone on the shin. Loop a towel round the ball of the foot of the leg you test and hold an end in each hand.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The length of the hamstrings, the front leg of your split. A straight knee loads them and the towel takes away the strength question, so this reads length alone. Pulling the toes up stretches the big nerve at the back of the leg without lengthening the hamstrings, so a change at that moment is the nerve, not the muscle."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "Degrees the hanging thigh sits below the line of the bed (above the line is a minus number) — left and right separately",
+            "key": "hanging_thigh",
+            "label": "Hanging leg, thigh angle",
+            "lock": "The hugged knee stays at your chest and your lower back stays flat on the bed. **The tell: your lower back lifts off the bed, or you hold the hanging leg up instead of letting it hang.**",
+            "measurement": "Let the hanging leg relax completely for 10 seconds, then read the angle on the phone. Type it as degrees BELOW the line of the bed: a thigh that hangs below the edge is a plus number, a thigh that stays above the line is a minus number. The side is the leg that hangs; left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A painless click in the right hip as the leg goes down is the click you already know at about 45 degrees: let the leg settle and read it. A pinch or pain at the front of the hip ends the test on that side; write it down.",
+            "setup": "Sit on the very end of a firm bed or bench. Lie back and hug one knee to your chest with both hands until your lower back is flat on the bed. Let the other leg hang off the end, relaxed, knee bent. Put the phone flat on the front of the hanging thigh, halfway between the hip and the knee.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The deep hip flexors, the back leg of your split: the muscles that cross only the hip. With the knee bent the front-of-thigh muscle is slack, so this reads the deep group alone. Your check on 5 October read them normal and equal, warm; this reads them cold."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The shin's angle forward of straight down, in degrees — left and right separately",
+            "key": "hanging_shin",
+            "label": "Hanging leg, shin angle",
+            "lock": "The hugged knee stays at your chest, your lower back stays flat on the bed, and the hanging leg stays relaxed. **The tell: the foot swings because you moved it.**",
+            "measurement": "Let the leg hang relaxed for 10 seconds, then read the shin's angle from straight down: a shin that hangs straight down reads 0, and the number grows as the foot swings forward. Left and right separately.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
             "safety": "",
-            "setup": "Stand tall with no support. Lift one leg out to the side as high as you can. **No swing, no lean.** Hold it three seconds at the top.",
+            "setup": "The same position as the thigh test: one knee hugged to your chest, the other leg hanging off the end of the bed. Move the phone to the front of the hanging shin, just below the knee, held upright against it.",
             "setup_input": "",
-            "slot": 3,
-            "slot_label": "Spectrum",
+            "slot": 1,
+            "slot_label": "Regressed",
             "takes_load": false,
             "unit": "°",
-            "what_youre_testing": "Not just how far you go, but **how strong the muscles that OPEN you are**. Something has to pull the legs apart, and if those muscles are weak the groin will not release however much you stretch it. A poor number here is a strength problem wearing a flexibility costume. Add your left and right angles together and compare the sum against your passive split — a passive 160° with an active sum of 70° is a very different athlete from one at 140°."
+            "what_youre_testing": "The front-of-thigh muscle of the back leg of your split. It crosses both the hip and the knee, so when it is short it pulls the knee straighter and the foot swings forward. The thigh reading names the deep group; this one names this muscle, and it can only be read when the thigh hangs down."
           },
           {
             "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one heel and the inside of the other, in cm — plus the load beside it if you used one",
-            "key": "spectrum_isometric",
-            "label": "Isometric — split, hands off",
-            "lock": "Hands off. **The tell is obvious and that is the point** — if a hand goes back down, the trial is void.",
-            "measurement": "Measure along the floor from the inside of one heel to the inside of the other. Bigger is deeper. **If you are using any added load, write the load down beside the number** — they are one measurement and neither means anything alone.",
+            "bilateral": true,
+            "input_hint": "The distance from the back of the front heel to the tip of the back toes, in cm — left leg in front, then right",
+            "key": "split_span",
+            "label": "Front split, heel to toes",
+            "lock": "Both hip points face straight ahead, the back kneecap faces the floor, and your lower back does not arch. **The tell: the back foot rolls onto its side, or the back hip swings open.**",
+            "measurement": "Slide your legs apart slowly until a firm stretch, not pain, and hold 5 seconds. Read the tape at the back of the front heel and at the tip of the back toes, and type the distance between them. The side is the leg in front. **Take this test last**: it stretches the most, and it would flatter any test after it.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
-            "safety": "**If your isometric number comes out as wide as your passive one, the load is too light** and passive tissue absorbed it — you have measured passive twice. Take weight off and repeat.",
-            "setup": "Slide into a side split at depth and **take your hands off everything**, holding your own weight. Five seconds, then measure. **This is the one split where nothing supports you** — not the blocks you used at the start, not the bench you use next.",
-            "setup_input": "Leg length — standing, floor to crotch (cm)",
-            "slot": 3,
-            "slot_label": "Spectrum",
-            "takes_load": true,
-            "unit": "cm",
-            "what_youre_testing": "Whether the range is defended by muscle or only propped up from outside. Your body will not let a muscle relax into a position it cannot support, so end-range strength is not something running alongside flexibility — it is what permits it."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one heel and the inside of the other, in cm",
-            "key": "spectrum_passive",
-            "label": "Passive — split, supported",
-            "lock": "Legs stay relaxed — this is the one trial where you are not holding yourself up. **The tell: if you are working to stay there, you are measuring the isometric again and the trial is void.** Let the support take the weight.",
-            "measurement": "Measure along the floor from the inside of one heel to the inside of the other, to the nearest half centimetre. Bigger is deeper.",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "**Taken LAST, and taken once.** Passive work leaves tissue looser for an hour or more, so doing it first would flatter every reading after it. It is also the one item here that is deliberately passive end-range with bodyweight driving it — a measurement, not a stretch to sink into, and never held for time. With lax tissue nothing complains on the approach, so the usual warning is absent.",
-            "setup": "Side split with a bench or blocks taking your upper body weight, legs relaxed. **Go to firm resistance, not to the floor.** Unlike the hands-off hold you just did, here the support carries you and the legs do nothing.",
-            "setup_input": "",
+            "safety": "A sharp pinch at the front of either hip, or tingling down a leg: come up and write it down.",
+            "setup": "Lay a tape measure on the floor along the line of the split. Hands on two blocks or two stacks of books, one each side of your hips. Front leg straight with the heel on the tape and the toes up; back leg straight behind you with the toes tucked under, on the tape.",
+            "setup_input": "Your leg length: standing, the floor to the top of the inside of your thigh (cm)",
             "slot": 3,
             "slot_label": "Spectrum",
             "takes_load": false,
             "unit": "cm",
-            "what_youre_testing": "Your ceiling — the furthest the joint goes when something else does the work. On its own it says little; its value is as the reference the other two are compared against."
+            "what_youre_testing": "The split itself, the number the goal is proved on. Two straight legs of your length reach the floor when the gap is twice your leg length, so the gap against twice your leg length is how far along you are to a full split."
           }
         ],
         "progress": {
           "done": 0,
-          "total": 7
+          "total": 5
         },
         "readings": [],
         "skip_notes": [],
         "taken_on": "2026-10-20"
       },
       {
-        "cluster": "a",
+        "cluster": "front_split",
         "cold": true,
         "done": [
-          "leverage_bent"
+          "slr_active"
         ],
         "early_pattern": null,
         "early_pattern_label": "",
@@ -164,159 +126,121 @@
           {
             "adapted_from": "",
             "bilateral": true,
-            "input_hint": "The gap between the floor and the outside of each calf, in cm — left and right separately",
-            "key": "leverage_bent",
-            "label": "Knees fully bent",
-            "lock": "Your back stays flat on the wall, and your heels stay at the recorded distance. **The tell for the heels is a number, not a chalk mark** — measure from your tailbone to the back of your heels and match the figure. Heels further out drop the knees without your groin being one millimetre longer, so a session that re-places them by eye is void against the last one.",
-            "measurement": "Measure from the floor up to **the outside of each calf**. Smaller is better. Left and right separately, to the nearest half centimetre. **Also record the heel distance you actually used** — it decides what this reading means.",
-            "prior_setup": 60.0,
-            "prior_setup_from_earlier": false,
-            "safety": "",
-            "setup": "Sit with your back flat against a wall, soles of your feet together, heels pulled in to **your recorded heel distance**. Press your knees down toward the floor **without using your hands**.",
-            "setup_input": "Tailbone to the back of your heels (cm)",
-            "slot": 1,
-            "slot_label": "Regressed",
-            "takes_load": false,
-            "unit": "cm",
-            "what_youre_testing": "Your groin muscles with the knee fully bent. Bending the knee slackens gracilis — the one groin muscle that crosses the knee — so this loads everything except it. Comparing this against the straight-knee test is what names which part of the group is short. **That comparison is why the heel distance matters more here than anywhere else**: heels pulled closer than your reference drop the knees further, so this test passes too easily, and a whole-group restriction comes out looking like a gracilis one."
-          },
-          {
-            "adapted_from": "the original used ankle weights",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one ankle and the inside of the other, in cm",
-            "key": "leverage_straight",
-            "label": "Knees fully straight",
-            "lock": "Your backside stays against the wall and your knees stay straight. **The tell: if your backside slides away from the wall or a knee bends, the trial is void.** Kneecaps stay facing the ceiling — letting them roll in cheats the load off the groin.",
-            "measurement": "Measure from the inside of one ankle to the inside of the other. **Bigger is better here** — a larger number is the good direction.",
+            "input_hint": "The angle on the phone at the top of the lift, in degrees — left and right separately",
+            "key": "slr_active",
+            "label": "Straight-leg raise, own power",
+            "lock": "The other leg stays straight and pressed into the mat, and your lower back stays down. **The tell: the back of the other knee leaves the mat, or the lifted knee bends.**",
+            "measurement": "Tighten the front of the thigh, kneecap and toes pointing straight up. Lift the straight leg as high as it goes under its own power and hold the top for 2 seconds. Read the angle on the phone at the top. Left and right separately, to the nearest degree. **Take this test first**: the towel and the split stretch the leg and would flatter it.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
-            "safety": "Unloaded and gravity-driven. The weighted version was removed — external load onto a passively held end-range hip is the practice your profile rules out.",
-            "setup": "Lie on your back with your backside against a wall and your legs straight up it. Lock your knees straight, kneecaps facing the ceiling. Let your legs slide apart under their own weight for 30 seconds. **No ankle weights.**",
+            "safety": "A click or a snap at the front of the right hip: lower the leg and write it down. Keep the kneecap pointing straight up, not turned out.",
+            "setup": "Lie on your back on a mat, both legs straight. Put your phone on the front of the shin, just below the knee, with the level in your phone's measure app open: it reads 0 with the leg flat on the floor.",
             "setup_input": "",
-            "slot": 1,
-            "slot_label": "Regressed",
-            "takes_load": false,
-            "unit": "cm",
-            "what_youre_testing": "Your groin muscles with the knee straight, which is what puts gracilis under the most stretch. Read against the bent-knee test: if the bent version is fine and this one is much worse, gracilis is the limit. If both are poor, the whole group is short."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The angle between your legs and your torso at your deepest tip, in degrees — 90 is upright, less is further over",
-            "key": "tilt_production",
-            "label": "Tilt — under your own power",
-            "lock": "Arms stay crossed, knees stay straight, kneecaps stay pointing up, **and your back stays flat**. The tell for the hands: if one comes down to the floor, even briefly, the trial is void. **The tell for the back: if it rounds, the trial is void** — the angle is read to your torso, so a folded spine buys degrees your hips never gave, and rounding is your documented compensation for exactly this.",
-            "measurement": "The angle between your legs and your torso at your deepest tip. **Smaller is better, and the scale runs 0 to 180: 0 is your stomach on the floor with your legs straight, 90 is sitting bolt upright, 180 is lying flat on your back.** Above 90 you are leaning backwards and have not started the fold at all. Take it from the side — a phone photo against a wall, or a level app laid along your breastbone.",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "",
-            "setup": "Sit tall with your legs straight and open to **your recorded straddle width** — kneecaps and toes pointing up. **Arms crossed on your chest. No hands, no strap, nothing to pull on.** Now tip your hips forward — as if your waistband were a bowl of water you are pouring out the front — as far as you can under your own power, and hold it there.",
-            "setup_input": "Straddle width — inside of one heel to the inside of the other (cm)",
-            "slot": 2,
-            "slot_label": "Prerequisite",
+            "slot": 3,
+            "slot_label": "Spectrum",
             "takes_load": false,
             "unit": "°",
-            "what_youre_testing": "Whether you can PRODUCE the position, not just be placed in it. This is the half that matters most for you: your file records that you cannot roll the pelvis forward in sitting, and that the rounding everyone notices is the compensation for it rather than the problem itself. **The lock is what stops a rounding spine faking this** — the angle is read to your torso, so a folded back would buy degrees your hips never gave. Taken before the helped version, because help flatters whatever follows it. If this fails and the helped test passes, the fix is strength at the end of the range, done last in the session."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The angle between your legs and your torso at your deepest helped tip, in degrees",
-            "key": "tilt_range",
-            "label": "Tilt — with help",
-            "lock": "Your knees stay straight, your kneecaps stay pointing up **and your back stays flat**. **The tell: if your knees bend or roll inward, or your back rounds, the trial is void** — with help the spine is what gives first, and it would buy degrees the hips never gave.",
-            "measurement": "The same angle, read the same way: legs to torso at your deepest helped tip. **Smaller is better — 90 is upright, 0 is flat on your stomach.**",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "**Help tips the hips; it must not fold the spine. Stop the moment your lower back rounds** — past that point the extra depth is coming from your spine, which is both the wrong variable and the one your discs cannot take. You predicted on 2026-08-06 that you would fail before reaching the deep position at all — this test is what checks that. If you get significantly past sitting tall, say so, because the decision to keep this test rests on that prediction being right.",
-            "setup": "The same position and **the same straddle width you just recorded**. This time use help: walk your hands forward on the floor, or pull on a strap anchored in front of you, to tip your hips further forward than you could on your own.",
-            "setup_input": "",
-            "slot": 2,
-            "slot_label": "Prerequisite",
-            "takes_load": false,
-            "unit": "°",
-            "what_youre_testing": "Whether the position exists at all when something else helps. Paired with the test before it, this separates 'cannot reach it' from 'can reach it but cannot produce it' — and those two answers send you to completely different training. It runs second on purpose: help leaves everything looser, so the own-power trial had to come first."
+            "what_youre_testing": "How high your hip muscles can lift a straight leg against the pull of the hamstrings: the range you can USE. The towel raise next reads the range you can reach with help, and the gap between them says which end of the work you need."
           },
           {
             "adapted_from": "",
             "bilateral": true,
-            "input_hint": "The angle of the raised leg, in degrees up from straight down — left and right separately",
-            "key": "spectrum_active",
-            "label": "Active — leg raise to the side",
-            "lock": "Your torso stays upright. **The tell: if you lean away from the lifting leg, the trial is void** — that buys height from your spine rather than your hip.",
-            "measurement": "The angle of the raised leg from vertical. Bigger is better. Left and right separately, to the nearest degree.",
+            "input_hint": "The angle on the phone at the firm stretch, in degrees — left and right separately",
+            "key": "slr_passive",
+            "label": "Straight-leg raise, with a towel",
+            "lock": "The other leg stays straight and pressed into the mat, the lifted knee stays straight, and the leg itself relaxes: the towel does the lifting. **The tell: the back of the other knee leaves the mat.**",
+            "measurement": "Pull the straight leg up with the towel, slowly, until you feel a firm stretch, not pain, or the other leg starts to lift. Hold 2 seconds and read the angle. Then, still there, pull your toes toward your shin: if the stretch spreads into the calf or the foot, or anything tingles, stop the test and write it down. Left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "An electric or burning feeling down the leg: stop, record where it was, and do not stretch into it.",
+            "setup": "The same position: on your back, both legs straight, the phone on the shin. Loop a towel round the ball of the foot of the leg you test and hold an end in each hand.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The length of the hamstrings, the front leg of your split. A straight knee loads them and the towel takes away the strength question, so this reads length alone. Pulling the toes up stretches the big nerve at the back of the leg without lengthening the hamstrings, so a change at that moment is the nerve, not the muscle."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "Degrees the hanging thigh sits below the line of the bed (above the line is a minus number) — left and right separately",
+            "key": "hanging_thigh",
+            "label": "Hanging leg, thigh angle",
+            "lock": "The hugged knee stays at your chest and your lower back stays flat on the bed. **The tell: your lower back lifts off the bed, or you hold the hanging leg up instead of letting it hang.**",
+            "measurement": "Let the hanging leg relax completely for 10 seconds, then read the angle on the phone. Type it as degrees BELOW the line of the bed: a thigh that hangs below the edge is a plus number, a thigh that stays above the line is a minus number. The side is the leg that hangs; left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A painless click in the right hip as the leg goes down is the click you already know at about 45 degrees: let the leg settle and read it. A pinch or pain at the front of the hip ends the test on that side; write it down.",
+            "setup": "Sit on the very end of a firm bed or bench. Lie back and hug one knee to your chest with both hands until your lower back is flat on the bed. Let the other leg hang off the end, relaxed, knee bent. Put the phone flat on the front of the hanging thigh, halfway between the hip and the knee.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The deep hip flexors, the back leg of your split: the muscles that cross only the hip. With the knee bent the front-of-thigh muscle is slack, so this reads the deep group alone. Your check on 5 October read them normal and equal, warm; this reads them cold."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The shin's angle forward of straight down, in degrees — left and right separately",
+            "key": "hanging_shin",
+            "label": "Hanging leg, shin angle",
+            "lock": "The hugged knee stays at your chest, your lower back stays flat on the bed, and the hanging leg stays relaxed. **The tell: the foot swings because you moved it.**",
+            "measurement": "Let the leg hang relaxed for 10 seconds, then read the shin's angle from straight down: a shin that hangs straight down reads 0, and the number grows as the foot swings forward. Left and right separately.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
             "safety": "",
-            "setup": "Stand tall with no support. Lift one leg out to the side as high as you can. **No swing, no lean.** Hold it three seconds at the top.",
+            "setup": "The same position as the thigh test: one knee hugged to your chest, the other leg hanging off the end of the bed. Move the phone to the front of the hanging shin, just below the knee, held upright against it.",
             "setup_input": "",
-            "slot": 3,
-            "slot_label": "Spectrum",
+            "slot": 1,
+            "slot_label": "Regressed",
             "takes_load": false,
             "unit": "°",
-            "what_youre_testing": "Not just how far you go, but **how strong the muscles that OPEN you are**. Something has to pull the legs apart, and if those muscles are weak the groin will not release however much you stretch it. A poor number here is a strength problem wearing a flexibility costume. Add your left and right angles together and compare the sum against your passive split — a passive 160° with an active sum of 70° is a very different athlete from one at 140°."
+            "what_youre_testing": "The front-of-thigh muscle of the back leg of your split. It crosses both the hip and the knee, so when it is short it pulls the knee straighter and the foot swings forward. The thigh reading names the deep group; this one names this muscle, and it can only be read when the thigh hangs down."
           },
           {
             "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one heel and the inside of the other, in cm — plus the load beside it if you used one",
-            "key": "spectrum_isometric",
-            "label": "Isometric — split, hands off",
-            "lock": "Hands off. **The tell is obvious and that is the point** — if a hand goes back down, the trial is void.",
-            "measurement": "Measure along the floor from the inside of one heel to the inside of the other. Bigger is deeper. **If you are using any added load, write the load down beside the number** — they are one measurement and neither means anything alone.",
+            "bilateral": true,
+            "input_hint": "The distance from the back of the front heel to the tip of the back toes, in cm — left leg in front, then right",
+            "key": "split_span",
+            "label": "Front split, heel to toes",
+            "lock": "Both hip points face straight ahead, the back kneecap faces the floor, and your lower back does not arch. **The tell: the back foot rolls onto its side, or the back hip swings open.**",
+            "measurement": "Slide your legs apart slowly until a firm stretch, not pain, and hold 5 seconds. Read the tape at the back of the front heel and at the tip of the back toes, and type the distance between them. The side is the leg in front. **Take this test last**: it stretches the most, and it would flatter any test after it.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
-            "safety": "**If your isometric number comes out as wide as your passive one, the load is too light** and passive tissue absorbed it — you have measured passive twice. Take weight off and repeat.",
-            "setup": "Slide into a side split at depth and **take your hands off everything**, holding your own weight. Five seconds, then measure. **This is the one split where nothing supports you** — not the blocks you used at the start, not the bench you use next.",
-            "setup_input": "Leg length — standing, floor to crotch (cm)",
-            "slot": 3,
-            "slot_label": "Spectrum",
-            "takes_load": true,
-            "unit": "cm",
-            "what_youre_testing": "Whether the range is defended by muscle or only propped up from outside. Your body will not let a muscle relax into a position it cannot support, so end-range strength is not something running alongside flexibility — it is what permits it."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one heel and the inside of the other, in cm",
-            "key": "spectrum_passive",
-            "label": "Passive — split, supported",
-            "lock": "Legs stay relaxed — this is the one trial where you are not holding yourself up. **The tell: if you are working to stay there, you are measuring the isometric again and the trial is void.** Let the support take the weight.",
-            "measurement": "Measure along the floor from the inside of one heel to the inside of the other, to the nearest half centimetre. Bigger is deeper.",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "**Taken LAST, and taken once.** Passive work leaves tissue looser for an hour or more, so doing it first would flatter every reading after it. It is also the one item here that is deliberately passive end-range with bodyweight driving it — a measurement, not a stretch to sink into, and never held for time. With lax tissue nothing complains on the approach, so the usual warning is absent.",
-            "setup": "Side split with a bench or blocks taking your upper body weight, legs relaxed. **Go to firm resistance, not to the floor.** Unlike the hands-off hold you just did, here the support carries you and the legs do nothing.",
-            "setup_input": "",
+            "safety": "A sharp pinch at the front of either hip, or tingling down a leg: come up and write it down.",
+            "setup": "Lay a tape measure on the floor along the line of the split. Hands on two blocks or two stacks of books, one each side of your hips. Front leg straight with the heel on the tape and the toes up; back leg straight behind you with the toes tucked under, on the tape.",
+            "setup_input": "Your leg length: standing, the floor to the top of the inside of your thigh (cm)",
             "slot": 3,
             "slot_label": "Spectrum",
             "takes_load": false,
             "unit": "cm",
-            "what_youre_testing": "Your ceiling — the furthest the joint goes when something else does the work. On its own it says little; its value is as the reference the other two are compared against."
+            "what_youre_testing": "The split itself, the number the goal is proved on. Two straight legs of your length reach the floor when the gap is twice your leg length, so the gap against twice your leg length is how far along you are to a full split."
           }
         ],
         "progress": {
           "done": 1,
-          "total": 7
+          "total": 5
         },
         "readings": [
           {
-            "label": "Knees fully bent",
+            "label": "Straight-leg raise, own power",
             "load_kg": null,
-            "setup_value": 60.0,
+            "setup_value": null,
             "side": "left",
-            "test_key": "leverage_bent",
-            "unit": "cm",
+            "test_key": "slr_active",
+            "unit": "°",
             "value": 30.0,
             "voided": false
           },
           {
-            "label": "Knees fully bent",
+            "label": "Straight-leg raise, own power",
             "load_kg": null,
-            "setup_value": 60.0,
+            "setup_value": null,
             "side": "right",
-            "test_key": "leverage_bent",
-            "unit": "cm",
+            "test_key": "slr_active",
+            "unit": "°",
             "value": 32.0,
             "voided": false
           }
@@ -325,183 +249,530 @@
         "taken_on": "2026-10-20"
       },
       {
-        "cluster": "a",
+        "cluster": "front_split",
         "cold": true,
         "done": [
-          "leverage_bent",
-          "leverage_straight"
+          "slr_active",
+          "slr_passive"
         ],
-        "early_pattern": "C",
-        "early_pattern_label": "Whole adductor group",
-        "early_reason": "Both leverages short — the whole group.",
+        "early_pattern": null,
+        "early_pattern_label": "",
+        "early_reason": "",
         "order": [
           {
             "adapted_from": "",
             "bilateral": true,
-            "input_hint": "The gap between the floor and the outside of each calf, in cm — left and right separately",
-            "key": "leverage_bent",
-            "label": "Knees fully bent",
-            "lock": "Your back stays flat on the wall, and your heels stay at the recorded distance. **The tell for the heels is a number, not a chalk mark** — measure from your tailbone to the back of your heels and match the figure. Heels further out drop the knees without your groin being one millimetre longer, so a session that re-places them by eye is void against the last one.",
-            "measurement": "Measure from the floor up to **the outside of each calf**. Smaller is better. Left and right separately, to the nearest half centimetre. **Also record the heel distance you actually used** — it decides what this reading means.",
-            "prior_setup": 60.0,
-            "prior_setup_from_earlier": false,
-            "safety": "",
-            "setup": "Sit with your back flat against a wall, soles of your feet together, heels pulled in to **your recorded heel distance**. Press your knees down toward the floor **without using your hands**.",
-            "setup_input": "Tailbone to the back of your heels (cm)",
-            "slot": 1,
-            "slot_label": "Regressed",
-            "takes_load": false,
-            "unit": "cm",
-            "what_youre_testing": "Your groin muscles with the knee fully bent. Bending the knee slackens gracilis — the one groin muscle that crosses the knee — so this loads everything except it. Comparing this against the straight-knee test is what names which part of the group is short. **That comparison is why the heel distance matters more here than anywhere else**: heels pulled closer than your reference drop the knees further, so this test passes too easily, and a whole-group restriction comes out looking like a gracilis one."
-          },
-          {
-            "adapted_from": "the original used ankle weights",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one ankle and the inside of the other, in cm",
-            "key": "leverage_straight",
-            "label": "Knees fully straight",
-            "lock": "Your backside stays against the wall and your knees stay straight. **The tell: if your backside slides away from the wall or a knee bends, the trial is void.** Kneecaps stay facing the ceiling — letting them roll in cheats the load off the groin.",
-            "measurement": "Measure from the inside of one ankle to the inside of the other. **Bigger is better here** — a larger number is the good direction.",
+            "input_hint": "The angle on the phone at the top of the lift, in degrees — left and right separately",
+            "key": "slr_active",
+            "label": "Straight-leg raise, own power",
+            "lock": "The other leg stays straight and pressed into the mat, and your lower back stays down. **The tell: the back of the other knee leaves the mat, or the lifted knee bends.**",
+            "measurement": "Tighten the front of the thigh, kneecap and toes pointing straight up. Lift the straight leg as high as it goes under its own power and hold the top for 2 seconds. Read the angle on the phone at the top. Left and right separately, to the nearest degree. **Take this test first**: the towel and the split stretch the leg and would flatter it.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
-            "safety": "Unloaded and gravity-driven. The weighted version was removed — external load onto a passively held end-range hip is the practice your profile rules out.",
-            "setup": "Lie on your back with your backside against a wall and your legs straight up it. Lock your knees straight, kneecaps facing the ceiling. Let your legs slide apart under their own weight for 30 seconds. **No ankle weights.**",
+            "safety": "A click or a snap at the front of the right hip: lower the leg and write it down. Keep the kneecap pointing straight up, not turned out.",
+            "setup": "Lie on your back on a mat, both legs straight. Put your phone on the front of the shin, just below the knee, with the level in your phone's measure app open: it reads 0 with the leg flat on the floor.",
             "setup_input": "",
-            "slot": 1,
-            "slot_label": "Regressed",
-            "takes_load": false,
-            "unit": "cm",
-            "what_youre_testing": "Your groin muscles with the knee straight, which is what puts gracilis under the most stretch. Read against the bent-knee test: if the bent version is fine and this one is much worse, gracilis is the limit. If both are poor, the whole group is short."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The angle between your legs and your torso at your deepest tip, in degrees — 90 is upright, less is further over",
-            "key": "tilt_production",
-            "label": "Tilt — under your own power",
-            "lock": "Arms stay crossed, knees stay straight, kneecaps stay pointing up, **and your back stays flat**. The tell for the hands: if one comes down to the floor, even briefly, the trial is void. **The tell for the back: if it rounds, the trial is void** — the angle is read to your torso, so a folded spine buys degrees your hips never gave, and rounding is your documented compensation for exactly this.",
-            "measurement": "The angle between your legs and your torso at your deepest tip. **Smaller is better, and the scale runs 0 to 180: 0 is your stomach on the floor with your legs straight, 90 is sitting bolt upright, 180 is lying flat on your back.** Above 90 you are leaning backwards and have not started the fold at all. Take it from the side — a phone photo against a wall, or a level app laid along your breastbone.",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "",
-            "setup": "Sit tall with your legs straight and open to **your recorded straddle width** — kneecaps and toes pointing up. **Arms crossed on your chest. No hands, no strap, nothing to pull on.** Now tip your hips forward — as if your waistband were a bowl of water you are pouring out the front — as far as you can under your own power, and hold it there.",
-            "setup_input": "Straddle width — inside of one heel to the inside of the other (cm)",
-            "slot": 2,
-            "slot_label": "Prerequisite",
+            "slot": 3,
+            "slot_label": "Spectrum",
             "takes_load": false,
             "unit": "°",
-            "what_youre_testing": "Whether you can PRODUCE the position, not just be placed in it. This is the half that matters most for you: your file records that you cannot roll the pelvis forward in sitting, and that the rounding everyone notices is the compensation for it rather than the problem itself. **The lock is what stops a rounding spine faking this** — the angle is read to your torso, so a folded back would buy degrees your hips never gave. Taken before the helped version, because help flatters whatever follows it. If this fails and the helped test passes, the fix is strength at the end of the range, done last in the session."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The angle between your legs and your torso at your deepest helped tip, in degrees",
-            "key": "tilt_range",
-            "label": "Tilt — with help",
-            "lock": "Your knees stay straight, your kneecaps stay pointing up **and your back stays flat**. **The tell: if your knees bend or roll inward, or your back rounds, the trial is void** — with help the spine is what gives first, and it would buy degrees the hips never gave.",
-            "measurement": "The same angle, read the same way: legs to torso at your deepest helped tip. **Smaller is better — 90 is upright, 0 is flat on your stomach.**",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "**Help tips the hips; it must not fold the spine. Stop the moment your lower back rounds** — past that point the extra depth is coming from your spine, which is both the wrong variable and the one your discs cannot take. You predicted on 2026-08-06 that you would fail before reaching the deep position at all — this test is what checks that. If you get significantly past sitting tall, say so, because the decision to keep this test rests on that prediction being right.",
-            "setup": "The same position and **the same straddle width you just recorded**. This time use help: walk your hands forward on the floor, or pull on a strap anchored in front of you, to tip your hips further forward than you could on your own.",
-            "setup_input": "",
-            "slot": 2,
-            "slot_label": "Prerequisite",
-            "takes_load": false,
-            "unit": "°",
-            "what_youre_testing": "Whether the position exists at all when something else helps. Paired with the test before it, this separates 'cannot reach it' from 'can reach it but cannot produce it' — and those two answers send you to completely different training. It runs second on purpose: help leaves everything looser, so the own-power trial had to come first."
+            "what_youre_testing": "How high your hip muscles can lift a straight leg against the pull of the hamstrings: the range you can USE. The towel raise next reads the range you can reach with help, and the gap between them says which end of the work you need."
           },
           {
             "adapted_from": "",
             "bilateral": true,
-            "input_hint": "The angle of the raised leg, in degrees up from straight down — left and right separately",
-            "key": "spectrum_active",
-            "label": "Active — leg raise to the side",
-            "lock": "Your torso stays upright. **The tell: if you lean away from the lifting leg, the trial is void** — that buys height from your spine rather than your hip.",
-            "measurement": "The angle of the raised leg from vertical. Bigger is better. Left and right separately, to the nearest degree.",
+            "input_hint": "The angle on the phone at the firm stretch, in degrees — left and right separately",
+            "key": "slr_passive",
+            "label": "Straight-leg raise, with a towel",
+            "lock": "The other leg stays straight and pressed into the mat, the lifted knee stays straight, and the leg itself relaxes: the towel does the lifting. **The tell: the back of the other knee leaves the mat.**",
+            "measurement": "Pull the straight leg up with the towel, slowly, until you feel a firm stretch, not pain, or the other leg starts to lift. Hold 2 seconds and read the angle. Then, still there, pull your toes toward your shin: if the stretch spreads into the calf or the foot, or anything tingles, stop the test and write it down. Left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "An electric or burning feeling down the leg: stop, record where it was, and do not stretch into it.",
+            "setup": "The same position: on your back, both legs straight, the phone on the shin. Loop a towel round the ball of the foot of the leg you test and hold an end in each hand.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The length of the hamstrings, the front leg of your split. A straight knee loads them and the towel takes away the strength question, so this reads length alone. Pulling the toes up stretches the big nerve at the back of the leg without lengthening the hamstrings, so a change at that moment is the nerve, not the muscle."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "Degrees the hanging thigh sits below the line of the bed (above the line is a minus number) — left and right separately",
+            "key": "hanging_thigh",
+            "label": "Hanging leg, thigh angle",
+            "lock": "The hugged knee stays at your chest and your lower back stays flat on the bed. **The tell: your lower back lifts off the bed, or you hold the hanging leg up instead of letting it hang.**",
+            "measurement": "Let the hanging leg relax completely for 10 seconds, then read the angle on the phone. Type it as degrees BELOW the line of the bed: a thigh that hangs below the edge is a plus number, a thigh that stays above the line is a minus number. The side is the leg that hangs; left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A painless click in the right hip as the leg goes down is the click you already know at about 45 degrees: let the leg settle and read it. A pinch or pain at the front of the hip ends the test on that side; write it down.",
+            "setup": "Sit on the very end of a firm bed or bench. Lie back and hug one knee to your chest with both hands until your lower back is flat on the bed. Let the other leg hang off the end, relaxed, knee bent. Put the phone flat on the front of the hanging thigh, halfway between the hip and the knee.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The deep hip flexors, the back leg of your split: the muscles that cross only the hip. With the knee bent the front-of-thigh muscle is slack, so this reads the deep group alone. Your check on 5 October read them normal and equal, warm; this reads them cold."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The shin's angle forward of straight down, in degrees — left and right separately",
+            "key": "hanging_shin",
+            "label": "Hanging leg, shin angle",
+            "lock": "The hugged knee stays at your chest, your lower back stays flat on the bed, and the hanging leg stays relaxed. **The tell: the foot swings because you moved it.**",
+            "measurement": "Let the leg hang relaxed for 10 seconds, then read the shin's angle from straight down: a shin that hangs straight down reads 0, and the number grows as the foot swings forward. Left and right separately.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
             "safety": "",
-            "setup": "Stand tall with no support. Lift one leg out to the side as high as you can. **No swing, no lean.** Hold it three seconds at the top.",
+            "setup": "The same position as the thigh test: one knee hugged to your chest, the other leg hanging off the end of the bed. Move the phone to the front of the hanging shin, just below the knee, held upright against it.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The front-of-thigh muscle of the back leg of your split. It crosses both the hip and the knee, so when it is short it pulls the knee straighter and the foot swings forward. The thigh reading names the deep group; this one names this muscle, and it can only be read when the thigh hangs down."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The distance from the back of the front heel to the tip of the back toes, in cm — left leg in front, then right",
+            "key": "split_span",
+            "label": "Front split, heel to toes",
+            "lock": "Both hip points face straight ahead, the back kneecap faces the floor, and your lower back does not arch. **The tell: the back foot rolls onto its side, or the back hip swings open.**",
+            "measurement": "Slide your legs apart slowly until a firm stretch, not pain, and hold 5 seconds. Read the tape at the back of the front heel and at the tip of the back toes, and type the distance between them. The side is the leg in front. **Take this test last**: it stretches the most, and it would flatter any test after it.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A sharp pinch at the front of either hip, or tingling down a leg: come up and write it down.",
+            "setup": "Lay a tape measure on the floor along the line of the split. Hands on two blocks or two stacks of books, one each side of your hips. Front leg straight with the heel on the tape and the toes up; back leg straight behind you with the toes tucked under, on the tape.",
+            "setup_input": "Your leg length: standing, the floor to the top of the inside of your thigh (cm)",
+            "slot": 3,
+            "slot_label": "Spectrum",
+            "takes_load": false,
+            "unit": "cm",
+            "what_youre_testing": "The split itself, the number the goal is proved on. Two straight legs of your length reach the floor when the gap is twice your leg length, so the gap against twice your leg length is how far along you are to a full split."
+          }
+        ],
+        "progress": {
+          "done": 2,
+          "total": 5
+        },
+        "readings": [
+          {
+            "label": "Straight-leg raise, own power",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "left",
+            "test_key": "slr_active",
+            "unit": "°",
+            "value": 30.0,
+            "voided": false
+          },
+          {
+            "label": "Straight-leg raise, own power",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "right",
+            "test_key": "slr_active",
+            "unit": "°",
+            "value": 32.0,
+            "voided": false
+          },
+          {
+            "label": "Straight-leg raise, with a towel",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "left",
+            "test_key": "slr_passive",
+            "unit": "°",
+            "value": 55.0,
+            "voided": false
+          },
+          {
+            "label": "Straight-leg raise, with a towel",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "right",
+            "test_key": "slr_passive",
+            "unit": "°",
+            "value": 57.0,
+            "voided": false
+          }
+        ],
+        "skip_notes": [],
+        "taken_on": "2026-10-20"
+      },
+      {
+        "cluster": "front_split",
+        "cold": true,
+        "done": [
+          "slr_active",
+          "slr_passive",
+          "hanging_thigh"
+        ],
+        "early_pattern": null,
+        "early_pattern_label": "",
+        "early_reason": "",
+        "order": [
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The angle on the phone at the top of the lift, in degrees — left and right separately",
+            "key": "slr_active",
+            "label": "Straight-leg raise, own power",
+            "lock": "The other leg stays straight and pressed into the mat, and your lower back stays down. **The tell: the back of the other knee leaves the mat, or the lifted knee bends.**",
+            "measurement": "Tighten the front of the thigh, kneecap and toes pointing straight up. Lift the straight leg as high as it goes under its own power and hold the top for 2 seconds. Read the angle on the phone at the top. Left and right separately, to the nearest degree. **Take this test first**: the towel and the split stretch the leg and would flatter it.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A click or a snap at the front of the right hip: lower the leg and write it down. Keep the kneecap pointing straight up, not turned out.",
+            "setup": "Lie on your back on a mat, both legs straight. Put your phone on the front of the shin, just below the knee, with the level in your phone's measure app open: it reads 0 with the leg flat on the floor.",
             "setup_input": "",
             "slot": 3,
             "slot_label": "Spectrum",
             "takes_load": false,
             "unit": "°",
-            "what_youre_testing": "Not just how far you go, but **how strong the muscles that OPEN you are**. Something has to pull the legs apart, and if those muscles are weak the groin will not release however much you stretch it. A poor number here is a strength problem wearing a flexibility costume. Add your left and right angles together and compare the sum against your passive split — a passive 160° with an active sum of 70° is a very different athlete from one at 140°."
+            "what_youre_testing": "How high your hip muscles can lift a straight leg against the pull of the hamstrings: the range you can USE. The towel raise next reads the range you can reach with help, and the gap between them says which end of the work you need."
           },
           {
             "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one heel and the inside of the other, in cm — plus the load beside it if you used one",
-            "key": "spectrum_isometric",
-            "label": "Isometric — split, hands off",
-            "lock": "Hands off. **The tell is obvious and that is the point** — if a hand goes back down, the trial is void.",
-            "measurement": "Measure along the floor from the inside of one heel to the inside of the other. Bigger is deeper. **If you are using any added load, write the load down beside the number** — they are one measurement and neither means anything alone.",
+            "bilateral": true,
+            "input_hint": "The angle on the phone at the firm stretch, in degrees — left and right separately",
+            "key": "slr_passive",
+            "label": "Straight-leg raise, with a towel",
+            "lock": "The other leg stays straight and pressed into the mat, the lifted knee stays straight, and the leg itself relaxes: the towel does the lifting. **The tell: the back of the other knee leaves the mat.**",
+            "measurement": "Pull the straight leg up with the towel, slowly, until you feel a firm stretch, not pain, or the other leg starts to lift. Hold 2 seconds and read the angle. Then, still there, pull your toes toward your shin: if the stretch spreads into the calf or the foot, or anything tingles, stop the test and write it down. Left and right separately.",
             "prior_setup": null,
             "prior_setup_from_earlier": false,
-            "safety": "**If your isometric number comes out as wide as your passive one, the load is too light** and passive tissue absorbed it — you have measured passive twice. Take weight off and repeat.",
-            "setup": "Slide into a side split at depth and **take your hands off everything**, holding your own weight. Five seconds, then measure. **This is the one split where nothing supports you** — not the blocks you used at the start, not the bench you use next.",
-            "setup_input": "Leg length — standing, floor to crotch (cm)",
-            "slot": 3,
-            "slot_label": "Spectrum",
-            "takes_load": true,
-            "unit": "cm",
-            "what_youre_testing": "Whether the range is defended by muscle or only propped up from outside. Your body will not let a muscle relax into a position it cannot support, so end-range strength is not something running alongside flexibility — it is what permits it."
-          },
-          {
-            "adapted_from": "",
-            "bilateral": false,
-            "input_hint": "The distance between the inside of one heel and the inside of the other, in cm",
-            "key": "spectrum_passive",
-            "label": "Passive — split, supported",
-            "lock": "Legs stay relaxed — this is the one trial where you are not holding yourself up. **The tell: if you are working to stay there, you are measuring the isometric again and the trial is void.** Let the support take the weight.",
-            "measurement": "Measure along the floor from the inside of one heel to the inside of the other, to the nearest half centimetre. Bigger is deeper.",
-            "prior_setup": null,
-            "prior_setup_from_earlier": false,
-            "safety": "**Taken LAST, and taken once.** Passive work leaves tissue looser for an hour or more, so doing it first would flatter every reading after it. It is also the one item here that is deliberately passive end-range with bodyweight driving it — a measurement, not a stretch to sink into, and never held for time. With lax tissue nothing complains on the approach, so the usual warning is absent.",
-            "setup": "Side split with a bench or blocks taking your upper body weight, legs relaxed. **Go to firm resistance, not to the floor.** Unlike the hands-off hold you just did, here the support carries you and the legs do nothing.",
+            "safety": "An electric or burning feeling down the leg: stop, record where it was, and do not stretch into it.",
+            "setup": "The same position: on your back, both legs straight, the phone on the shin. Loop a towel round the ball of the foot of the leg you test and hold an end in each hand.",
             "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The length of the hamstrings, the front leg of your split. A straight knee loads them and the towel takes away the strength question, so this reads length alone. Pulling the toes up stretches the big nerve at the back of the leg without lengthening the hamstrings, so a change at that moment is the nerve, not the muscle."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "Degrees the hanging thigh sits below the line of the bed (above the line is a minus number) — left and right separately",
+            "key": "hanging_thigh",
+            "label": "Hanging leg, thigh angle",
+            "lock": "The hugged knee stays at your chest and your lower back stays flat on the bed. **The tell: your lower back lifts off the bed, or you hold the hanging leg up instead of letting it hang.**",
+            "measurement": "Let the hanging leg relax completely for 10 seconds, then read the angle on the phone. Type it as degrees BELOW the line of the bed: a thigh that hangs below the edge is a plus number, a thigh that stays above the line is a minus number. The side is the leg that hangs; left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A painless click in the right hip as the leg goes down is the click you already know at about 45 degrees: let the leg settle and read it. A pinch or pain at the front of the hip ends the test on that side; write it down.",
+            "setup": "Sit on the very end of a firm bed or bench. Lie back and hug one knee to your chest with both hands until your lower back is flat on the bed. Let the other leg hang off the end, relaxed, knee bent. Put the phone flat on the front of the hanging thigh, halfway between the hip and the knee.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The deep hip flexors, the back leg of your split: the muscles that cross only the hip. With the knee bent the front-of-thigh muscle is slack, so this reads the deep group alone. Your check on 5 October read them normal and equal, warm; this reads them cold."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The shin's angle forward of straight down, in degrees — left and right separately",
+            "key": "hanging_shin",
+            "label": "Hanging leg, shin angle",
+            "lock": "The hugged knee stays at your chest, your lower back stays flat on the bed, and the hanging leg stays relaxed. **The tell: the foot swings because you moved it.**",
+            "measurement": "Let the leg hang relaxed for 10 seconds, then read the shin's angle from straight down: a shin that hangs straight down reads 0, and the number grows as the foot swings forward. Left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "",
+            "setup": "The same position as the thigh test: one knee hugged to your chest, the other leg hanging off the end of the bed. Move the phone to the front of the hanging shin, just below the knee, held upright against it.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The front-of-thigh muscle of the back leg of your split. It crosses both the hip and the knee, so when it is short it pulls the knee straighter and the foot swings forward. The thigh reading names the deep group; this one names this muscle, and it can only be read when the thigh hangs down."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The distance from the back of the front heel to the tip of the back toes, in cm — left leg in front, then right",
+            "key": "split_span",
+            "label": "Front split, heel to toes",
+            "lock": "Both hip points face straight ahead, the back kneecap faces the floor, and your lower back does not arch. **The tell: the back foot rolls onto its side, or the back hip swings open.**",
+            "measurement": "Slide your legs apart slowly until a firm stretch, not pain, and hold 5 seconds. Read the tape at the back of the front heel and at the tip of the back toes, and type the distance between them. The side is the leg in front. **Take this test last**: it stretches the most, and it would flatter any test after it.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A sharp pinch at the front of either hip, or tingling down a leg: come up and write it down.",
+            "setup": "Lay a tape measure on the floor along the line of the split. Hands on two blocks or two stacks of books, one each side of your hips. Front leg straight with the heel on the tape and the toes up; back leg straight behind you with the toes tucked under, on the tape.",
+            "setup_input": "Your leg length: standing, the floor to the top of the inside of your thigh (cm)",
             "slot": 3,
             "slot_label": "Spectrum",
             "takes_load": false,
             "unit": "cm",
-            "what_youre_testing": "Your ceiling — the furthest the joint goes when something else does the work. On its own it says little; its value is as the reference the other two are compared against."
+            "what_youre_testing": "The split itself, the number the goal is proved on. Two straight legs of your length reach the floor when the gap is twice your leg length, so the gap against twice your leg length is how far along you are to a full split."
           }
         ],
         "progress": {
-          "done": 2,
-          "total": 7
+          "done": 3,
+          "total": 5
         },
         "readings": [
           {
-            "label": "Knees fully bent",
+            "label": "Straight-leg raise, own power",
             "load_kg": null,
-            "setup_value": 60.0,
+            "setup_value": null,
             "side": "left",
-            "test_key": "leverage_bent",
-            "unit": "cm",
+            "test_key": "slr_active",
+            "unit": "°",
             "value": 30.0,
             "voided": false
           },
           {
-            "label": "Knees fully bent",
+            "label": "Straight-leg raise, own power",
             "load_kg": null,
-            "setup_value": 60.0,
+            "setup_value": null,
             "side": "right",
-            "test_key": "leverage_bent",
-            "unit": "cm",
+            "test_key": "slr_active",
+            "unit": "°",
             "value": 32.0,
             "voided": false
           },
           {
-            "label": "Knees fully straight",
+            "label": "Straight-leg raise, with a towel",
             "load_kg": null,
             "setup_value": null,
-            "side": "",
-            "test_key": "leverage_straight",
+            "side": "left",
+            "test_key": "slr_passive",
+            "unit": "°",
+            "value": 55.0,
+            "voided": false
+          },
+          {
+            "label": "Straight-leg raise, with a towel",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "right",
+            "test_key": "slr_passive",
+            "unit": "°",
+            "value": 57.0,
+            "voided": false
+          },
+          {
+            "label": "Hanging leg, thigh angle",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "left",
+            "test_key": "hanging_thigh",
+            "unit": "°",
+            "value": 80.0,
+            "voided": false
+          },
+          {
+            "label": "Hanging leg, thigh angle",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "right",
+            "test_key": "hanging_thigh",
+            "unit": "°",
+            "value": 82.0,
+            "voided": false
+          }
+        ],
+        "skip_notes": [],
+        "taken_on": "2026-10-20"
+      },
+      {
+        "cluster": "front_split",
+        "cold": true,
+        "done": [
+          "slr_active",
+          "slr_passive",
+          "hanging_thigh",
+          "hanging_shin"
+        ],
+        "early_pattern": "B",
+        "early_pattern_label": "Both legs short",
+        "early_reason": "Both legs are short at low demand: the hamstrings of the front leg and the hip flexors of the back leg.",
+        "order": [
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The angle on the phone at the top of the lift, in degrees — left and right separately",
+            "key": "slr_active",
+            "label": "Straight-leg raise, own power",
+            "lock": "The other leg stays straight and pressed into the mat, and your lower back stays down. **The tell: the back of the other knee leaves the mat, or the lifted knee bends.**",
+            "measurement": "Tighten the front of the thigh, kneecap and toes pointing straight up. Lift the straight leg as high as it goes under its own power and hold the top for 2 seconds. Read the angle on the phone at the top. Left and right separately, to the nearest degree. **Take this test first**: the towel and the split stretch the leg and would flatter it.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A click or a snap at the front of the right hip: lower the leg and write it down. Keep the kneecap pointing straight up, not turned out.",
+            "setup": "Lie on your back on a mat, both legs straight. Put your phone on the front of the shin, just below the knee, with the level in your phone's measure app open: it reads 0 with the leg flat on the floor.",
+            "setup_input": "",
+            "slot": 3,
+            "slot_label": "Spectrum",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "How high your hip muscles can lift a straight leg against the pull of the hamstrings: the range you can USE. The towel raise next reads the range you can reach with help, and the gap between them says which end of the work you need."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The angle on the phone at the firm stretch, in degrees — left and right separately",
+            "key": "slr_passive",
+            "label": "Straight-leg raise, with a towel",
+            "lock": "The other leg stays straight and pressed into the mat, the lifted knee stays straight, and the leg itself relaxes: the towel does the lifting. **The tell: the back of the other knee leaves the mat.**",
+            "measurement": "Pull the straight leg up with the towel, slowly, until you feel a firm stretch, not pain, or the other leg starts to lift. Hold 2 seconds and read the angle. Then, still there, pull your toes toward your shin: if the stretch spreads into the calf or the foot, or anything tingles, stop the test and write it down. Left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "An electric or burning feeling down the leg: stop, record where it was, and do not stretch into it.",
+            "setup": "The same position: on your back, both legs straight, the phone on the shin. Loop a towel round the ball of the foot of the leg you test and hold an end in each hand.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The length of the hamstrings, the front leg of your split. A straight knee loads them and the towel takes away the strength question, so this reads length alone. Pulling the toes up stretches the big nerve at the back of the leg without lengthening the hamstrings, so a change at that moment is the nerve, not the muscle."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "Degrees the hanging thigh sits below the line of the bed (above the line is a minus number) — left and right separately",
+            "key": "hanging_thigh",
+            "label": "Hanging leg, thigh angle",
+            "lock": "The hugged knee stays at your chest and your lower back stays flat on the bed. **The tell: your lower back lifts off the bed, or you hold the hanging leg up instead of letting it hang.**",
+            "measurement": "Let the hanging leg relax completely for 10 seconds, then read the angle on the phone. Type it as degrees BELOW the line of the bed: a thigh that hangs below the edge is a plus number, a thigh that stays above the line is a minus number. The side is the leg that hangs; left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A painless click in the right hip as the leg goes down is the click you already know at about 45 degrees: let the leg settle and read it. A pinch or pain at the front of the hip ends the test on that side; write it down.",
+            "setup": "Sit on the very end of a firm bed or bench. Lie back and hug one knee to your chest with both hands until your lower back is flat on the bed. Let the other leg hang off the end, relaxed, knee bent. Put the phone flat on the front of the hanging thigh, halfway between the hip and the knee.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The deep hip flexors, the back leg of your split: the muscles that cross only the hip. With the knee bent the front-of-thigh muscle is slack, so this reads the deep group alone. Your check on 5 October read them normal and equal, warm; this reads them cold."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The shin's angle forward of straight down, in degrees — left and right separately",
+            "key": "hanging_shin",
+            "label": "Hanging leg, shin angle",
+            "lock": "The hugged knee stays at your chest, your lower back stays flat on the bed, and the hanging leg stays relaxed. **The tell: the foot swings because you moved it.**",
+            "measurement": "Let the leg hang relaxed for 10 seconds, then read the shin's angle from straight down: a shin that hangs straight down reads 0, and the number grows as the foot swings forward. Left and right separately.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "",
+            "setup": "The same position as the thigh test: one knee hugged to your chest, the other leg hanging off the end of the bed. Move the phone to the front of the hanging shin, just below the knee, held upright against it.",
+            "setup_input": "",
+            "slot": 1,
+            "slot_label": "Regressed",
+            "takes_load": false,
+            "unit": "°",
+            "what_youre_testing": "The front-of-thigh muscle of the back leg of your split. It crosses both the hip and the knee, so when it is short it pulls the knee straighter and the foot swings forward. The thigh reading names the deep group; this one names this muscle, and it can only be read when the thigh hangs down."
+          },
+          {
+            "adapted_from": "",
+            "bilateral": true,
+            "input_hint": "The distance from the back of the front heel to the tip of the back toes, in cm — left leg in front, then right",
+            "key": "split_span",
+            "label": "Front split, heel to toes",
+            "lock": "Both hip points face straight ahead, the back kneecap faces the floor, and your lower back does not arch. **The tell: the back foot rolls onto its side, or the back hip swings open.**",
+            "measurement": "Slide your legs apart slowly until a firm stretch, not pain, and hold 5 seconds. Read the tape at the back of the front heel and at the tip of the back toes, and type the distance between them. The side is the leg in front. **Take this test last**: it stretches the most, and it would flatter any test after it.",
+            "prior_setup": null,
+            "prior_setup_from_earlier": false,
+            "safety": "A sharp pinch at the front of either hip, or tingling down a leg: come up and write it down.",
+            "setup": "Lay a tape measure on the floor along the line of the split. Hands on two blocks or two stacks of books, one each side of your hips. Front leg straight with the heel on the tape and the toes up; back leg straight behind you with the toes tucked under, on the tape.",
+            "setup_input": "Your leg length: standing, the floor to the top of the inside of your thigh (cm)",
+            "slot": 3,
+            "slot_label": "Spectrum",
+            "takes_load": false,
             "unit": "cm",
-            "value": 45.0,
+            "what_youre_testing": "The split itself, the number the goal is proved on. Two straight legs of your length reach the floor when the gap is twice your leg length, so the gap against twice your leg length is how far along you are to a full split."
+          }
+        ],
+        "progress": {
+          "done": 4,
+          "total": 5
+        },
+        "readings": [
+          {
+            "label": "Straight-leg raise, own power",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "left",
+            "test_key": "slr_active",
+            "unit": "°",
+            "value": 30.0,
+            "voided": false
+          },
+          {
+            "label": "Straight-leg raise, own power",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "right",
+            "test_key": "slr_active",
+            "unit": "°",
+            "value": 32.0,
+            "voided": false
+          },
+          {
+            "label": "Straight-leg raise, with a towel",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "left",
+            "test_key": "slr_passive",
+            "unit": "°",
+            "value": 55.0,
+            "voided": false
+          },
+          {
+            "label": "Straight-leg raise, with a towel",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "right",
+            "test_key": "slr_passive",
+            "unit": "°",
+            "value": 57.0,
+            "voided": false
+          },
+          {
+            "label": "Hanging leg, thigh angle",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "left",
+            "test_key": "hanging_thigh",
+            "unit": "°",
+            "value": 80.0,
+            "voided": false
+          },
+          {
+            "label": "Hanging leg, thigh angle",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "right",
+            "test_key": "hanging_thigh",
+            "unit": "°",
+            "value": 82.0,
+            "voided": false
+          },
+          {
+            "label": "Hanging leg, shin angle",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "left",
+            "test_key": "hanging_shin",
+            "unit": "°",
+            "value": 105.0,
+            "voided": false
+          },
+          {
+            "label": "Hanging leg, shin angle",
+            "load_kg": null,
+            "setup_value": null,
+            "side": "right",
+            "test_key": "hanging_shin",
+            "unit": "°",
+            "value": 107.0,
             "voided": false
           }
         ],
@@ -831,12 +1102,20 @@
         "unit": "kg"
       },
       {
-        "default_item_id": "cables",
-        "item_id": "cables",
+        "default_item_id": "new_cable_machine",
+        "item_id": "new_cable_machine",
         "name": "Standing Cable Hip Flexion",
         "pair": false,
-        "step": 0.5,
-        "unit": "unit"
+        "step": 2.0,
+        "unit": "kg"
+      },
+      {
+        "default_item_id": "dumbbells",
+        "item_id": "dumbbells",
+        "name": "Farmer Walk (DB)",
+        "pair": true,
+        "step": 5.0,
+        "unit": "kg"
       },
       {
         "default_item_id": "machines",
@@ -909,183 +1188,197 @@
   },
   "flexibility_capturing": {
     "capture": {
-      "cluster": "a",
+      "cluster": "front_split",
       "cold": true,
       "done": [
-        "leverage_bent",
-        "leverage_straight"
+        "slr_active",
+        "slr_passive",
+        "hanging_thigh",
+        "hanging_shin"
       ],
-      "early_pattern": "C",
-      "early_pattern_label": "Whole adductor group",
-      "early_reason": "Both leverages short — the whole group.",
+      "early_pattern": "B",
+      "early_pattern_label": "Both legs short",
+      "early_reason": "Both legs are short at low demand: the hamstrings of the front leg and the hip flexors of the back leg.",
       "order": [
         {
           "adapted_from": "",
           "bilateral": true,
-          "input_hint": "The gap between the floor and the outside of each calf, in cm — left and right separately",
-          "key": "leverage_bent",
-          "label": "Knees fully bent",
-          "lock": "Your back stays flat on the wall, and your heels stay at the recorded distance. **The tell for the heels is a number, not a chalk mark** — measure from your tailbone to the back of your heels and match the figure. Heels further out drop the knees without your groin being one millimetre longer, so a session that re-places them by eye is void against the last one.",
-          "measurement": "Measure from the floor up to **the outside of each calf**. Smaller is better. Left and right separately, to the nearest half centimetre. **Also record the heel distance you actually used** — it decides what this reading means.",
-          "prior_setup": 60.0,
-          "prior_setup_from_earlier": false,
-          "safety": "",
-          "setup": "Sit with your back flat against a wall, soles of your feet together, heels pulled in to **your recorded heel distance**. Press your knees down toward the floor **without using your hands**.",
-          "setup_input": "Tailbone to the back of your heels (cm)",
-          "slot": 1,
-          "slot_label": "Regressed",
-          "takes_load": false,
-          "unit": "cm",
-          "what_youre_testing": "Your groin muscles with the knee fully bent. Bending the knee slackens gracilis — the one groin muscle that crosses the knee — so this loads everything except it. Comparing this against the straight-knee test is what names which part of the group is short. **That comparison is why the heel distance matters more here than anywhere else**: heels pulled closer than your reference drop the knees further, so this test passes too easily, and a whole-group restriction comes out looking like a gracilis one."
-        },
-        {
-          "adapted_from": "the original used ankle weights",
-          "bilateral": false,
-          "input_hint": "The distance between the inside of one ankle and the inside of the other, in cm",
-          "key": "leverage_straight",
-          "label": "Knees fully straight",
-          "lock": "Your backside stays against the wall and your knees stay straight. **The tell: if your backside slides away from the wall or a knee bends, the trial is void.** Kneecaps stay facing the ceiling — letting them roll in cheats the load off the groin.",
-          "measurement": "Measure from the inside of one ankle to the inside of the other. **Bigger is better here** — a larger number is the good direction.",
+          "input_hint": "The angle on the phone at the top of the lift, in degrees — left and right separately",
+          "key": "slr_active",
+          "label": "Straight-leg raise, own power",
+          "lock": "The other leg stays straight and pressed into the mat, and your lower back stays down. **The tell: the back of the other knee leaves the mat, or the lifted knee bends.**",
+          "measurement": "Tighten the front of the thigh, kneecap and toes pointing straight up. Lift the straight leg as high as it goes under its own power and hold the top for 2 seconds. Read the angle on the phone at the top. Left and right separately, to the nearest degree. **Take this test first**: the towel and the split stretch the leg and would flatter it.",
           "prior_setup": null,
           "prior_setup_from_earlier": false,
-          "safety": "Unloaded and gravity-driven. The weighted version was removed — external load onto a passively held end-range hip is the practice your profile rules out.",
-          "setup": "Lie on your back with your backside against a wall and your legs straight up it. Lock your knees straight, kneecaps facing the ceiling. Let your legs slide apart under their own weight for 30 seconds. **No ankle weights.**",
+          "safety": "A click or a snap at the front of the right hip: lower the leg and write it down. Keep the kneecap pointing straight up, not turned out.",
+          "setup": "Lie on your back on a mat, both legs straight. Put your phone on the front of the shin, just below the knee, with the level in your phone's measure app open: it reads 0 with the leg flat on the floor.",
           "setup_input": "",
-          "slot": 1,
-          "slot_label": "Regressed",
-          "takes_load": false,
-          "unit": "cm",
-          "what_youre_testing": "Your groin muscles with the knee straight, which is what puts gracilis under the most stretch. Read against the bent-knee test: if the bent version is fine and this one is much worse, gracilis is the limit. If both are poor, the whole group is short."
-        },
-        {
-          "adapted_from": "",
-          "bilateral": false,
-          "input_hint": "The angle between your legs and your torso at your deepest tip, in degrees — 90 is upright, less is further over",
-          "key": "tilt_production",
-          "label": "Tilt — under your own power",
-          "lock": "Arms stay crossed, knees stay straight, kneecaps stay pointing up, **and your back stays flat**. The tell for the hands: if one comes down to the floor, even briefly, the trial is void. **The tell for the back: if it rounds, the trial is void** — the angle is read to your torso, so a folded spine buys degrees your hips never gave, and rounding is your documented compensation for exactly this.",
-          "measurement": "The angle between your legs and your torso at your deepest tip. **Smaller is better, and the scale runs 0 to 180: 0 is your stomach on the floor with your legs straight, 90 is sitting bolt upright, 180 is lying flat on your back.** Above 90 you are leaning backwards and have not started the fold at all. Take it from the side — a phone photo against a wall, or a level app laid along your breastbone.",
-          "prior_setup": null,
-          "prior_setup_from_earlier": false,
-          "safety": "",
-          "setup": "Sit tall with your legs straight and open to **your recorded straddle width** — kneecaps and toes pointing up. **Arms crossed on your chest. No hands, no strap, nothing to pull on.** Now tip your hips forward — as if your waistband were a bowl of water you are pouring out the front — as far as you can under your own power, and hold it there.",
-          "setup_input": "Straddle width — inside of one heel to the inside of the other (cm)",
-          "slot": 2,
-          "slot_label": "Prerequisite",
+          "slot": 3,
+          "slot_label": "Spectrum",
           "takes_load": false,
           "unit": "°",
-          "what_youre_testing": "Whether you can PRODUCE the position, not just be placed in it. This is the half that matters most for you: your file records that you cannot roll the pelvis forward in sitting, and that the rounding everyone notices is the compensation for it rather than the problem itself. **The lock is what stops a rounding spine faking this** — the angle is read to your torso, so a folded back would buy degrees your hips never gave. Taken before the helped version, because help flatters whatever follows it. If this fails and the helped test passes, the fix is strength at the end of the range, done last in the session."
-        },
-        {
-          "adapted_from": "",
-          "bilateral": false,
-          "input_hint": "The angle between your legs and your torso at your deepest helped tip, in degrees",
-          "key": "tilt_range",
-          "label": "Tilt — with help",
-          "lock": "Your knees stay straight, your kneecaps stay pointing up **and your back stays flat**. **The tell: if your knees bend or roll inward, or your back rounds, the trial is void** — with help the spine is what gives first, and it would buy degrees the hips never gave.",
-          "measurement": "The same angle, read the same way: legs to torso at your deepest helped tip. **Smaller is better — 90 is upright, 0 is flat on your stomach.**",
-          "prior_setup": null,
-          "prior_setup_from_earlier": false,
-          "safety": "**Help tips the hips; it must not fold the spine. Stop the moment your lower back rounds** — past that point the extra depth is coming from your spine, which is both the wrong variable and the one your discs cannot take. You predicted on 2026-08-06 that you would fail before reaching the deep position at all — this test is what checks that. If you get significantly past sitting tall, say so, because the decision to keep this test rests on that prediction being right.",
-          "setup": "The same position and **the same straddle width you just recorded**. This time use help: walk your hands forward on the floor, or pull on a strap anchored in front of you, to tip your hips further forward than you could on your own.",
-          "setup_input": "",
-          "slot": 2,
-          "slot_label": "Prerequisite",
-          "takes_load": false,
-          "unit": "°",
-          "what_youre_testing": "Whether the position exists at all when something else helps. Paired with the test before it, this separates 'cannot reach it' from 'can reach it but cannot produce it' — and those two answers send you to completely different training. It runs second on purpose: help leaves everything looser, so the own-power trial had to come first."
+          "what_youre_testing": "How high your hip muscles can lift a straight leg against the pull of the hamstrings: the range you can USE. The towel raise next reads the range you can reach with help, and the gap between them says which end of the work you need."
         },
         {
           "adapted_from": "",
           "bilateral": true,
-          "input_hint": "The angle of the raised leg, in degrees up from straight down — left and right separately",
-          "key": "spectrum_active",
-          "label": "Active — leg raise to the side",
-          "lock": "Your torso stays upright. **The tell: if you lean away from the lifting leg, the trial is void** — that buys height from your spine rather than your hip.",
-          "measurement": "The angle of the raised leg from vertical. Bigger is better. Left and right separately, to the nearest degree.",
+          "input_hint": "The angle on the phone at the firm stretch, in degrees — left and right separately",
+          "key": "slr_passive",
+          "label": "Straight-leg raise, with a towel",
+          "lock": "The other leg stays straight and pressed into the mat, the lifted knee stays straight, and the leg itself relaxes: the towel does the lifting. **The tell: the back of the other knee leaves the mat.**",
+          "measurement": "Pull the straight leg up with the towel, slowly, until you feel a firm stretch, not pain, or the other leg starts to lift. Hold 2 seconds and read the angle. Then, still there, pull your toes toward your shin: if the stretch spreads into the calf or the foot, or anything tingles, stop the test and write it down. Left and right separately.",
+          "prior_setup": null,
+          "prior_setup_from_earlier": false,
+          "safety": "An electric or burning feeling down the leg: stop, record where it was, and do not stretch into it.",
+          "setup": "The same position: on your back, both legs straight, the phone on the shin. Loop a towel round the ball of the foot of the leg you test and hold an end in each hand.",
+          "setup_input": "",
+          "slot": 1,
+          "slot_label": "Regressed",
+          "takes_load": false,
+          "unit": "°",
+          "what_youre_testing": "The length of the hamstrings, the front leg of your split. A straight knee loads them and the towel takes away the strength question, so this reads length alone. Pulling the toes up stretches the big nerve at the back of the leg without lengthening the hamstrings, so a change at that moment is the nerve, not the muscle."
+        },
+        {
+          "adapted_from": "",
+          "bilateral": true,
+          "input_hint": "Degrees the hanging thigh sits below the line of the bed (above the line is a minus number) — left and right separately",
+          "key": "hanging_thigh",
+          "label": "Hanging leg, thigh angle",
+          "lock": "The hugged knee stays at your chest and your lower back stays flat on the bed. **The tell: your lower back lifts off the bed, or you hold the hanging leg up instead of letting it hang.**",
+          "measurement": "Let the hanging leg relax completely for 10 seconds, then read the angle on the phone. Type it as degrees BELOW the line of the bed: a thigh that hangs below the edge is a plus number, a thigh that stays above the line is a minus number. The side is the leg that hangs; left and right separately.",
+          "prior_setup": null,
+          "prior_setup_from_earlier": false,
+          "safety": "A painless click in the right hip as the leg goes down is the click you already know at about 45 degrees: let the leg settle and read it. A pinch or pain at the front of the hip ends the test on that side; write it down.",
+          "setup": "Sit on the very end of a firm bed or bench. Lie back and hug one knee to your chest with both hands until your lower back is flat on the bed. Let the other leg hang off the end, relaxed, knee bent. Put the phone flat on the front of the hanging thigh, halfway between the hip and the knee.",
+          "setup_input": "",
+          "slot": 1,
+          "slot_label": "Regressed",
+          "takes_load": false,
+          "unit": "°",
+          "what_youre_testing": "The deep hip flexors, the back leg of your split: the muscles that cross only the hip. With the knee bent the front-of-thigh muscle is slack, so this reads the deep group alone. Your check on 5 October read them normal and equal, warm; this reads them cold."
+        },
+        {
+          "adapted_from": "",
+          "bilateral": true,
+          "input_hint": "The shin's angle forward of straight down, in degrees — left and right separately",
+          "key": "hanging_shin",
+          "label": "Hanging leg, shin angle",
+          "lock": "The hugged knee stays at your chest, your lower back stays flat on the bed, and the hanging leg stays relaxed. **The tell: the foot swings because you moved it.**",
+          "measurement": "Let the leg hang relaxed for 10 seconds, then read the shin's angle from straight down: a shin that hangs straight down reads 0, and the number grows as the foot swings forward. Left and right separately.",
           "prior_setup": null,
           "prior_setup_from_earlier": false,
           "safety": "",
-          "setup": "Stand tall with no support. Lift one leg out to the side as high as you can. **No swing, no lean.** Hold it three seconds at the top.",
+          "setup": "The same position as the thigh test: one knee hugged to your chest, the other leg hanging off the end of the bed. Move the phone to the front of the hanging shin, just below the knee, held upright against it.",
           "setup_input": "",
-          "slot": 3,
-          "slot_label": "Spectrum",
+          "slot": 1,
+          "slot_label": "Regressed",
           "takes_load": false,
           "unit": "°",
-          "what_youre_testing": "Not just how far you go, but **how strong the muscles that OPEN you are**. Something has to pull the legs apart, and if those muscles are weak the groin will not release however much you stretch it. A poor number here is a strength problem wearing a flexibility costume. Add your left and right angles together and compare the sum against your passive split — a passive 160° with an active sum of 70° is a very different athlete from one at 140°."
+          "what_youre_testing": "The front-of-thigh muscle of the back leg of your split. It crosses both the hip and the knee, so when it is short it pulls the knee straighter and the foot swings forward. The thigh reading names the deep group; this one names this muscle, and it can only be read when the thigh hangs down."
         },
         {
           "adapted_from": "",
-          "bilateral": false,
-          "input_hint": "The distance between the inside of one heel and the inside of the other, in cm — plus the load beside it if you used one",
-          "key": "spectrum_isometric",
-          "label": "Isometric — split, hands off",
-          "lock": "Hands off. **The tell is obvious and that is the point** — if a hand goes back down, the trial is void.",
-          "measurement": "Measure along the floor from the inside of one heel to the inside of the other. Bigger is deeper. **If you are using any added load, write the load down beside the number** — they are one measurement and neither means anything alone.",
+          "bilateral": true,
+          "input_hint": "The distance from the back of the front heel to the tip of the back toes, in cm — left leg in front, then right",
+          "key": "split_span",
+          "label": "Front split, heel to toes",
+          "lock": "Both hip points face straight ahead, the back kneecap faces the floor, and your lower back does not arch. **The tell: the back foot rolls onto its side, or the back hip swings open.**",
+          "measurement": "Slide your legs apart slowly until a firm stretch, not pain, and hold 5 seconds. Read the tape at the back of the front heel and at the tip of the back toes, and type the distance between them. The side is the leg in front. **Take this test last**: it stretches the most, and it would flatter any test after it.",
           "prior_setup": null,
           "prior_setup_from_earlier": false,
-          "safety": "**If your isometric number comes out as wide as your passive one, the load is too light** and passive tissue absorbed it — you have measured passive twice. Take weight off and repeat.",
-          "setup": "Slide into a side split at depth and **take your hands off everything**, holding your own weight. Five seconds, then measure. **This is the one split where nothing supports you** — not the blocks you used at the start, not the bench you use next.",
-          "setup_input": "Leg length — standing, floor to crotch (cm)",
-          "slot": 3,
-          "slot_label": "Spectrum",
-          "takes_load": true,
-          "unit": "cm",
-          "what_youre_testing": "Whether the range is defended by muscle or only propped up from outside. Your body will not let a muscle relax into a position it cannot support, so end-range strength is not something running alongside flexibility — it is what permits it."
-        },
-        {
-          "adapted_from": "",
-          "bilateral": false,
-          "input_hint": "The distance between the inside of one heel and the inside of the other, in cm",
-          "key": "spectrum_passive",
-          "label": "Passive — split, supported",
-          "lock": "Legs stay relaxed — this is the one trial where you are not holding yourself up. **The tell: if you are working to stay there, you are measuring the isometric again and the trial is void.** Let the support take the weight.",
-          "measurement": "Measure along the floor from the inside of one heel to the inside of the other, to the nearest half centimetre. Bigger is deeper.",
-          "prior_setup": null,
-          "prior_setup_from_earlier": false,
-          "safety": "**Taken LAST, and taken once.** Passive work leaves tissue looser for an hour or more, so doing it first would flatter every reading after it. It is also the one item here that is deliberately passive end-range with bodyweight driving it — a measurement, not a stretch to sink into, and never held for time. With lax tissue nothing complains on the approach, so the usual warning is absent.",
-          "setup": "Side split with a bench or blocks taking your upper body weight, legs relaxed. **Go to firm resistance, not to the floor.** Unlike the hands-off hold you just did, here the support carries you and the legs do nothing.",
-          "setup_input": "",
+          "safety": "A sharp pinch at the front of either hip, or tingling down a leg: come up and write it down.",
+          "setup": "Lay a tape measure on the floor along the line of the split. Hands on two blocks or two stacks of books, one each side of your hips. Front leg straight with the heel on the tape and the toes up; back leg straight behind you with the toes tucked under, on the tape.",
+          "setup_input": "Your leg length: standing, the floor to the top of the inside of your thigh (cm)",
           "slot": 3,
           "slot_label": "Spectrum",
           "takes_load": false,
           "unit": "cm",
-          "what_youre_testing": "Your ceiling — the furthest the joint goes when something else does the work. On its own it says little; its value is as the reference the other two are compared against."
+          "what_youre_testing": "The split itself, the number the goal is proved on. Two straight legs of your length reach the floor when the gap is twice your leg length, so the gap against twice your leg length is how far along you are to a full split."
         }
       ],
       "progress": {
-        "done": 2,
-        "total": 7
+        "done": 4,
+        "total": 5
       },
       "readings": [
         {
-          "label": "Knees fully bent",
+          "label": "Straight-leg raise, own power",
           "load_kg": null,
-          "setup_value": 60.0,
+          "setup_value": null,
           "side": "left",
-          "test_key": "leverage_bent",
-          "unit": "cm",
+          "test_key": "slr_active",
+          "unit": "°",
           "value": 30.0,
           "voided": false
         },
         {
-          "label": "Knees fully bent",
+          "label": "Straight-leg raise, own power",
           "load_kg": null,
-          "setup_value": 60.0,
+          "setup_value": null,
           "side": "right",
-          "test_key": "leverage_bent",
-          "unit": "cm",
+          "test_key": "slr_active",
+          "unit": "°",
           "value": 32.0,
           "voided": false
         },
         {
-          "label": "Knees fully straight",
+          "label": "Straight-leg raise, with a towel",
           "load_kg": null,
           "setup_value": null,
-          "side": "",
-          "test_key": "leverage_straight",
-          "unit": "cm",
-          "value": 45.0,
+          "side": "left",
+          "test_key": "slr_passive",
+          "unit": "°",
+          "value": 55.0,
+          "voided": false
+        },
+        {
+          "label": "Straight-leg raise, with a towel",
+          "load_kg": null,
+          "setup_value": null,
+          "side": "right",
+          "test_key": "slr_passive",
+          "unit": "°",
+          "value": 57.0,
+          "voided": false
+        },
+        {
+          "label": "Hanging leg, thigh angle",
+          "load_kg": null,
+          "setup_value": null,
+          "side": "left",
+          "test_key": "hanging_thigh",
+          "unit": "°",
+          "value": 80.0,
+          "voided": false
+        },
+        {
+          "label": "Hanging leg, thigh angle",
+          "load_kg": null,
+          "setup_value": null,
+          "side": "right",
+          "test_key": "hanging_thigh",
+          "unit": "°",
+          "value": 82.0,
+          "voided": false
+        },
+        {
+          "label": "Hanging leg, shin angle",
+          "load_kg": null,
+          "setup_value": null,
+          "side": "left",
+          "test_key": "hanging_shin",
+          "unit": "°",
+          "value": 105.0,
+          "voided": false
+        },
+        {
+          "label": "Hanging leg, shin angle",
+          "load_kg": null,
+          "setup_value": null,
+          "side": "right",
+          "test_key": "hanging_shin",
+          "unit": "°",
+          "value": 107.0,
           "voided": false
         }
       ],
@@ -1093,35 +1386,31 @@
       "taken_on": "2026-10-20"
     },
     "count": 0,
+    "goal": "front_split",
+    "goals": [
+      {
+        "key": "front_split",
+        "label": "Front split"
+      },
+      {
+        "key": "a",
+        "label": "Side split & pancake"
+      }
+    ],
     "guide": {
-      "cluster_label": "Side split & pancake",
+      "cluster_label": "Front split",
       "frozen": [
         {
-          "name": "straddle_width_cm",
-          "why": "Inner ankle to inner ankle in the seated straddle, at the width you actually work at. The instruction is 'open to maximum, then come in slightly' — which is bone clearance, not comfort, and is not reproducible by feel."
+          "name": "leg_length_cm",
+          "why": "Standing, the floor to the top of the inside of your thigh. It turns the split's heel-to-toe distance into how far along you are, and it does not change: measure it once and type the same number every session."
         },
         {
-          "name": "tailors_heel_distance_cm",
-          "why": "Tailbone to the back of the heels in the seated butterfly. Heels further away drop the knees without the groin being one millimetre longer, so a session that re-places them by eye is not comparable with the last one."
-        },
-        {
-          "name": "side_split_stance",
-          "why": "Both feet traced on card, photographed, with the turn-out angle marked. Stance width and toe-out move this reading more than anything else does."
-        },
-        {
-          "name": "floor_reference",
-          "why": "Which floor and which surface. A carpet, a mat and bare boards give different crotch and forehead heights for the same body."
+          "name": "blocks",
+          "why": "The same two blocks or stacks of books under your hands every session. Higher supports let you sit higher, so a change of support changes the split's number without the legs being any longer."
         }
       ],
       "gap": "Passive minus active is the number that matters most for you. A BIG gap means the range is already there and you cannot hold it — stretching more will not help, and strength work in the position will. A SMALL gap means you are using nearly everything you have, and the range itself is what to chase. You are hypermobile, so the big-gap case is the one to expect — with one documented exception, the seated pelvic tilt, where the range genuinely is missing.",
-      "held_back": [
-        {
-          "key": "leverage_90",
-          "label": "Knees at 90 degrees",
-          "safety": "**Held for now, and the reason is measurement rather than caution.** This is a wide, turned-out, loaded squat held at depth. Your right hip has an open question about snapping under exactly that pattern, and the gym block already contains loaded squat work that is answering it. Adding a second new externally-rotated squat now would make it impossible to tell which one produced a change. Bring it back once the block's squat work has run clean. Meanwhile the bent and straight tests still name the muscle between them — this one adds resolution, not the diagnosis.",
-          "until": "the block's own loaded squat work has run clean"
-        }
-      ],
+      "held_back": [],
       "lock": "Every test names a LOCK: one thing that must not move. It is there because your body will always find another joint to do the job — arch the back instead of opening the hip, collapse the arch instead of bending the ankle. That substitution does not feel like cheating; it feels like success, because you got further. **And that is the trap: a lost lock makes the number BETTER, not worse, so nothing warns you.** Yes — if you lose the lock, just reset and take the reading again. There is no limit and no penalty; a repeated trial is not a worse trial. That is why each lock has a TELL you can see or feel from outside — a towel that stops being squashed, a sheet of paper that drops, a heel that leaves the floor. Trust the tell, not the feeling. If you finish a trial and only then realise the lock went, tick 'void this trial' and do it again.",
       "measures": [
         {
@@ -1140,12 +1429,13 @@
           "short": "How far you can get under your own power"
         }
       ],
-      "medial_knee_note": "Record any discomfort on the inside of the knee. **It is a finding, not a training sensation.** Two causes lead in opposite directions — gracilis crosses the knee, so some sensation there is mechanically expected, but a weak VMO produces pain in the same place for a different reason and needs strengthening instead of less volume.",
-      "nerve_check": "**A differentiator, not a provocation.** Do the tilt test twice at a COMFORTABLE, submaximal depth — once with your ankles pointed away and chin lifted, once with ankles pulled back and chin tucked. Muscle length is identical in both, so any difference in range is nerve rather than muscle. **Stop at the first change in the QUALITY of the sensation.** The original said to push until you produce a sharp, electric or burning feeling and read that as a result. Do not. Those are the exact words your own symptom logs have always treated as the line between a training sensation and something else, and you have a narrowed nerve exit on the right at L5/S1 with no neural signs on any log to date. **If one appears at any depth: stop, record the position and the quality, and do not train into it.** It is a finding, not a number, and nothing in this programme is worth producing one to obtain.",
+      "medial_knee_note": "Record any sharp pinch at the front of a hip. **It is a finding, not a training sensation.** A stretch feels long and spreads; a pinch is sharp and sits in one spot, and it means the joint, not the muscle, is at its end.",
+      "nerve_check": "**A differentiator, not a provocation.** At the end of the towel raise, pull your toes toward your shin. The hamstrings' length does not change, and the nerve's tension does, so a stretch that spreads into the calf or the foot at that moment is the nerve. **Stop at the first change in the quality of the feeling.** An electric or burning sensation is a finding: stop, record where it was, and do not train into it. Your right nerve exit at the base of the back is narrowed, and no log has ever recorded a sign from it.",
       "progression_variable": {
-        "name": "block_height_cm",
-        "why": "The elevation under the hips. Sitting above foot level rotates the pelvis forward on its own, so the block is the assist device for the tilt specifically. Lowering it over months is the progression — reaching further at a fixed height is not."
+        "name": "split_span_cm",
+        "why": "The distance from the back of the front heel to the tip of the back toes, hips square. It grows toward twice your leg length, where two straight legs reach the floor. Lower blocks in training are the way there; the test keeps its blocks the same."
       },
+      "second_note": "front_hip",
       "slots": [
         {
           "decides": "Which exercises — isolated or integrated",
@@ -1154,19 +1444,13 @@
           "slot": 1
         },
         {
-          "decides": "Whether the skill is trainable yet, and where the fix sits",
-          "label": "Prerequisite",
-          "question": "Do you have the component the skill needs?",
-          "slot": 2
-        },
-        {
           "decides": "Which end of the spectrum — assisted or resisted",
           "label": "Spectrum",
           "question": "Passive, isometric, active",
           "slot": 3
         }
       ],
-      "test_count": 7
+      "test_count": 5
     },
     "legs_loaded_yesterday": false,
     "load_error": null,
@@ -1176,6 +1460,91 @@
   "flexibility_empty": {
     "capture": null,
     "count": 0,
+    "goal": "front_split",
+    "goals": [
+      {
+        "key": "front_split",
+        "label": "Front split"
+      },
+      {
+        "key": "a",
+        "label": "Side split & pancake"
+      }
+    ],
+    "guide": {
+      "cluster_label": "Front split",
+      "frozen": [
+        {
+          "name": "leg_length_cm",
+          "why": "Standing, the floor to the top of the inside of your thigh. It turns the split's heel-to-toe distance into how far along you are, and it does not change: measure it once and type the same number every session."
+        },
+        {
+          "name": "blocks",
+          "why": "The same two blocks or stacks of books under your hands every session. Higher supports let you sit higher, so a change of support changes the split's number without the legs being any longer."
+        }
+      ],
+      "gap": "Passive minus active is the number that matters most for you. A BIG gap means the range is already there and you cannot hold it — stretching more will not help, and strength work in the position will. A SMALL gap means you are using nearly everything you have, and the range itself is what to chase. You are hypermobile, so the big-gap case is the one to expect — with one documented exception, the seated pelvic tilt, where the range genuinely is missing.",
+      "held_back": [],
+      "lock": "Every test names a LOCK: one thing that must not move. It is there because your body will always find another joint to do the job — arch the back instead of opening the hip, collapse the arch instead of bending the ankle. That substitution does not feel like cheating; it feels like success, because you got further. **And that is the trap: a lost lock makes the number BETTER, not worse, so nothing warns you.** Yes — if you lose the lock, just reset and take the reading again. There is no limit and no penalty; a repeated trial is not a worse trial. That is why each lock has a TELL you can see or feel from outside — a towel that stops being squashed, a sheet of paper that drops, a heel that leaves the floor. Trust the tell, not the feeling. If you finish a trial and only then realise the lock went, tick 'void this trial' and do it again.",
+      "measures": [
+        {
+          "long": "Gravity, your hands, or a wall put you into the position. You are not pulling — you are letting it happen and stopping at firm resistance. This is your ceiling: the furthest the joint goes at all.",
+          "measure": "passive",
+          "short": "How far it goes when something else does the work"
+        },
+        {
+          "long": "Get to that same end position, then take away whatever put you there and hold still for a moment. Either you hold the position or you drop out of it. This says whether the range is defended by muscle or only propped up from outside.",
+          "measure": "isometric",
+          "short": "Can you hold it once you are there"
+        },
+        {
+          "long": "Same position, no help at all — no hands, no wall, no swinging. Only your own muscles pulling you in. This is the range you can actually use in a lift or a sport, which is why it is the one that scores.",
+          "measure": "active",
+          "short": "How far you can get under your own power"
+        }
+      ],
+      "medial_knee_note": "Record any sharp pinch at the front of a hip. **It is a finding, not a training sensation.** A stretch feels long and spreads; a pinch is sharp and sits in one spot, and it means the joint, not the muscle, is at its end.",
+      "nerve_check": "**A differentiator, not a provocation.** At the end of the towel raise, pull your toes toward your shin. The hamstrings' length does not change, and the nerve's tension does, so a stretch that spreads into the calf or the foot at that moment is the nerve. **Stop at the first change in the quality of the feeling.** An electric or burning sensation is a finding: stop, record where it was, and do not train into it. Your right nerve exit at the base of the back is narrowed, and no log has ever recorded a sign from it.",
+      "progression_variable": {
+        "name": "split_span_cm",
+        "why": "The distance from the back of the front heel to the tip of the back toes, hips square. It grows toward twice your leg length, where two straight legs reach the floor. Lower blocks in training are the way there; the test keeps its blocks the same."
+      },
+      "second_note": "front_hip",
+      "slots": [
+        {
+          "decides": "Which exercises — isolated or integrated",
+          "label": "Regressed",
+          "question": "Is the tissue short at low demand?",
+          "slot": 1
+        },
+        {
+          "decides": "Which end of the spectrum — assisted or resisted",
+          "label": "Spectrum",
+          "question": "Passive, isometric, active",
+          "slot": 3
+        }
+      ],
+      "test_count": 5
+    },
+    "legs_loaded_yesterday": false,
+    "load_error": null,
+    "report": null,
+    "state": "empty"
+  },
+  "flexibility_empty_a": {
+    "capture": null,
+    "count": 0,
+    "goal": "a",
+    "goals": [
+      {
+        "key": "front_split",
+        "label": "Front split"
+      },
+      {
+        "key": "a",
+        "label": "Side split & pancake"
+      }
+    ],
     "guide": {
       "cluster_label": "Side split & pancake",
       "frozen": [
@@ -1229,6 +1598,7 @@
         "name": "block_height_cm",
         "why": "The elevation under the hips. Sitting above foot level rotates the pelvis forward on its own, so the block is the assist device for the tilt specifically. Lowering it over months is the progression — reaching further at a fixed height is not."
       },
+      "second_note": "inner_knee",
       "slots": [
         {
           "decides": "Which exercises — isolated or integrated",
@@ -1259,35 +1629,31 @@
   "flexibility_populated": {
     "capture": null,
     "count": 1,
+    "goal": "front_split",
+    "goals": [
+      {
+        "key": "front_split",
+        "label": "Front split"
+      },
+      {
+        "key": "a",
+        "label": "Side split & pancake"
+      }
+    ],
     "guide": {
-      "cluster_label": "Side split & pancake",
+      "cluster_label": "Front split",
       "frozen": [
         {
-          "name": "straddle_width_cm",
-          "why": "Inner ankle to inner ankle in the seated straddle, at the width you actually work at. The instruction is 'open to maximum, then come in slightly' — which is bone clearance, not comfort, and is not reproducible by feel."
+          "name": "leg_length_cm",
+          "why": "Standing, the floor to the top of the inside of your thigh. It turns the split's heel-to-toe distance into how far along you are, and it does not change: measure it once and type the same number every session."
         },
         {
-          "name": "tailors_heel_distance_cm",
-          "why": "Tailbone to the back of the heels in the seated butterfly. Heels further away drop the knees without the groin being one millimetre longer, so a session that re-places them by eye is not comparable with the last one."
-        },
-        {
-          "name": "side_split_stance",
-          "why": "Both feet traced on card, photographed, with the turn-out angle marked. Stance width and toe-out move this reading more than anything else does."
-        },
-        {
-          "name": "floor_reference",
-          "why": "Which floor and which surface. A carpet, a mat and bare boards give different crotch and forehead heights for the same body."
+          "name": "blocks",
+          "why": "The same two blocks or stacks of books under your hands every session. Higher supports let you sit higher, so a change of support changes the split's number without the legs being any longer."
         }
       ],
       "gap": "Passive minus active is the number that matters most for you. A BIG gap means the range is already there and you cannot hold it — stretching more will not help, and strength work in the position will. A SMALL gap means you are using nearly everything you have, and the range itself is what to chase. You are hypermobile, so the big-gap case is the one to expect — with one documented exception, the seated pelvic tilt, where the range genuinely is missing.",
-      "held_back": [
-        {
-          "key": "leverage_90",
-          "label": "Knees at 90 degrees",
-          "safety": "**Held for now, and the reason is measurement rather than caution.** This is a wide, turned-out, loaded squat held at depth. Your right hip has an open question about snapping under exactly that pattern, and the gym block already contains loaded squat work that is answering it. Adding a second new externally-rotated squat now would make it impossible to tell which one produced a change. Bring it back once the block's squat work has run clean. Meanwhile the bent and straight tests still name the muscle between them — this one adds resolution, not the diagnosis.",
-          "until": "the block's own loaded squat work has run clean"
-        }
-      ],
+      "held_back": [],
       "lock": "Every test names a LOCK: one thing that must not move. It is there because your body will always find another joint to do the job — arch the back instead of opening the hip, collapse the arch instead of bending the ankle. That substitution does not feel like cheating; it feels like success, because you got further. **And that is the trap: a lost lock makes the number BETTER, not worse, so nothing warns you.** Yes — if you lose the lock, just reset and take the reading again. There is no limit and no penalty; a repeated trial is not a worse trial. That is why each lock has a TELL you can see or feel from outside — a towel that stops being squashed, a sheet of paper that drops, a heel that leaves the floor. Trust the tell, not the feeling. If you finish a trial and only then realise the lock went, tick 'void this trial' and do it again.",
       "measures": [
         {
@@ -1306,12 +1672,13 @@
           "short": "How far you can get under your own power"
         }
       ],
-      "medial_knee_note": "Record any discomfort on the inside of the knee. **It is a finding, not a training sensation.** Two causes lead in opposite directions — gracilis crosses the knee, so some sensation there is mechanically expected, but a weak VMO produces pain in the same place for a different reason and needs strengthening instead of less volume.",
-      "nerve_check": "**A differentiator, not a provocation.** Do the tilt test twice at a COMFORTABLE, submaximal depth — once with your ankles pointed away and chin lifted, once with ankles pulled back and chin tucked. Muscle length is identical in both, so any difference in range is nerve rather than muscle. **Stop at the first change in the QUALITY of the sensation.** The original said to push until you produce a sharp, electric or burning feeling and read that as a result. Do not. Those are the exact words your own symptom logs have always treated as the line between a training sensation and something else, and you have a narrowed nerve exit on the right at L5/S1 with no neural signs on any log to date. **If one appears at any depth: stop, record the position and the quality, and do not train into it.** It is a finding, not a number, and nothing in this programme is worth producing one to obtain.",
+      "medial_knee_note": "Record any sharp pinch at the front of a hip. **It is a finding, not a training sensation.** A stretch feels long and spreads; a pinch is sharp and sits in one spot, and it means the joint, not the muscle, is at its end.",
+      "nerve_check": "**A differentiator, not a provocation.** At the end of the towel raise, pull your toes toward your shin. The hamstrings' length does not change, and the nerve's tension does, so a stretch that spreads into the calf or the foot at that moment is the nerve. **Stop at the first change in the quality of the feeling.** An electric or burning sensation is a finding: stop, record where it was, and do not train into it. Your right nerve exit at the base of the back is narrowed, and no log has ever recorded a sign from it.",
       "progression_variable": {
-        "name": "block_height_cm",
-        "why": "The elevation under the hips. Sitting above foot level rotates the pelvis forward on its own, so the block is the assist device for the tilt specifically. Lowering it over months is the progression — reaching further at a fixed height is not."
+        "name": "split_span_cm",
+        "why": "The distance from the back of the front heel to the tip of the back toes, hips square. It grows toward twice your leg length, where two straight legs reach the floor. Lower blocks in training are the way there; the test keeps its blocks the same."
       },
+      "second_note": "front_hip",
       "slots": [
         {
           "decides": "Which exercises — isolated or integrated",
@@ -1320,19 +1687,13 @@
           "slot": 1
         },
         {
-          "decides": "Whether the skill is trainable yet, and where the fix sits",
-          "label": "Prerequisite",
-          "question": "Do you have the component the skill needs?",
-          "slot": 2
-        },
-        {
           "decides": "Which end of the spectrum — assisted or resisted",
           "label": "Spectrum",
           "question": "Passive, isometric, active",
           "slot": 3
         }
       ],
-      "test_count": 7
+      "test_count": 5
     },
     "legs_loaded_yesterday": false,
     "load_error": null,
@@ -1340,29 +1701,16 @@
       "assessed_on": "2026-10-20",
       "baseline_required": 3,
       "baseline_sessions": 1,
-      "cluster_label": "Side split & pancake",
+      "cluster_label": "Front split",
       "cold": true,
       "ladder": [
         {
-          "detail": "",
+          "detail": "Heel to toes, worse side, against twice your leg length: a full split.",
           "fraction": null,
-          "key": "pullers",
-          "label": "Openers",
+          "key": "split",
+          "label": "The front split",
           "measured": null,
-          "muscle": "hip abductors",
-          "pattern": "",
-          "provisional": false,
-          "state": "unmeasured",
-          "target": null,
-          "unit": "°"
-        },
-        {
-          "detail": "",
-          "fraction": null,
-          "key": "end_range",
-          "label": "Strength at depth",
-          "measured": null,
-          "muscle": "adductors under load",
+          "muscle": "the whole split",
           "pattern": "",
           "provisional": false,
           "state": "unmeasured",
@@ -1370,68 +1718,68 @@
           "unit": "cm"
         },
         {
-          "detail": "",
-          "fraction": null,
-          "key": "tilt_production",
-          "label": "Tilt, own power",
-          "measured": null,
-          "muscle": "hip flexors",
+          "detail": "The lift under your own power over the towel raise, worse side: your own reading is the yardstick.",
+          "fraction": 0.5454545454545454,
+          "key": "control",
+          "label": "Own power against the towel",
+          "measured": 25.0,
+          "muscle": "strength at length",
           "pattern": "",
-          "provisional": true,
-          "state": "unmeasured",
-          "target": null,
+          "provisional": false,
+          "state": "context",
+          "target": 15.0,
           "unit": "°"
         },
         {
-          "detail": "",
+          "detail": "Worse side; straight down is 0.",
           "fraction": null,
-          "key": "tilt_range",
-          "label": "Tilt, with help",
-          "measured": null,
-          "muscle": "hamstrings capping the pelvis",
-          "pattern": "",
-          "provisional": true,
-          "state": "unmeasured",
-          "target": null,
-          "unit": "°"
-        },
-        {
-          "detail": "Named by the straight-against-bent comparison.",
-          "fraction": 0.5,
-          "key": "gracilis",
-          "label": "Gracilis — straight knee",
-          "measured": 45.0,
-          "muscle": "the groin muscle that crosses the knee",
-          "pattern": "C",
-          "provisional": true,
-          "state": "limiting",
-          "target": 90.0,
-          "unit": "cm"
-        },
-        {
-          "detail": "Worse side decides; heels at the recorded distance.",
-          "fraction": 0.3125,
-          "key": "group_length",
-          "label": "Adductor group — bent knee",
-          "measured": 32.0,
-          "muscle": "inner thigh group",
-          "pattern": "C",
+          "key": "front_thigh",
+          "label": "Back leg — shin hanging",
+          "measured": 107.0,
+          "muscle": "the front of the thigh",
+          "pattern": "B",
           "provisional": true,
           "state": "limiting",
           "target": 10.0,
-          "unit": "cm"
+          "unit": "°"
+        },
+        {
+          "detail": "Worse side; the line of the bed is the target, below it is plus.",
+          "fraction": null,
+          "key": "deep_hip_flexors",
+          "label": "Back leg — thigh hanging",
+          "measured": 80.0,
+          "muscle": "deep hip flexors",
+          "pattern": "",
+          "provisional": true,
+          "state": "passed",
+          "target": 0.0,
+          "unit": "°"
+        },
+        {
+          "detail": "Towel raise, worse side, against a straight leg raised to vertical.",
+          "fraction": 0.6111111111111112,
+          "key": "front_leg",
+          "label": "Front leg — straight knee",
+          "measured": 55.0,
+          "muscle": "hamstrings",
+          "pattern": "B",
+          "provisional": true,
+          "state": "limiting",
+          "target": 90.0,
+          "unit": "°"
         }
       ],
       "missing": [],
-      "pattern": "C",
-      "pattern_label": "Whole adductor group",
+      "pattern": "B",
+      "pattern_label": "Both legs short",
       "readings": [],
-      "reason": "Both leverages short — the whole group.",
+      "reason": "Both legs are short at low demand: the hamstrings of the front leg and the hip flexors of the back leg.",
       "retest": {
         "reason": "next retest 2027-01-12 — cold, in the morning, after a legs-free day",
         "status": "not_due"
       },
-      "retest_text": "Every twelve weeks, cold, in order. Only re-run the slots below the one you have been fixing. **Never the morning after leg training** — a leg day reads as extra tightness in exactly the areas being tested, so the reading would measure the leg day rather than the baseline. Take the first morning after a legs-free day.",
+      "retest_text": "Every twelve weeks, cold, in the morning, in order. **Never the morning after leg training**: a leg day reads as extra tightness in exactly the legs being tested.",
       "slots": [
         {
           "basis": "provisional",
@@ -1439,103 +1787,104 @@
           "label": "Regressed",
           "passed": false,
           "question": "Is the tissue short at low demand?",
-          "reason": "Both leverages short — the whole group.",
+          "reason": "Both legs are short at low demand: the hamstrings of the front leg and the hip flexors of the back leg.",
           "slot": 1
         }
       ],
-      "slots_not_run": 2,
-      "slots_total": 3,
+      "slots_not_run": 1,
+      "slots_total": 2,
       "stack": {
-        "held_back": [
-          {
-            "detail": {
-              "adapted_from": "",
-              "deferred_until": "the block's own loaded squat work has run clean",
-              "feel": "Inside of the thighs and front of the thighs working together.",
-              "movement": "Sink straight down until your knees reach a right angle, knees tracking out over the feet, chest tall. Hold, then stand back up.",
-              "note": "Feet wide, toes slightly out, knees to 90°.",
-              "position": "Standing, feet wide apart, toes turned slightly out.",
-              "progress": "Deeper comfortable sits at the same width; later, wider stances.",
-              "reverts_when": "the gym block's own loaded squat work has run without a change in right-hip snapping. Held because that question is already being answered by squat work in the block, and adding a second new externally-rotated squat now would make it impossible to attribute a change to either. A measurement argument, not a permission one",
-              "spectrum": "unassisted",
-              "stop": "If a knee drifts inward or the chest drops forward, stand up — the rep is over."
-            },
-            "exercise": "Horse stance squat"
-          }
-        ],
+        "held_back": [],
         "items": [
           {
             "detail": {
-              "adapted_from": "Tailor's pose with weight plates on the knees",
+              "adapted_from": "",
               "deferred_until": "",
-              "feel": "Working effort along the inside of the thighs. It is an exercise, not a passive sit.",
-              "movement": "Press your knees down toward the floor using only your leg muscles — no hands — and hold the press steady while you breathe.",
-              "note": "Back flat to a wall, soles together, knees pressed down under your own power. Passive floor-supported external rotation is NOT a snapping-hip risk position — that was confirmed 2026-08-05.",
-              "position": "Sit with your back flat against a wall, soles of your feet together, heels pulled in to your recorded heel distance.",
-              "progress": "The knees sit closer to the floor at the same heel distance — the same number the assessment measures.",
-              "reverts_when": "the anterior-hip sensation reported in a deep butterfly on 2026-08-05 has been re-tested unloaded and does not reappear. Adding external load to a position that produced an unexplained anterior sensation is the one order that cannot be undone",
-              "spectrum": "unassisted",
-              "stop": "Your back stays flat on the wall. A sharp pinch at the front of a hip ends the set — record it."
-            },
-            "dose": "3 × 90 s",
-            "exercise": "Tailor's pose, unloaded",
-            "note": "Bent leverage."
-          },
-          {
-            "detail": {
-              "adapted_from": "Elevated-hip pancake with a weight behind the neck",
-              "deferred_until": "",
-              "feel": "A stretch down the back of the thighs and inside of the legs, with the back working lightly to stay long.",
-              "movement": "Sit tall, then tip your whole torso forward from the hips — chest proud, spine long — a few centimetres, to the point just before the lower back rounds, and hold there. Sitting above your feet tips the pelvis forward for you: the block is doing what your hip muscles cannot yet.",
-              "note": "Sit on a block or bench, no added weight, and hinge with a flat back. The elevation is the whole point: sitting above foot level rotates the pelvis forward on its own, so the block is the assist device for the TILT specifically. Lowering the block over months is the progression — reaching further at a fixed height is not.",
-              "position": "Sit on a block or low bench with your legs straight and open to your recorded straddle width, kneecaps and toes pointing up.",
-              "progress": "The block gets lower over months. Reaching further at the same height is not progress here.",
-              "reverts_when": "never as written. The weight supplied depth through a spine that had not tilted, which is the opposite of what the elevation does. When the tilt is producible unaided, no assist is needed",
+              "feel": "Effort at the back of the front thigh during the press, and a deeper, easier stretch just after you let go.",
+              "movement": "Lean forward from the hips, back flat, until you feel the stretch at the back of the front thigh. Press the front heel down into the floor for about 5 seconds: the leg pushes and nothing moves. Then let the effort go completely, breathe out, and lean a little further forward for about 15 seconds, back still flat. That is one round.",
+              "note": "Method 1, post-isometric relaxation: contract the stretched muscle, then let go and sink, for more range where the front leg is short. The back stays flat because a rounded reach is the forward-fold rule's mechanism over the covered tears at L3/4 and L4/5.",
+              "position": "Kneel on a mat with one knee down and the other leg straight out in front, heel on the floor and toes pointing up. Put your hands on two blocks or two stacks of books, one each side of the front leg. Start with your hips stacked over the back knee and your back flat.",
+              "progress": "Your chest is closer to the front thigh, with a flat back, at the start of each session.",
+              "reverts_when": "",
               "spectrum": "assisted",
-              "stop": "The moment the lower back rounds you have left the exercise — come back up to where it stays flat."
+              "stop": "Your back rounds to reach further: come up until it is flat again. Keep the front knee straight but never forced. Tingling or a burning line down the leg ends the set; write it down."
             },
-            "dose": "3 × 90 s",
-            "exercise": "Elevated flat-back straddle hinge",
-            "note": "Tilt."
-          },
-          {
-            "detail": {
-              "adapted_from": "Triangle side split cued by tilting the hip down and arching the back",
-              "deferred_until": "",
-              "feel": "A stretch along the inside of the thighs, with the hips feeling clear, not pinched.",
-              "movement": "Turn both legs out from the hips — kneecaps rotating toward the ceiling — then slide the feet apart, sitting the hips back with the weight in the heels. Go to where it stops. The turn-out is what makes the room; never arch the back to find more. THE CUE IS THE POINT: arching opens the same angle a different way, and it opens it by bending your lower back backwards under load — which is the one thing your back cannot afford. Turn out instead, every time.",
-              "note": "Hips on a separate line to the feet. Turn the legs out from the hips to clear the joint; sit the hips back, weight in the heels, chest high. Train the triangle before any inline work.",
-              "position": "Standing, then sliding the feet wide apart with your hips kept BACK behind the line of the feet — hips and feet make a triangle seen from above, not one line. Hands on blocks or the floor in front of you, chest high, legs straight.",
-              "progress": "Lower hips at the same stance, without the pinch.",
-              "reverts_when": "never — the source calls the two routes equivalent, so this is the other of two equal options rather than a lesser version",
-              "spectrum": "assisted",
-              "stop": "A sharp pinch at the front of a hip with a hard, sudden stop ends today's depth work — record it."
-            },
-            "dose": "5 × 20 s",
-            "exercise": "Triangle side split, external-rotation cue",
-            "note": "Straight leverage."
+            "dose": "5 rounds of 5 s contract, 15 s relax per side",
+            "exercise": "Half split contract-relax",
+            "note": ""
           },
           {
             "detail": {
               "adapted_from": "",
               "deferred_until": "",
-              "feel": "Hard work along the inside of both thighs. It should feel like effort, not like a stretch.",
-              "movement": "Hold your own weight with the legs for a few seconds — the inner thighs actively grip the floor to stop you sliding wider. Come out, rest fully, repeat.",
-              "note": "At depth, holding your own weight, knees straight.",
-              "position": "In your side split at a depth you can hold, legs straight, hands off the floor and off your legs.",
-              "progress": "Holds at lower heights — the same floor-to-crotch number the assessment measures.",
+              "feel": "A stretch at the front of the back hip and the top of that thigh.",
+              "movement": "Tuck your tailbone under and squeeze the buttock of the back leg, so your belt line tips up at the front. Keep the tuck and keep your ribs down while you move your hips slowly forward until you feel the stretch at the front of the back hip. Hold still and breathe slowly.",
+              "note": "The deep hip flexors with the knee bent, so the front-of-thigh muscle is slack. The tuck does the stretching: it tips the pelvis back so the range comes from the hip, the opposite of the arched lower back that buys false range over L5/S1.",
+              "position": "Kneel on a mat or a cushion with one knee down and the other foot flat in front, the front knee over the ankle. Torso tall, hands on your hips.",
+              "progress": "You hold the tuck with the hips further forward.",
+              "reverts_when": "",
+              "spectrum": "assisted",
+              "stop": "Your lower back arches or your ribs push forward: come back until the tuck holds again. The stretch belongs in the hip, never the lower back."
+            },
+            "dose": "2 × 45 s per side",
+            "exercise": "Kneeling hip flexor stretch, pelvis tucked",
+            "note": ""
+          },
+          {
+            "detail": {
+              "adapted_from": "",
+              "deferred_until": "",
+              "feel": "Hard work at the front of the hip and the top of the thigh, and a stretch at the back of the lifted thigh near the top.",
+              "movement": "Tighten the front of the thigh so the knee is straight, kneecap and toes pointing straight up, not turned out. Lift the straight leg as high as it goes under its own power, hold the top for 2 seconds, then lower it over 3 seconds. Only your own hip muscles lift it; nothing helps.",
+              "note": "Method 4, active lifts: the muscles that SHORTEN pull the leg into the range, so it builds the range he can use. The hamstrings also relax while the muscles opposite them work, which opens the next item. On the right, active hip flexion turned out is the snapping trigger (finding #4, Key Rule 7), so the kneecap points straight up.",
+              "position": "Lie on your back on a mat, both legs straight, arms by your sides. The leg you are not lifting stays straight and pressed into the mat the whole set.",
+              "progress": "The top of the lift gets higher, the same angle the test reads with the leg lifted under its own power.",
               "reverts_when": "",
               "spectrum": "resisted",
-              "stop": "The moment a hand has to come down, the hold is over. If a hold feels as easy as resting, you are too high to be working."
+              "stop": "The other leg lifts or bends, the lifted knee bends, or your lower back comes off the mat: the rep is over. A click or a snap at the front of the right hip ends the set on that side."
             },
-            "dose": "3 × 15 s",
-            "exercise": "Isometric side split, hands off",
+            "dose": "3 × 8 per side",
+            "exercise": "Straight-leg raise lifts",
+            "note": ""
+          },
+          {
+            "detail": {
+              "adapted_from": "",
+              "deferred_until": "",
+              "feel": "Work at the front of the back hip and in the front of both thighs.",
+              "movement": "Tuck your tailbone under and squeeze the buttock of the back leg so the front of the back hip is long. Hold the hover still while you breathe. The back knee never touches down during the hold.",
+              "note": "His own specification (2026-08-24): the front knee over the ankle and the back knee HOVERING, never touching down, so that hip's flexors carry the back leg while the hip sits straight: strength at length, which is what keeps the range the stretches give.",
+              "position": "A split stance: the front foot flat with the front knee over the ankle, the back knee a hand's width above a cushion and the back heel lifted. Torso tall; one hand lightly on a wall if you need it for balance.",
+              "progress": "Longer clean holds; later, a slightly longer split stance.",
+              "reverts_when": "",
+              "spectrum": "resisted",
+              "stop": "The back knee touches down, your lower back arches or your ribs push forward: the hold is over."
+            },
+            "dose": "3 × 20 s per side",
+            "exercise": "Back-knee hover hold",
+            "note": ""
+          },
+          {
+            "detail": {
+              "adapted_from": "",
+              "deferred_until": "",
+              "feel": "A strong stretch at the back of the front thigh and the front of the back hip.",
+              "movement": "Slide your legs apart slowly until you reach a firm stretch, with your hands on the blocks taking the weight you need. Hold still at that depth and breathe. Do not push deeper during the hold.",
+              "note": "The skill itself, last in the stack, when the work before it has opened each part. The blocks take the weight a hypermobile hip should not hang on.",
+              "position": "Hands on two blocks or two stacks of books, one each side of your hips. The front leg straight with the heel on the floor and the toes up; the back leg straight behind you with the toes tucked under. Both hip points face straight ahead.",
+              "progress": "Lower blocks over the weeks, and a longer gap between your front heel and your back toes with the hips square, the same distance the test reads.",
+              "reverts_when": "",
+              "spectrum": "assisted",
+              "stop": "Your hips turn, your lower back arches or your back rounds: come up a little until all three are right. A sharp pinch at the front of either hip, or tingling down a leg, ends the set; write it down."
+            },
+            "dose": "3 × 30 s per side",
+            "exercise": "Front split on blocks, hips square",
             "note": ""
           }
         ],
-        "limiter": "Whole adductor group",
-        "outro": "Five is the ceiling and the release block does not count toward it. Under time pressure drop the straddle hinge — it is the least specific to what failed.",
-        "pattern": "C"
+        "limiter": "Both legs short",
+        "outro": "",
+        "pattern": "B"
       },
       "stack_refused": "",
       "stopped_at": "Regressed",
@@ -12305,7 +12654,8 @@
         "date": "2026-10-20",
         "pain": 0.0,
         "parsed_severity": 4.0,
-        "self_reported": 4.0
+        "self_reported": 4.0,
+        "tiredness": 0.0
       }
     ],
     "timeline_axis": {
@@ -12362,7 +12712,8 @@
         "date": "2026-10-20",
         "pain": 0.0,
         "parsed_severity": 4.0,
-        "self_reported": 4.0
+        "self_reported": 4.0,
+        "tiredness": 0.0
       }
     ],
     "timeline_axis": {

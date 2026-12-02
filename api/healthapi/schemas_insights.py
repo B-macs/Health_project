@@ -411,8 +411,14 @@ class FlexReport(BaseModel):
     retest_text: str
 
 
+class FlexGoal(BaseModel):
+    """A flexibility goal the screen offers (flexibility.GOAL_CLUSTERS)."""
+    key: str
+    label: str
+
+
 class FlexibilityOut(BaseModel):
-    #: empty, populated, or unreadable (with load_error).
+    #: empty, populated, or unreadable (with load_error), for the goal shown.
     state: str
     load_error: str | None = None
     count: int
@@ -420,10 +426,16 @@ class FlexibilityOut(BaseModel):
     capture: FlexCapture | None
     legs_loaded_yesterday: bool
     guide: dict[str, Any]
+    #: The goal this answer shows (a key of `goals`).
+    goal: str
+    #: The goals to choose between, in the screen's order; the first is the default.
+    goals: list[FlexGoal]
 
 
 class CaptureStartIn(BaseModel):
     cold: bool
+    #: The goal to test (a key of FlexibilityOut.goals); the first goal when absent.
+    cluster: str | None = None
 
 
 class CaptureStepIn(BaseModel):
@@ -444,6 +456,8 @@ class MissingEntry(BaseModel):
 
 class MissingIn(BaseModel):
     entries: list[MissingEntry]
+    #: The goal whose latest assessment the readings complete; the first when absent.
+    cluster: str | None = None
 
 
 class ClearedOut(BaseModel):

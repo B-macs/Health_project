@@ -35,7 +35,7 @@ router = APIRouter()
 
 #: Refusals of a request the engine cannot take (422); every other refusal is
 #: a state that refuses it (409).
-_INVALID = {"unknown_test", "unknown_side", "unknown_sync", "redirect_not_https",
+_INVALID = {"unknown_test", "unknown_side", "unknown_goal", "unknown_sync", "redirect_not_https",
             "nothing_entered"}
 
 
@@ -91,15 +91,17 @@ def _capture(run):
 
 
 @router.get("/api/insights/flexibility", response_model=FlexibilityOut)
-def get_flexibility(today: date = Depends(local_today),
+def get_flexibility(cluster: str | None = None, today: date = Depends(local_today),
                     repo: Repository = Depends(get_repository)) -> dict:
-    return fxs.screen(repo, today)
+    """The screen for one goal: `cluster` names it (a key of the answer's
+    `goals`); without it, the first goal."""
+    return _capture(lambda: fxs.screen(repo, today, cluster))
 
 
 @router.post("/api/insights/flexibility/capture", response_model=FlexCapture)
 def post_capture(body: CaptureStartIn, today: date = Depends(local_today),
                  repo: Repository = Depends(get_repository)) -> dict:
-    return fxs.start_capture(repo, today, body.cold)
+    return _capture(lambda: fxs.start_capture(repo, today, body.cold, body.cluster))
 
 
 @router.put("/api/insights/flexibility/capture", response_model=FlexCapture)
@@ -126,7 +128,8 @@ def post_capture_finish(today: date = Depends(local_today),
 def post_missing(body: MissingIn, today: date = Depends(local_today),
                  repo: Repository = Depends(get_repository)) -> dict:
     return _capture(lambda: fxs.add_missing(repo, today,
-                                            [e.model_dump() for e in body.entries]))
+                                            [e.model_dump() for e in body.entries],
+                                            body.cluster))
 
 
 # ── Engine Data, the queue, trends and sleep architecture ────────────────────

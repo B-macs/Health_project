@@ -17,7 +17,7 @@ import { InsightsHub } from './Insights'
 import { EngineBody } from './InsightsEngine'
 import { FlexibilityBody } from './InsightsFlexibility'
 import { ColdGate, EarlyAnswer, Step } from './InsightsFlexibilityCapture'
-import type { Guide } from './FlexibilityShared'
+import { flexibilityPath, goalOf, type Guide } from './FlexibilityShared'
 import { MetabolismBody } from './InsightsMetabolism'
 import { SleepArchBody } from './InsightsSleep'
 import { REFERENCE_MISSING, StrengthBody } from './InsightsStrength'
@@ -30,6 +30,7 @@ const F = fixture as unknown as {
   strength: Record<string, Schemas['StrengthOut']>
   metabolism: Record<string, Schemas['MetabolismOut']>
   flexibility_empty: Schemas['FlexibilityOut']
+  flexibility_empty_a: Schemas['FlexibilityOut']
   flexibility_capturing: Schemas['FlexibilityOut']
   flexibility_populated: Schemas['FlexibilityOut']
   capture: { states: Schemas['FlexCapture'][] }
@@ -265,8 +266,13 @@ describe('Flexibility', () => {
     expect(html).toContain(S.flex.notMeasured)
     expect(html).toContain(S.flex.start)
     expect(html).toContain(S.flex.producesTitle)
-    expect(html).toContain(S.flex.heldTitle(guide.held_back.length))
     expect(html).toContain(guide.cluster_label)
+    // The front split holds no test back, so no list; Cluster A holds one and lists it.
+    expect(guide.held_back).toHaveLength(0)
+    expect(html).not.toContain(S.flex.heldTitle(0))
+    const other = F.flexibility_empty_a.guide as unknown as Guide
+    expect(other.held_back.length).toBeGreaterThan(0)
+    expect(flex(F.flexibility_empty_a)).toContain(S.flex.heldTitle(other.held_back.length))
   })
 
   it('offers the assessment in progress back', () => {
@@ -310,6 +316,40 @@ describe('Flexibility', () => {
     const unreadable = { ...F.flexibility_empty, state: 'unreadable', load_error: 'made-up failure' }
     expect(flex(unreadable)).toContain(S.flex.unreadable('made-up failure'))
     expect(flex(F.flexibility_populated, down(F.flexibility_populated))).toContain(S.fresh.saved)
+  })
+
+  // 2026-12-02: the owner chooses the goal to see and test, from the engine's own list.
+  const choose = (data: Schemas['FlexibilityOut'], view = fresh(data)) =>
+    draw(<FlexibilityBody view={view} reduced onAnswer={none} onResume={none} onAssess={none} onPick={none} />)
+
+  it('lists the goals the engine sends and marks the one shown', () => {
+    const goals = F.flexibility_empty.goals
+    expect(goals.length).toBeGreaterThan(1)
+    const first = choose(F.flexibility_empty)
+    for (const g of goals) expect(text(first)).toContain(g.label)
+    expect(first).toContain(`aria-checked="true" class="segmented__item segmented__item--on">${goals[0]!.label.replaceAll("&", "&amp;")}<`)
+    const second = choose(F.flexibility_empty_a)
+    expect(F.flexibility_empty_a.goal).toBe(goals[1]!.key)
+    expect(second).toContain(`aria-checked="true" class="segmented__item segmented__item--on">${goals[1]!.label.replaceAll("&", "&amp;")}<`)
+    expect(text(second)).toContain((F.flexibility_empty_a.guide as unknown as Guide).cluster_label)
+  })
+
+  it('draws no choice where the page offers none, or the engine lists one goal', () => {
+    expect(flex(F.flexibility_empty)).not.toContain(S.flex.goalChoice)
+    const one = { ...F.flexibility_empty, goals: F.flexibility_empty.goals.slice(0, 1) }
+    expect(choose(one)).not.toContain(S.flex.goalChoice)
+  })
+
+  it('names the goal of a test in progress', () => {
+    const c = { ...F.flexibility_capturing, capture: F.capture.states[1]! }
+    const label = c.goals.find((g) => g.key === c.capture.cluster)!.label
+    expect(text(choose(c))).toContain(`${label} assessment in progress`)
+  })
+
+  it('keeps the first goal at the plain address and asks for any other by name', () => {
+    expect(goalOf(F.flexibility_empty)).toBeNull()
+    expect(flexibilityPath(goalOf(F.flexibility_empty))).toBe('/api/insights/flexibility')
+    expect(flexibilityPath(goalOf(F.flexibility_empty_a))).toBe(`/api/insights/flexibility?cluster=${F.flexibility_empty_a.goal}`)
   })
 })
 

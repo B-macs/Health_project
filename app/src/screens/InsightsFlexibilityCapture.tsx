@@ -19,7 +19,8 @@ import { Freshness } from '../ui/Freshness'
 import { InsightsHead } from '../ui/InsightsHead'
 import { Marked, plain } from '../ui/Marked'
 import {
-  FLEXIBILITY, failure, freshCapture, numberOf, position, type FlexibilityAnswer, type Guide,
+  FLEXIBILITY, choice, failure, flexibilityPath, freshCapture, goalOf, numberOf, position,
+  type FlexibilityAnswer, type Guide,
 } from './FlexibilityShared'
 
 type Schemas = components['schemas']
@@ -217,7 +218,10 @@ export function Step({ c, at, busy, onSave, onMove }: {
 
 export function FlexibilityCapture() {
   const { store, ctx, go } = useApp()
-  const view = useCached<FlexibilityAnswer>(store, FLEXIBILITY, null, ctx)
+  // The goal chosen on the Flexibility page: its guide before the first test, and the goal
+  // the new assessment is for.
+  const path = flexibilityPath(choice.goal)
+  const view = useCached<FlexibilityAnswer>(store, path, null, ctx)
   const [live, setLive] = useState<Capture | null>(null)
   const [step, setStepState] = useState(position.step)
   const [keepGoing, setKeepGoingState] = useState(position.keepGoing)
@@ -254,18 +258,21 @@ export function FlexibilityCapture() {
    *  too (its "in progress" line), so going back never shows it missing. */
   async function hold(c: Capture) {
     setLive(c)
-    const saved = await store.cache.get(cacheKey(FLEXIBILITY, null))
+    const saved = await store.cache.get(cacheKey(path, null))
     if (saved) await store.cache.put({ ...saved, body: { ...(saved.body as FlexibilityAnswer), capture: c } })
   }
 
   async function finish() {
-    await keepAnswer(store, FLEXIBILITY, null, await send<FlexibilityAnswer>(`${CAPTURE}/finish`, 'POST'))
+    // The engine answers the screen of the goal just measured: the page goes back to it.
+    const done = await send<FlexibilityAnswer>(`${CAPTURE}/finish`, 'POST')
+    choice.goal = goalOf(done)
+    await keepAnswer(store, flexibilityPath(choice.goal), null, done)
     freshCapture()
     go(BACK)
   }
 
   const begin = (cold: boolean) => act(async () => {
-    await hold(await send<Capture>(CAPTURE, 'POST', { cold }))
+    await hold(await send<Capture>(CAPTURE, 'POST', { cold, cluster: d?.goal }))
     setStep(0)
   })
 
