@@ -194,7 +194,7 @@ export function VoiceResultsScreen() {
         <span />
       </header>
       <Freshness view={view} />
-      {view.data && <VoiceResultsBody data={view.data} onRecord={() => go('/training/voice')} />}
+      {view.data && <VoiceResultsBody data={view.data} onRecord={() => go('/training/voice/check')} />}
     </div>
   )
 }

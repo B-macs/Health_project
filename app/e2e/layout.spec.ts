@@ -5,7 +5,7 @@
 import type { Page } from '@playwright/test'
 import { expect, onboard, ORIGIN, test } from './helpers'
 
-const SCREENS = ['/readiness', '/sleep', '/strain', '/training', '/training/day', '/training/daily', '/insights', '/insights/strength',
+const SCREENS = ['/readiness', '/sleep', '/strain', '/training', '/training/day', '/training/daily', '/training/voice', '/insights', '/insights/strength',
   '/insights/metabolism', '/insights/engine', '/insights/trends', '/insights/sleep', '/insights/warnings']
 
 /** The elements wider than the card they sit in (or than the screen), named by class. */

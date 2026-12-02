@@ -9,6 +9,7 @@ import egym from './egym_fixture.json' with { type: 'json' }
 import session from './session_fixture.json' with { type: 'json' }
 import voice from './voice_fixture.json' with { type: 'json' }
 import voiceResults from './voice_results_fixture.json' with { type: 'json' }
+import voiceTrainingFixture from './voice_training_fixture.json' with { type: 'json' }
 
 type Schemas = components['schemas']
 
@@ -333,12 +334,14 @@ export interface VoiceRun {
   rejectedOnce: boolean
   /** The answers to "Did your throat stay easy?", by check (2026-12-01). */
   throat: Record<string, Schemas['VoiceAnswerIn']['throat']>
+  /** The voice training (2026-12-02): the stage the run has moved to, and the entries taken. */
+  training: { stage: string | null; ids: string[] }
 }
 
 export const newRun = (): WeekRun => ({
   applied: [], swaps: [], carry: false, shift: false, redo: false, flare: false, reasons: {}, yoga: {},
   outdoor: {}, flexStep: null, flexFinished: false, syncedAt: null, eveningSwaps: [],
-  voice: { session: null, stored: {}, answered: {}, rejectedOnce: false, throat: {} },
+  voice: { session: null, stored: {}, answered: {}, rejectedOnce: false, throat: {}, training: { stage: null, ids: [] } },
 })
 
 // ── The voice check (2026-11-30) ─────────────────────────────────────────────
@@ -407,6 +410,43 @@ const base_kinds = () => (voice as Schemas['VoiceCheckOut']).takes.length
 export function voiceResultsFor(day: string, scenario: ReadonlySet<string>): Schemas['VoiceResultsOut'] {
   if (scenario.has('voice_none')) return { date: day, card: null, languages: [] }
   return { ...(voiceResults as Schemas['VoiceResultsOut']), date: day }
+}
+
+// ── The voice training (2026-12-02) ─────────────────────────────────────────
+
+interface TrainingFixture {
+  cards: Schemas['VoiceTrainingCard'][]
+  library: Schemas['VoiceLibraryGroup'][]
+  stages: Record<string, Omit<Schemas['VoiceTrainingOut'], 'cards' | 'library'>>
+}
+const TRAINING = voiceTrainingFixture as unknown as TrainingFixture
+
+/** The voice training: the engine's own answer at a stage of the plan (dev/
+ *  voice_training_fixture.json, scripts/make_voice_fixture.py) for today. The stage is the
+ *  one this run moved to, else `voice_training_<stage>` in the scenario, else the range. */
+export function voiceTrainingFor(local: string, run: WeekRun, scenario: ReadonlySet<string>): Schemas['VoiceTrainingOut'] {
+  const named = [...scenario].find((s) => s.startsWith('voice_training_'))?.slice('voice_training_'.length)
+  const stage = run.voice.training.stage ?? (named && TRAINING.stages[named] ? named : 'range')
+  const base = TRAINING.stages[stage]
+  return { ...base, date: local, cards: TRAINING.cards, library: base.started_on ? TRAINING.library : [] }
+}
+
+/** A voice training entry in, as the engine answers it: each id stored once. The run moves on
+ *  as the engine's answer would: the VHI-10 before day 1 to the readiness question, "worse" to
+ *  the answer kept for today, "No" to day 1. */
+export function voiceTrainingWrite(path: string, body: { id: string; when?: string; answer?: string; answers?: number[] },
+  run: WeekRun): Record<string, unknown> {
+  const already = run.voice.training.ids.includes(body.id)
+  if (!already) run.voice.training.ids.push(body.id)
+  if (path.endsWith('/vhi10')) {
+    if (!already && body.when === 'before') run.voice.training.stage = 'readiness'
+    return { id: body.id, when: body.when, total: (body.answers ?? []).reduce((a, b) => a + b, 0), stored: true, already_stored: already }
+  }
+  if (path.endsWith('/readiness')) {
+    if (!already) run.voice.training.stage = body.answer === 'worse' ? 'readiness_worse' : 'day1'
+    return { id: body.id, answer: body.answer, stored: true, already_stored: already }
+  }
+  return { id: body.id, stored: true, already_stored: already }
 }
 
 const BANNER: Schemas['WeekBanner'] = {

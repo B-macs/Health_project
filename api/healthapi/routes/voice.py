@@ -10,6 +10,13 @@ your throat stay easy?"), one per check. GET /api/voice/results answers the
 voice card on Home and the Voice page from the stored takes, for the day Home
 shows (`date` and `picked_on`, as GET /api/today takes them).
 
+The voice training (2026-12-02, services/voice_training.py): GET /api/voice/training
+says where the owner stands in the voice app's 10-day plan, with every card's words;
+POST /api/voice/training/cards stores a card done or skipped, /readiness the answer
+to "Is your voice worse today?" before day 1, and /vhi10 a VHI-10. Each entry's id is
+the phone's, so an entry sent twice is stored once; a card keeps the phone's day it
+was done on (the outbox sends that day as X-Local-Date).
+
 The caller's day comes from X-Local-Date (rebuild rule 3): a take belongs to
 the phone's day, never the server's. The take's id is the phone's: the same
 take sent twice is stored once (rebuild rule 4).
@@ -26,11 +33,13 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 
 from services import home, voice_results
 from services import voice_session as vs
+from services import voice_training as vt
 from services.repository import Repository
 
 from ..deps import get_repository, local_today
-from ..schemas_voice import (VoiceAnswerIn, VoiceAnswerOut, VoiceCheckOut, VoiceResultsOut, VoiceTakeIn,
-                             VoiceTakeOut)
+from ..schemas_voice import (VoiceAnswerIn, VoiceAnswerOut, VoiceCardIn, VoiceCardOut, VoiceCheckOut,
+                             VoiceReadinessIn, VoiceReadinessOut, VoiceResultsOut, VoiceTakeIn, VoiceTakeOut,
+                             VoiceTrainingOut, VoiceVhi10In, VoiceVhi10Out)
 
 router = APIRouter()
 
@@ -84,4 +93,57 @@ def get_voice_results(
     repo: Repository = Depends(get_repository),
 ) -> dict:
     shown, _before, _after = home.day_bounds(home.opening_day(day, picked_on, today), today)
-    return voice_results.results(repo, shown)
+    return {**voice_results.results(repo, shown), "vhi10": vt.vhi10_totals(repo)}
+
+
+# ── The voice training (2026-12-02) ─────────────────────────────────────────────────────
+
+@router.get("/api/voice/training", response_model=VoiceTrainingOut)
+def get_voice_training(
+    today: date = Depends(local_today),
+    repo: Repository = Depends(get_repository),
+) -> dict:
+    return vt.state(repo, today)
+
+
+def _refused(exc: vt.TrainingRefused) -> HTTPException:
+    return HTTPException(status_code=422, detail=f"invalid_training: {exc.code}")
+
+
+@router.post("/api/voice/training/cards", response_model=VoiceCardOut)
+def post_voice_training_card(
+    body: VoiceCardIn,
+    today: date = Depends(local_today),
+    repo: Repository = Depends(get_repository),
+) -> dict:
+    try:
+        return vt.save_card(repo, today=today, now=datetime.now(timezone.utc), entry_id=body.id,
+                            plan_day=body.plan_day, card_id=body.card_id, outcome=body.outcome, at=body.at)
+    except vt.TrainingRefused as exc:
+        raise _refused(exc) from None
+
+
+@router.post("/api/voice/training/readiness", response_model=VoiceReadinessOut)
+def post_voice_training_readiness(
+    body: VoiceReadinessIn,
+    today: date = Depends(local_today),
+    repo: Repository = Depends(get_repository),
+) -> dict:
+    try:
+        return vt.answer_readiness(repo, today=today, now=datetime.now(timezone.utc), entry_id=body.id,
+                                   answer=body.answer, at=body.at)
+    except vt.TrainingRefused as exc:
+        raise _refused(exc) from None
+
+
+@router.post("/api/voice/training/vhi10", response_model=VoiceVhi10Out)
+def post_voice_training_vhi10(
+    body: VoiceVhi10In,
+    today: date = Depends(local_today),
+    repo: Repository = Depends(get_repository),
+) -> dict:
+    try:
+        return vt.save_vhi10(repo, today=today, now=datetime.now(timezone.utc), entry_id=body.id,
+                             when=body.when, answers=list(body.answers), at=body.at)
+    except vt.TrainingRefused as exc:
+        raise _refused(exc) from None

@@ -1272,15 +1272,82 @@ export const S = {
   // The voice check (2026-11-30): its tile on Training and its page. Each recording's own
   // words (its title, the body position, the task, the reading text) and the reasons for a
   // recording to be done again come from the engine; the words here are the page's own.
+  // The voice training (2026-12-02; the owner, of the voice app's Training tab: "it is actual
+  // training, currently we only have the recording part added"). Where he stands, the cards'
+  // words and the VHI-10's questions are the engine's (services/voice_training.py); these are
+  // the page's own words.
+  voiceTraining: {
+    title: 'Voice training',
+    back: 'Training',
+    tileRange: (days: number, needed: number) => `Your own range first: ${days} of ${needed} check days`,
+    tileVhi: 'Before day 1: the VHI-10',
+    tileReady: 'Ready for day 1?',
+    tileDay: (n: number, of: number, minutes: number) => `Day ${n} of ${of} · about ${minutes} min`,
+    tileDoneToday: (n: number) => `Day ${n} done · the next day opens tomorrow`,
+    tileAfter: 'Day 10 done · the VHI-10',
+    tileComplete: 'Your ten days are done',
+    rangeTitle: 'Your own range first',
+    rangeLine: (language: string, days: number, needed: number) => `${language}: ${Math.min(days, needed)} of ${needed} check days`,
+    rangeNote: 'Day 1 opens when both are set, so your range shows your voice before training. The cards open with day 1, for the same reason.',
+    toCheck: 'Voice check',
+    vhiBeforeTitle: 'Before day 1: the VHI-10',
+    vhiAfterTitle: 'After day 10: the VHI-10',
+    vhiLine: 'Ten questions, about 2 minutes. Once before day 1 and once after day 10, so the two totals compare.',
+    vhiOpen: 'Fill in the VHI-10',
+    readyTitle: 'Ready for day 1?',
+    readyQuestion: 'Is your voice worse today?',
+    readyWorse: 'Yes, worse',
+    readyGo: 'No, start day 1',
+    readyTomorrow: 'Then day 1 waits. You are asked again tomorrow.',
+    readySending: 'Sending your answer…',
+    dayTitle: (n: number, of: number) => `Day ${n} of ${of}`,
+    dayLine: (minutes: number, language: string) => `About ${minutes} min · today's check reads ${language}`,
+    check: 'Voice check',
+    checkLine: 'First, before the cards',
+    minutes: (seconds: number) => seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`,
+    start: 'Start',
+    states: { done: 'Done', skipped: 'Skipped', next: 'Next', upcoming: '' } as Record<string, string>,
+    allSent: (n: number) => `Day ${n} done. It counts once the phone has sent it.`,
+    doneTodayTitle: (n: number) => `Day ${n} done`,
+    doneTodayLine: 'The next day opens tomorrow.',
+    afterTitle: 'Day 10 done',
+    completeTitle: 'Your ten days are done',
+    completeLine: 'Next: your measures are read, then the next ten days are written.',
+    vhiTotals: 'VHI-10',
+    vhiTotal: (when: string, total: number) => `${when === 'before' ? 'Before day 1' : 'After day 10'}: ${total} of 40`,
+    library: 'Library',
+    libraryCount: (n: number) => `${n} cards`,
+    libraryNote: 'Practise any card here. Nothing is recorded, and today’s plan does not change.',
+    needsEngine: 'Voice training loads from the engine. Open it again when the phone is online.',
+    // A card.
+    cardOf: (n: number, of: number) => `Card ${n} of ${of}`,
+    practice: 'Practice',
+    needs: (device: string) => `Needs the ${device}`,
+    readThis: 'Read this',
+    readHint: 'One sentence per easy breath out; pause at each full stop.',
+    timerReady: 'Ready',
+    timerRunning: 'Time left',
+    timerDone: 'Time',
+    startTimer: (seconds: number) => `Start ${seconds < 60 ? `${seconds} s` : `${Math.round(seconds / 60)} min`}`,
+    pause: 'Pause',
+    resume: 'Resume',
+    again: 'Again',
+    done: 'Done',
+    doneNext: 'Done · next card',
+    skip: 'Skip this card',
+    finish: 'Done',
+    unknownCard: 'This card is not in the voice training any more.',
+    // The VHI-10.
+    vhiTitle: 'VHI-10',
+    vhiIntro: 'How often is each true for you? Answer all ten.',
+    vhiSave: 'Save the VHI-10',
+    vhiSaved: (total: number) => `Saved: ${total} of 40.`,
+  },
   voice: {
     title: 'Voice check',
-    back: 'Training',
-    // The tile before the engine's plan is on the phone, and with it. How many recordings a
-    // check has and about how long it takes are the engine's (its takes and `about_minutes`).
+    back: 'Voice training',
+    // The voice training's tile before the engine's answer is on the phone.
     tileOpen: 'Short recordings of your voice',
-    tileOpenWith: (count: number, minutes: number) => `${count} short recordings, about ${minutes} minutes`,
-    tileDone: 'Done today',
-    tileStarted: (done: number, of: number) => `${done} of ${of} recorded today`,
     // The days with a complete check: five of them set the owner's own normal range, against
     // which a later change is judged (the engine's count, services/voice_session.py).
     // Each language of the check has its own count (the engine names today's language).

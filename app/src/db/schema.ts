@@ -116,4 +116,13 @@ export const KEYS = {
   /** The day a plan session was saved on this phone (WP-32): Training shows that day as
    *  trained before the engine's answer says so, and never offers Start again. */
   trainedOn: 'trained_on',
+  /** The voice training's cards done or skipped on this phone that the engine has not
+   *  confirmed yet (lib/voiceTraining.ts, 2026-12-02): the day's list shows them at once. */
+  voiceTrainingPending: 'voice_training_pending',
+  /** The day this phone recorded every take of a voice check, sent or still waiting: the
+   *  voice training's list counts the check before the engine's answer says so. */
+  voiceCheckRecorded: 'voice_check_recorded',
+  /** The voice training's writes in the outbox (their outbox ids): the page reads the engine
+   *  again once each has its answer, since a write alone does not make a screen read again. */
+  voiceTrainingWaiting: 'voice_training_waiting',
 } as const

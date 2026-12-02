@@ -39,6 +39,10 @@
 //   POST /api/voice/answers keeps the answer at the end of a check, one per check (2026-12-01);
 //   GET /api/voice/results answers the engine's own results over made-up checks (`e2e_week` with
 //   voice_none: no check at all).
+// - the voice training (2026-12-02): GET /api/voice/training answers the engine's own answer at
+//   a stage of the plan (dev/voice_training_fixture.json; `e2e_week` with voice_training_day,
+//   voice_training_readiness, ...; the range otherwise); its three POSTs store each id once
+//   and move the run on as the engine would.
 // - Insights (Phase 8): the engine's own answers over made-up data (dev/insights_fixture.json,
 //   made by scripts/make_insights_fixture.py): Strength for each series (`e2e_week` with
 //   no_reference: the engine's refusal before the reference is stored), Metabolism for each
@@ -291,6 +295,7 @@ function handler(req: IncomingMessage, res: ServerResponse, next: () => void): v
     }
     if (url.pathname === '/api/training/egym') return send(200, fx.egymPlan(local))
     if (url.pathname === '/api/voice/check') return send(200, fx.voiceCheck(local, runOf(req)))
+    if (url.pathname === '/api/voice/training') return send(200, fx.voiceTrainingFor(local, runOf(req), scenarioOf(req)))
     if (url.pathname === '/api/voice/results') return send(200, fx.voiceResultsFor(asked ?? local, scenarioOf(req)))
     if (url.pathname === '/api/training/yoga') return send(200, fx.yogaCatalogue())
     if (url.pathname === '/api/training/outdoor') {
@@ -413,6 +418,9 @@ function handler(req: IncomingMessage, res: ServerResponse, next: () => void): v
       }
       if (url.pathname === '/api/voice/takes' && req.method === 'POST') {
         return send(200, fx.voiceTake(body as Parameters<typeof fx.voiceTake>[0], runOf(req), scenarioOf(req)))
+      }
+      if (url.pathname.startsWith('/api/voice/training/') && req.method === 'POST') {
+        return send(200, fx.voiceTrainingWrite(url.pathname, body as Parameters<typeof fx.voiceTrainingWrite>[1], runOf(req)))
       }
       if (url.pathname === '/api/voice/answers' && req.method === 'POST') {
         const answer = fx.voiceAnswer(body as Parameters<typeof fx.voiceAnswer>[0], runOf(req))

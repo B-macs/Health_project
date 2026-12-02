@@ -9,7 +9,7 @@ import { HealthDB } from '../db/schema'
 import { AppStateProvider, type AppState } from '../lib/appState'
 import type { Local, TakeSent, VoiceCheck, VoiceVerdict } from '../lib/voice'
 import { S } from '../strings'
-import { VoiceCheckBody, VoiceTile, meterFill, phaseKind, stepFor, tileLine, type Phase, type VoiceBodyProps } from './Voice'
+import { VoiceCheckBody, meterFill, phaseKind, stepFor, type Phase, type VoiceBodyProps } from './Voice'
 
 const LOCAL = '2026-12-01'
 
@@ -324,28 +324,5 @@ describe('the question at the end of a check', () => {
   it('is not on the page while recordings are still to do, nor when the engine does not ask it', () => {
     expect(body({ throat: { chosen: null, line: null } })).not.toMatch(/data-testid="voice-throat"/)
     expect(body({ local: all(), throat: null })).not.toMatch(/data-testid="voice-throat"/)
-  })
-})
-
-describe('the voice tile', () => {
-  it('says what the check is, how far today’s is, or that it is done', () => {
-    const run = fx.newRun()
-    expect(tileLine(undefined)).toBe(S.voice.tileOpen)
-    expect(tileLine(fx.voiceCheck(LOCAL, run))).toBe(S.voice.tileOpenWith(4, 3))
-    expect(S.voice.tileOpenWith(6, 5)).toBe('6 short recordings, about 5 minutes')
-    // An answer kept from before the engine sent the length: the line without numbers.
-    expect(tileLine({ ...fx.voiceCheck(LOCAL, run), about_minutes: undefined as unknown as number })).toBe(S.voice.tileOpen)
-    fx.voiceTake({ session_id: 'check-00000001', take_id: 'take-00000001', kind: 'room', audio_wav_base64: 'AAAA' }, run, new Set())
-    expect(tileLine(fx.voiceCheck(LOCAL, run))).toBe(S.voice.tileStarted(1, KINDS.length))
-    for (const kind of KINDS.slice(1)) {
-      fx.voiceTake({ session_id: 'check-00000001', take_id: `take-0000-${kind}`, kind, audio_wav_base64: 'AAAA' }, run, new Set())
-    }
-    expect(tileLine(fx.voiceCheck(LOCAL, run) as VoiceCheck)).toBe(S.voice.tileDone)
-  })
-
-  it('is a wide tile with its own name', () => {
-    const html = draw(<VoiceTile />)
-    expect(html).toMatch(/class="card tile tile--button tile--wide" data-testid="tile-voice"/)
-    expect(text(html)).toContain(S.voice.title)
   })
 })

@@ -14,6 +14,11 @@ The mock's voice results (the card on Today and the Voice page, 2026-12-01)
 are the engine's own answer (services/voice_results.results) over MADE-UP
 checks: eight check days in two languages, with numbers invented here. No
 value of the owner's own voice is written into this repo (it is public).
+
+The mock's voice training (2026-12-02) is the engine's own answer
+(services/voice_training.view) at each stage of the plan, over made-up check
+days and a made-up record: the cards and the library once, then one answer per
+stage without them (the mock puts them back).
 """
 from __future__ import annotations
 
@@ -29,6 +34,7 @@ for extra in (ROOT, ROOT / "api"):
 
 OUT = ROOT / "app" / "dev" / "voice_fixture.json"
 RESULTS_OUT = ROOT / "app" / "dev" / "voice_results_fixture.json"
+TRAINING_OUT = ROOT / "app" / "dev" / "voice_training_fixture.json"
 DAY = date(2026, 10, 20)
 
 
@@ -125,8 +131,71 @@ def render_results() -> str:
     return json.dumps(answer.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n"
 
 
+def _check_rows(day: date, language: str) -> list[dict]:
+    """A complete made-up check on `day`: which takes it holds, as the engine stores them."""
+    from services.voice import check_content as content
+
+    session = f"check-{language}-{day.isoformat()}"
+    return [{"take_id": f"{session}-{kind}", "session_id": session, "captured_on": day.isoformat(), "kind": kind,
+             "language": content.take_for(kind)["language"], "status": "usable", "record": {},
+             "stored_at": f"{day.isoformat()}T08:{minute:02d}:00+00:00"}
+            for minute, kind in enumerate(content.kinds_for(language))]
+
+
+def render_training() -> str:
+    """The voice training at each stage on DAY, over made-up check days and records."""
+    from datetime import timedelta
+
+    from healthapi.schemas_voice import VoiceTrainingOut
+    from services import voice_training as vt
+    from services.voice import training_content as tc
+
+    first = DAY - timedelta(days=14)
+    days = [(first + timedelta(days=n), "en" if n % 2 == 0 else "fr") for n in range(10)]
+    ranges = [r for day, language in days for r in _check_rows(day, language)]
+    some = [r for day, language in days[:5] for r in _check_rows(day, language)]
+
+    def entry(kind: str, n: int, day: date, **fields) -> dict:
+        return {"id": f"{kind}-{n:04d}", "date": day.isoformat(),
+                "stored_at": f"{day.isoformat()}T09:{n % 60:02d}:00+00:00", **fields}
+
+    before = entry("vhi", 0, DAY - timedelta(days=3), when="before", answers=[1] * 10, total=10)
+    ready = {**vt.empty_record(), "vhi10": [before]}
+    worse = {**ready, "readiness": [entry("ready", 1, DAY, answer="worse")]}
+    start = DAY - timedelta(days=2)
+    started = {**ready, "readiness": [entry("ready", 2, start, answer="not_worse")]}
+    on_day1 = {**ready, "readiness": [entry("ready", 3, DAY, answer="not_worse")]}
+    # Days 1 and 2 done on the two days before DAY; day 3 is today.
+    two_days = ranges + _check_rows(start, "en") + _check_rows(start + timedelta(days=1), "fr")
+    cards = [entry("card", n, start + timedelta(days=d), plan_day=d + 1, card=c, outcome="done")
+             for d in range(2) for n, c in enumerate(tc.day_cards(d + 1), start=10 * d)]
+    day3 = {**started, "cards": cards}
+    today_check = two_days + _check_rows(DAY, "en")
+    day3_done = {**started, "cards": cards + [entry("card", 40 + n, DAY, plan_day=3, card=c, outcome="done")
+                                             for n, c in enumerate(tc.day_cards(3))]}
+    stages = {
+        "range": vt.view(vt.empty_record(), some, DAY),
+        "vhi10_before": vt.view(vt.empty_record(), ranges, DAY),
+        "readiness": vt.view(ready, ranges, DAY),
+        "readiness_worse": vt.view(worse, ranges, DAY),
+        "day1": vt.view(on_day1, ranges, DAY),
+        "day_check": vt.view(day3, two_days, DAY),
+        "day": vt.view(day3, today_check, DAY),
+        "done_today": vt.view(day3_done, today_check, DAY),
+    }
+    out = {"cards": None, "library": None, "stages": {}}
+    for name, answer in stages.items():
+        answer = VoiceTrainingOut.model_validate(answer).model_dump(mode="json")
+        out["cards"] = answer.pop("cards")
+        library = answer.pop("library")
+        if library:
+            out["library"] = library
+        out["stages"][name] = answer
+    return json.dumps(out, indent=1, ensure_ascii=False) + "\n"
+
+
 def main(argv: list[str]) -> int:
-    outputs = ((OUT, render()), (RESULTS_OUT, render_results()))
+    outputs = ((OUT, render()), (RESULTS_OUT, render_results()), (TRAINING_OUT, render_training()))
     if "--check" in argv:
         stale = [path for path, text in outputs
                  if (path.read_text(encoding="utf-8") if path.exists() else "") != text]

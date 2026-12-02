@@ -25,7 +25,8 @@
 //   day"): the days the engine allows (swap_targets), and the answer through the outbox.
 // - The voice check (2026-11-30: "within training it would be another tile to be performed
 //   similarly like Tendon training"): a third tile, on its own row under the two, so no
-//   tile's words are cut on the iPhone's width. It opens /training/voice (screens/Voice.tsx).
+//   tile's words are cut on the iPhone's width. It opens /training/voice: since 2026-12-02 the
+//   voice training (screens/VoiceTraining.tsx), whose days start with the check.
 import { useLiveQuery } from 'dexie-react-hooks'
 import { useState } from 'react'
 import type { components } from '../generated/api'
@@ -42,7 +43,7 @@ import { Sheet } from '../ui/Sheet'
 import { Timeline } from '../ui/timeline'
 import { Head } from './Extras'
 import { longDate, trainedToday } from './TrainingTab'
-import { VoiceTile } from './Voice'
+import { VoiceTile } from './VoiceTraining'
 import { waiting } from './Week'
 
 type Schemas = components['schemas']

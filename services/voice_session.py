@@ -196,6 +196,21 @@ def complete_days(rows: list[dict], language: str) -> int:
                 if _check_language({take["kind"] for take in takes}) == language})
 
 
+def check_days(rows: list[dict]) -> set[str]:
+    """The days with a check that holds every take its language asks for now (a French check's
+    pronunciation and melody takes included): the days a voice training day can count on
+    (services/voice_training.py). The check comes first on a training day so the practice
+    never warms up the voice it measures, and on French days the plan practises the very
+    sounds those takes measure. The first content's German check is not one."""
+    days = set()
+    for (day, _), takes in _checks(rows).items():
+        kinds = {take["kind"] for take in takes}
+        language = _check_language(kinds)
+        if language in content.CHECK_LANGUAGES and kinds >= set(content.kinds_for(language)):
+            days.add(day)
+    return days
+
+
 def day_language(rows: list[dict], today: date) -> str:
     """The language today's check reads.
 

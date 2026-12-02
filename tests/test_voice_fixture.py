@@ -64,3 +64,19 @@ def test_the_results_fixture_is_what_the_engine_answers_over_made_up_checks():
     assert any(f["against_range"] for f in fixture["card"]["figures"])
     assert french["baseline"]["days"] < 5 and french["series"][0]["band"] is None
     assert {s["group"] for s in french["series"]} >= {"pronunciation", "melody"}
+
+
+def test_the_training_fixture_is_what_the_engine_answers_at_each_stage():
+    """The voice training in the phone's browser tests walks the engine's own answers
+    (2026-12-02), at each stage of the plan, over check days and records invented in the
+    script."""
+    script = _script()
+    assert script.TRAINING_OUT.read_text(encoding="utf-8") == script.render_training(), (
+        "app/dev/voice_training_fixture.json is stale: run python scripts/make_voice_fixture.py")
+    fixture = json.loads(script.TRAINING_OUT.read_text(encoding="utf-8"))
+    assert len(fixture["cards"]) == 43 and fixture["library"]
+    stages = {name: answer["stage"] for name, answer in fixture["stages"].items()}
+    assert set(stages.values()) == {"range", "vhi10_before", "readiness", "day", "done_today"}
+    day = fixture["stages"]["day"]["day"]
+    assert [i["state"] for i in day["items"]][:2] == ["done", "next"], "the check done, the first card next"
+    assert fixture["stages"]["day_check"]["day"]["items"][0]["state"] == "next"

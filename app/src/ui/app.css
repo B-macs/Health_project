@@ -1506,6 +1506,8 @@ button.card {
   color: var(--f1);
   font-size: var(--fs-small);
   font-weight: var(--w-label);
+  /* A two-word back link ("Voice training") stays on one line; the bar's middle is empty. */
+  white-space: nowrap;
 }
 
 .detail .topbar {
@@ -2434,6 +2436,62 @@ button.card {
   margin: 0;
   padding-left: var(--sp-m);
   font-size: var(--fs-small);
+}
+
+/* The voice training (2026-12-02): a day's list, the check first and then the cards. */
+.voice__plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-s);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voice__plan li {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--sp-s);
+}
+
+.voice__plan li[data-state='upcoming'] {
+  color: var(--muted);
+}
+
+.voice__plan-name {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+/* A card's four steps, read before and during its countdown. */
+.voice__steps {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-s);
+  margin: 0;
+  padding-left: calc(var(--sp-m) + var(--sp-m));
+  font-size: var(--fs-body);
+  line-height: 1.45;
+}
+
+/* The VHI-10: ten questions, five answers each, wrapping on the phone's width. */
+.voice__questions {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.voice__choices {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-xs);
+}
+
+.voice__choices .btn {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 /* The sound level while a recording runs: a picture of the sound, not a judgement. */
