@@ -45,6 +45,9 @@ test.beforeEach(async ({ page, context }) => {
       currentTime = 0
       destination = {}
       onstatechange: (() => void) | null = null
+      constructor() {
+        ;(window as unknown as Record<string, unknown>).__audio = this
+      }
       resume() {
         record.starts += 1
         this.state = 'running'
@@ -100,12 +103,15 @@ test('a whole session starts the sound once, at the first tap: no slow start, co
   expect(await sound(page)).toMatchObject({ starts: 1, stops: 1 })
 })
 
-test('the check can see the fault: on the Held way the same holds start the sound from their countdowns', async ({ page }) => {
-  await page.evaluate(() => window.__health!.setSetting('sound_way', 'held'))
-  await threeHolds(page)
-  const held = await sound(page)
-  expect(held.starts).toBeGreaterThan(1)                    // the starts that stopped his music
-  expect(held.stops).toBeGreaterThan(0)
+test('the check can see the fault: a sound the phone stopped, with no tap after, is started by the countdown', async ({ page }) => {
+  await page.getByRole('button', { name: S.session.startHold }).click()
+  await run(page, 1000)
+  // The phone takes the sound away in the middle of the slow start, and no tap follows.
+  await page.evaluate(() => { (window as unknown as { __audio: { state: string } }).__audio.state = 'interrupted' })
+  await run(page, 40_000)
+  const after = await sound(page)
+  expect(after.starts).toBe(2)                   // the kind of start that stopped his music
+  test.info().annotations.push({ type: 'countdown_starts_seen', description: String(after.starts - 1) })
 })
 
 test('the app in the background lets the sound go; back in front, the next tap starts it, not a countdown', async ({ page }) => {

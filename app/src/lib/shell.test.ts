@@ -52,16 +52,15 @@ describe('the settings', () => {
     await setSetting(store, KEYS.accessKey, 'k1')
     await setSetting(store, KEYS.theme, 'dark')
     await setSetting(store, KEYS.engineDown, true)
-    expect(await readSettings(store)).toEqual({ key: 'k1', theme: 'dark', engineDown: true, installSkipped: false, alerts: false, bells: true, soundWay: 'session' })
+    expect(await readSettings(store)).toEqual({ key: 'k1', theme: 'dark', engineDown: true, installSkipped: false, alerts: false, bells: true })
     await setSetting(store, KEYS.alerts, true)
     expect((await readSettings(store)).alerts).toBe(true)
     expect((await readSettings(store)).bells).toBe(true)
     await setSetting(store, KEYS.bells, false)
     expect((await readSettings(store)).bells).toBe(false)
-    await setSetting(store, KEYS.soundWay, 'short')
-    expect((await readSettings(store)).soundWay).toBe('short')
-    await setSetting(store, KEYS.soundWay, 'loud')
-    expect((await readSettings(store)).soundWay).toBe('session')
+    // A "sound_way" row an older version stored is not read (his answer, 2026-12-03).
+    await setSetting(store, 'sound_way', 'held')
+    expect(Object.keys(await readSettings(store))).not.toContain('soundWay')
   })
 
   it('ignore an appearance they do not know', async () => {
