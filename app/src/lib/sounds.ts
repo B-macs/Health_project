@@ -62,6 +62,18 @@
 // type the phone held just before it (the voice recorder asks "play-and-record" for a take,
 // lib/recorder.ts) and the session's state; and "ambient" is declared again before every
 // start, not only at the app's start and at a tap.
+//
+// His log of 2026-12-03 (two more stops, "one at the 2 second mark when the countdown was
+// only 5 seconds then I restarted the music and again it stopped at the 3 second mark"):
+// the start at his first tap took 18 ms and the music played on; the start a countdown made
+// by itself, 2 s before the end of a hold's 5-second slow start, took 759 ms, and the music
+// stopped as it ended. Every stop on record came at a start that a countdown made after the
+// sound was let go (2026-11-09, 11-25, 12-02, 12-03). The "session" way never lets the
+// sound go while the session screen is open: the first tap starts it, a tap starts it again
+// if the phone stopped it, and it is let go only when the screen closes or the app goes to
+// the background (letGoSessionSound, called by useSessionSound). A countdown still starts it
+// when no tap has, so a bell is never lost. It is the way from then on (DEFAULT_SOUND_WAY);
+// Settings › Bells still offers the other three.
 import {
   BELLS, PARTIALS, REST_OVER, TICK, partialSeconds, renderStrikes, renderTick, wav,
   type Ending, type Strike,
@@ -70,11 +82,11 @@ import {
 export type { Ending } from './soundFiles'
 
 /** How the sound plays (Settings › Bells, WP-42). */
-export type SoundWay = 'short' | 'held' | 'file'
-export const SOUND_WAYS: readonly SoundWay[] = ['short', 'held', 'file']
-/** The way the sound plays unless Settings says otherwise: the one that kept his music
- *  playing with AirPods (his test, 2026-11-09). */
-export const DEFAULT_SOUND_WAY: SoundWay = 'held'
+export type SoundWay = 'session' | 'held' | 'short' | 'file'
+export const SOUND_WAYS: readonly SoundWay[] = ['session', 'held', 'short', 'file']
+/** The way the sound plays unless Settings says otherwise: on for the whole session, so no
+ *  countdown has to start it (his log, 2026-12-03). "held" was the way from 2026-11-09. */
+export const DEFAULT_SOUND_WAY: SoundWay = 'session'
 
 type Ctx = AudioContext
 
@@ -153,10 +165,12 @@ export function soundWay(): SoundWay {
 }
 
 /** Keep the sound running until `seconds` from now (the longest sound playing), then let
- *  it go. */
+ *  it go. The "session" way keeps it on: only letGoSessionSound lets it go. */
 function holdThenRelease(c: Ctx, seconds: number): void {
   busyUntil = Math.max(busyUntil, Date.now() + seconds * 1000)
   if (releaseTimer !== null) clearTimeout(releaseTimer)
+  releaseTimer = null
+  if (way === 'session') return
   releaseTimer = setTimeout(() => {
     releaseTimer = null
     if (ctx !== c || c.state !== 'running') return
@@ -203,7 +217,10 @@ export function declareMixing(nav: Navigator | undefined = typeof navigator === 
 }
 
 /** Declare sounds that mix with other audio, and start the sound once, from a tap, so a
- *  bell may wake it later; it is let go again at once. Later taps leave it alone. */
+ *  bell may wake it later; it is let go again at once. Later taps leave it alone, except in
+ *  the "session" way: there a tap starts the sound again when the phone stopped it (the app
+ *  went to the background, or the session screen was left), so a countdown does not have
+ *  to (his log, 2026-12-03: a start from a tap took 18 ms and the music played on). */
 export function unlockAudio(nav: Navigator | undefined = typeof navigator === 'undefined' ? undefined : navigator): void {
   const before = audioSessionOf(nav)?.type ?? null
   declareMixing(nav)
@@ -212,7 +229,16 @@ export function unlockAudio(nav: Navigator | undefined = typeof navigator === 'u
     return
   }
   const c = context()
-  if (!c || unlocked) return
+  if (!c) return
+  if (unlocked) {
+    if (way !== 'session') return
+    // A tap on a session screen keeps the sound: a let-go still to come is dropped.
+    if (releaseTimer !== null) clearTimeout(releaseTimer)
+    releaseTimer = null
+    if (c.state === 'running' || waking !== null) return
+    void wake(c, 'sound started again at a tap').then(() => holdThenRelease(c, 0))
+    return
+  }
   const asked = Date.now()
   starts += 1
   const n = starts
@@ -299,9 +325,10 @@ function play(build: (c: Ctx, out: AudioNode) => void, seconds: number, dropLate
  *  and keep it on until then, so the beep plays on its second (his report, 2026-11-25).
  *  Only after the first tap has started the sound (iOS starts a sound from a tap first).
  *  The "short" way keeps starting the sound at each beep, and the "file" way needs no
- *  start. */
+ *  start. In the "session" way the sound is already on, and this starts it only when no
+ *  tap has started it again since it was let go. */
 export function wakeAhead(ms: number): void {
-  if (way !== 'held' || !unlocked || ms <= 0) return
+  if ((way !== 'held' && way !== 'session') || !unlocked || ms <= 0) return
   const c = context()
   if (!c) return
   if (c.state === 'running' && waking === null) {
@@ -309,6 +336,27 @@ export function wakeAhead(ms: number): void {
     return
   }
   void wake(c, 'sound woken ahead of a beep').then(() => holdThenRelease(c, ms / 1000))
+}
+
+/** The "session" way: let the sound go once the sound playing has ended, when the
+ *  session screen closes or the app goes to the background (`now`: at once, before the
+ *  phone stops the page). The next tap starts it again. Every other way lets the sound go
+ *  by itself after each bell. */
+export function letGoSessionSound(why: string, now = false): void {
+  if (way !== 'session' || !ctx) return
+  const c = ctx
+  if (releaseTimer !== null) clearTimeout(releaseTimer)
+  releaseTimer = null
+  const go = () => {
+    releaseTimer = null
+    if (ctx !== c || c.state !== 'running') return
+    void c.suspend().then(() => note('sound let go', { why, sound: c.state, ...sessionNow() }), () => undefined)
+  }
+  if (now) {
+    go()
+    return
+  }
+  releaseTimer = setTimeout(go, Math.max(0, busyUntil - Date.now()) + RELEASE_AFTER_MS)
 }
 
 // ─── The "file" way (WP-42): the same sounds, played as WAV files ───────────────────
