@@ -32,6 +32,7 @@ import { useCached } from '../lib/cache'
 import { S } from '../strings'
 import { EQUIPMENT, type EquipmentAnswer } from './SettingsEquipment'
 import { clock, useWakeLock } from '../ui/hooks'
+import { useSessionSound } from '../lib/useSessionSound'
 import { IconCheck, IconClose, IconPause, IconPlay } from '../ui/icons'
 import { Sheet } from '../ui/Sheet'
 
@@ -460,6 +461,7 @@ export function SessionFlow({ s, update, onExit, onLeave }: {
   // restart ring again).
   const handled = useRef<Timer | null>(null)
   const held = useWakeLock(true)
+  useSessionSound()
   const [asking, setAsking] = useState<keyof typeof ASK_TITLE | null>(null)
   const [pulling, setPulling] = useState(false)
   const { ctx, alerts } = useApp()

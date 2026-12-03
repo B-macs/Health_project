@@ -52,7 +52,7 @@ describe('the settings', () => {
     await setSetting(store, KEYS.accessKey, 'k1')
     await setSetting(store, KEYS.theme, 'dark')
     await setSetting(store, KEYS.engineDown, true)
-    expect(await readSettings(store)).toEqual({ key: 'k1', theme: 'dark', engineDown: true, installSkipped: false, alerts: false, bells: true, soundWay: 'held' })
+    expect(await readSettings(store)).toEqual({ key: 'k1', theme: 'dark', engineDown: true, installSkipped: false, alerts: false, bells: true, soundWay: 'session' })
     await setSetting(store, KEYS.alerts, true)
     expect((await readSettings(store)).alerts).toBe(true)
     expect((await readSettings(store)).bells).toBe(true)
@@ -61,7 +61,7 @@ describe('the settings', () => {
     await setSetting(store, KEYS.soundWay, 'short')
     expect((await readSettings(store)).soundWay).toBe('short')
     await setSetting(store, KEYS.soundWay, 'loud')
-    expect((await readSettings(store)).soundWay).toBe('held')
+    expect((await readSettings(store)).soundWay).toBe('session')
   })
 
   it('ignore an appearance they do not know', async () => {

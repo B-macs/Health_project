@@ -13,6 +13,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApp } from '../lib/appState'
 import { WAKE_AHEAD_MS, bell, tick, unlockAudio, wakeAhead } from '../lib/sounds'
+import { useSessionSound } from '../lib/useSessionSound'
 import {
   endsAt, hasEnded, isRunning, nextSoundInMs, pauseTimer, remainingMs, resumeTimer, shownSeconds, startTimer,
   ticksCrossed, type Timer,
@@ -52,6 +53,7 @@ export function VoiceCardScreen({ cardId, planDay }: { cardId: string; planDay: 
   const [sending, setSending] = useState(false)
   const running = !!timer && isRunning(timer)
   const now = useNow(running)
+  useSessionSound()
   useWakeLock(running)
   const lastNow = useRef(now)
   const rang = useRef<Timer | null>(null)
