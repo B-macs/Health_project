@@ -7,8 +7,8 @@ import {
   wakeAhead,
 } from './sounds'
 import { DEFAULT_SETTINGS } from './settings'
-import sessionScreen from '../screens/Session.tsx?raw'
-import voiceCardScreen from '../screens/VoiceCard.tsx?raw'
+
+const screens = import.meta.glob<string>('../screens/*.tsx', { query: '?raw', import: 'default', eager: true })
 
 describe('the audio session', () => {
   it('declares sounds that mix with other audio, never a media player', () => {
@@ -604,8 +604,15 @@ describe('the whole session way (his log, 2026-12-03)', () => {
     expect(sound()).toBe('suspended')             // a later tap leaves a held sound alone
   })
 
-  it('both session screens keep the sound on while they are open', () => {
-    expect(sessionScreen).toContain('useSessionSound()')
-    expect(voiceCardScreen).toContain('useSessionSound()')
+  // A new screen that plays a beep or a bell and forgets the hook would let a countdown
+  // start the sound again: the fault that stopped his music.
+  it('every screen that plays a beep or a bell keeps the sound on while it is open', () => {
+    expect(Object.keys(screens).length).toBeGreaterThan(10)
+    const SOUNDS = ['tick', 'bell', 'restOver', 'wakeAhead']
+    const imported = (text: string) => (text.split(String.fromCharCode(10)).find((l) => l.includes("from '../lib/sounds'")) ?? '')
+      .replace(/[{},]/g, ' ').split(' ')
+    const playing = Object.entries(screens).filter(([, text]) => imported(text).some((name) => SOUNDS.includes(name)))
+    expect(playing.map(([file]) => file)).toEqual(expect.arrayContaining(['../screens/Session.tsx', '../screens/VoiceCard.tsx']))
+    for (const [file, text] of playing) expect(text, file).toContain('useSessionSound()')
   })
 })
