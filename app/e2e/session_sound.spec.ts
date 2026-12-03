@@ -1,0 +1,120 @@
+// The session's sound stays on for the whole session (his logs, 2026-12-03): every stop of
+// his music came when a countdown started the app's sound by itself (about 0.76 s on his
+// iPhone); a start from a tap (0.02 s) never stopped it. Here a made-up audio player counts
+// every start and stop while the daily tendon session runs its 5-second slow starts, holds
+// and rests on a fake clock, in Chromium and in WebKit: the sound starts once, at the first
+// tap, and is let go only when the session screen closes or the app goes to the background.
+// The next tap starts it again. If this test fails, test on his iPhone with AirPods and
+// Spotify before the change ships (CLAUDE.md, Key Rule 27).
+import type { Page } from '@playwright/test'
+import { S } from '../src/strings'
+import { expect, leaveSession, onboard, openTab, test } from './helpers'
+
+type Sound = { starts: number; stops: number; sounds: number }
+
+const sound = (page: Page) => page.evaluate(() => (window as unknown as { __sound: Sound }).__sound)
+const step = async (page: Page) => Number(await page.locator('.screen.train[data-step]').getAttribute('data-step'))
+
+/** Run the fake clock in steps of the session's own clock (200 ms), so the screen draws
+ *  every step, as on the phone. */
+async function run(page: Page, ms: number): Promise<void> {
+  for (let gone = 0; gone < ms; gone += 200) await page.clock.runFor(200)
+}
+
+async function setVisible(page: Page, visible: boolean): Promise<void> {
+  await page.evaluate((v) => {
+    Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => (v ? 'visible' : 'hidden') })
+    document.dispatchEvent(new Event('visibilitychange'))
+  }, visible)
+}
+
+test.beforeEach(async ({ page, context }) => {
+  // After the helpers' own script, which takes the audio player away.
+  await context.addInitScript(() => {
+    const record = { starts: 0, stops: 0, sounds: 0 }
+    const node = () => ({
+      connect() {},
+      start() { record.sounds += 1 },
+      stop() {},
+      type: '',
+      frequency: { value: 0, setValueAtTime() {} },
+      gain: { setValueAtTime() {}, exponentialRampToValueAtTime() {}, linearRampToValueAtTime() {} },
+    })
+    class MadeUpAudio {
+      state = 'suspended'
+      currentTime = 0
+      destination = {}
+      onstatechange: (() => void) | null = null
+      resume() {
+        record.starts += 1
+        this.state = 'running'
+        return Promise.resolve()
+      }
+      suspend() {
+        record.stops += 1
+        this.state = 'suspended'
+        return Promise.resolve()
+      }
+      close() {
+        return Promise.resolve()
+      }
+      createOscillator() {
+        return node()
+      }
+      createGain() {
+        return node()
+      }
+    }
+    const w = window as unknown as Record<string, unknown>
+    w.__sound = record
+    w.AudioContext = MadeUpAudio
+  })
+  await page.clock.install()
+  await onboard(page)
+  await openTab(page, S.nav.training)
+  await page.getByTestId('tile-daily').click()
+  await page.getByTestId('daily-start').click()
+  await expect(page.locator('.exercise__name')).toBeVisible()
+})
+
+/** Three holds, each started by its own tap, as he runs them: each a 5-second slow start, a
+ *  30-second hold with its 3-2-1, and the bell. */
+async function threeHolds(page: Page): Promise<void> {
+  for (let hold = 0; hold < 3; hold += 1) {
+    await page.getByRole('button', { name: S.session.startHold }).click()
+    await run(page, 40_000)
+  }
+  expect(await step(page)).toBeGreaterThanOrEqual(3)
+  expect((await sound(page)).sounds).toBeGreaterThan(10)   // the ticks and the bells played
+}
+
+test('a whole session starts the sound once, at the first tap: no slow start, countdown or bell starts it again', async ({ page }) => {
+  expect((await sound(page)).starts).toBe(0)
+  await threeHolds(page)
+  const during = await sound(page)
+  expect(during).toMatchObject({ starts: 1, stops: 0 })
+  test.info().annotations.push({ type: 'countdown_starts', description: String(during.starts - 1) })
+
+  await leaveSession(page)
+  await run(page, 5000)
+  expect(await sound(page)).toMatchObject({ starts: 1, stops: 1 })
+})
+
+test('the check can see the fault: on the Held way the same holds start the sound from their countdowns', async ({ page }) => {
+  await page.evaluate(() => window.__health!.setSetting('sound_way', 'held'))
+  await threeHolds(page)
+  const held = await sound(page)
+  expect(held.starts).toBeGreaterThan(1)                    // the starts that stopped his music
+  expect(held.stops).toBeGreaterThan(0)
+})
+
+test('the app in the background lets the sound go; back in front, the next tap starts it, not a countdown', async ({ page }) => {
+  await page.getByRole('button', { name: S.session.startHold }).click()
+  await run(page, 1000)
+  await setVisible(page, false)
+  expect(await sound(page)).toMatchObject({ starts: 1, stops: 1 })
+  await setVisible(page, true)
+  await page.locator('.topbar__title').click()   // any tap on the session screen
+  await run(page, 60_000)
+  expect(await sound(page)).toMatchObject({ starts: 2, stops: 1 })
+})
