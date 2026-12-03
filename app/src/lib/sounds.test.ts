@@ -1,14 +1,82 @@
 // The session's sounds mix with the music already playing (WP-29, the owner, 2026-10-26:
 // "Keep Spotify music and Apple Podcasts playing"). "playback" stops other audio on iOS.
+//
+// His logs of 2026-12-03: every stop of his music came when a countdown started the app's
+// sound by itself after it was let go; a start from a tap never stopped it. The sound now
+// stays on for the whole session (CLAUDE.md, Key Rule 27), and the other ways of playing it
+// ("held", "short", "file") were removed the same day, his answer.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  AUDIO_SESSION_TYPE, DEFAULT_SOUND_WAY, HELD_RELEASE_MS, RELEASE_AFTER_MS, WAKE_AHEAD_MS, audioReport, bell,
-  declareMixing, letGoSessionSound, reportAudioOnce, restOver, setBells, setSoundLog, setSoundWay, tick, unlockAudio,
-  wakeAhead,
+  AUDIO_SESSION_TYPE, RELEASE_AFTER_MS, WAKE_AHEAD_MS, audioReport, bell, declareMixing, letGoSessionSound,
+  reportAudioOnce, restOver, setBells, setSoundLog, tick, unlockAudio, wakeAhead,
 } from './sounds'
 import { DEFAULT_SETTINGS } from './settings'
 
 const screens = import.meta.glob<string>('../screens/*.tsx', { query: '?raw', import: 'default', eager: true })
+
+/** A made-up audio player: counts its starts, starts at once, and builds no sound (a
+ *  sound that cannot be built is left out, which a session survives). */
+class FakeContext {
+  static made = 0
+  static resumes = 0
+  static last: FakeContext | null = null
+  state = 'suspended'
+  closed = false
+  constructor() {
+    FakeContext.made += 1
+    FakeContext.last = this
+  }
+  resume() {
+    FakeContext.resumes += 1
+    this.state = 'running'
+    return Promise.resolve()
+  }
+  suspend() {
+    this.state = 'suspended'
+    return Promise.resolve()
+  }
+  close() {
+    this.closed = true
+    return Promise.resolve()
+  }
+}
+
+const sound = () => audioReport({} as Navigator).sound
+
+/** Each test starts with no sound: the bells switched off and on again closes it. */
+function reset(): void {
+  setBells(false)
+  setBells(true)
+  setSoundLog(null)
+  vi.useRealTimers()
+  vi.unstubAllGlobals()
+}
+
+/** The first tap of a session, on a fake clock, with every log line kept. */
+async function firstTap(nav: Navigator = {} as Navigator): Promise<string[]> {
+  vi.useFakeTimers()
+  vi.stubGlobal('window', { AudioContext: FakeContext })
+  const lines: string[] = []
+  setSoundLog((kind) => lines.push(kind))
+  FakeContext.made = 0
+  FakeContext.resumes = 0
+  unlockAudio(nav)
+  await vi.advanceTimersByTimeAsync(0)
+  return lines
+}
+
+/** A rest's end as the session screen plays it: the sound woken ahead (nothing to do when it
+ *  is on), the 3-2-1 and the rising pair. */
+async function restEnd(): Promise<void> {
+  wakeAhead(WAKE_AHEAD_MS)
+  await vi.advanceTimersByTimeAsync(WAKE_AHEAD_MS)
+  for (let i = 0; i < 3; i += 1) {
+    tick()
+    await vi.advanceTimersByTimeAsync(1000)
+  }
+  restOver()
+  await vi.advanceTimersByTimeAsync(2100)
+}
 
 describe('the audio session', () => {
   it('declares sounds that mix with other audio, never a media player', () => {
@@ -35,33 +103,7 @@ describe('the audio session', () => {
 })
 
 describe('the bells switch (his choice, 2026-10-29)', () => {
-  class FakeContext {
-    static made = 0
-    state = 'suspended'
-    closed = false
-    constructor() {
-      FakeContext.made += 1
-    }
-    resume() {
-      this.state = 'running'
-      return Promise.resolve()
-    }
-    suspend() {
-      this.state = 'suspended'
-      return Promise.resolve()
-    }
-    close() {
-      this.closed = true
-      return Promise.resolve()
-    }
-  }
-
-  afterEach(() => {
-    setBells(true)
-    setBells(false)
-    setBells(true)
-    vi.unstubAllGlobals()
-  })
+  afterEach(reset)
 
   it('off, a tap starts no sound at all', () => {
     vi.stubGlobal('window', { AudioContext: FakeContext })
@@ -71,101 +113,120 @@ describe('the bells switch (his choice, 2026-10-29)', () => {
     bell('finish')
     tick()
     expect(FakeContext.made).toBe(0)
-    expect(audioReport({} as Navigator)).toEqual({ session: null, sound: 'not started', bells: false, way: DEFAULT_SOUND_WAY })
+    expect(audioReport({} as Navigator)).toEqual({ session: null, sound: 'not started', bells: false })
   })
 
-  it('switched off during a session, the running sound is closed', () => {
-    vi.stubGlobal('window', { AudioContext: FakeContext })
-    setBells(true)
-    unlockAudio({} as Navigator)
-    expect(audioReport({} as Navigator).sound).toBe('running')
+  it('switched off during a session, the running sound is closed', async () => {
+    await firstTap()
+    expect(sound()).toBe('running')
     setBells(false)
-    expect(audioReport({} as Navigator).sound).toBe('not started')
+    expect(sound()).toBe('not started')
+    expect(FakeContext.last!.closed).toBe(true)
   })
 })
 
-describe('the sound runs only while a bell or a beep plays (his choice, 2026-10-29)', () => {
-  // No oscillators: building a sound throws inside play(), which a session survives, and
-  // the hold and the release still run.
-  class FakeContext {
-    static resumes = 0
-    state = 'suspended'
-    resume() {
-      FakeContext.resumes += 1
-      this.state = 'running'
-      return Promise.resolve()
-    }
-    suspend() {
-      this.state = 'suspended'
-      return Promise.resolve()
-    }
-    close() {
-      return Promise.resolve()
-    }
-  }
+describe('the sound stays on for the whole session (his logs, 2026-12-03)', () => {
+  afterEach(reset)
 
-  afterEach(() => {
-    setSoundWay(DEFAULT_SOUND_WAY)
-    setBells(false)
-    setBells(true)
-    setSoundLog(null)
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
+  it('the first tap starts the sound, and no countdown, beep or bell starts it again', async () => {
+    const lines = await firstTap()
+    for (let rest = 0; rest < 5; rest += 1) {
+      await restEnd()
+      bell('done')
+      await vi.advanceTimersByTimeAsync(60_000)
+    }
+    expect(FakeContext.resumes).toBe(1)
+    expect(sound()).toBe('running')
+    expect(lines).toEqual(['sound started at the first tap'])
   })
 
-  // The way of 2026-10-29/30, still offered in Settings as "short".
-  const start = async () => {
+  it('two taps of one press (the screen and its button) start the sound once', async () => {
     vi.useFakeTimers()
     vi.stubGlobal('window', { AudioContext: FakeContext })
-    setSoundWay('short')
     FakeContext.resumes = 0
     unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(0)
-  }
-
-  it('the first tap starts the sound, and it is let go right after', async () => {
-    await start()
-    expect(audioReport({} as Navigator).sound).toBe('running')
-    await vi.advanceTimersByTimeAsync(RELEASE_AFTER_MS)
-    expect(audioReport({} as Navigator).sound).toBe('suspended')
-  })
-
-  it('a later tap leaves the sound alone', async () => {
-    await start()
-    await vi.advanceTimersByTimeAsync(RELEASE_AFTER_MS)
     unlockAudio({} as Navigator)
     await vi.advanceTimersByTimeAsync(0)
     expect(FakeContext.resumes).toBe(1)
-    expect(audioReport({} as Navigator).sound).toBe('suspended')
   })
 
-  it('a beep wakes the sound and lets it go once the beep has ended', async () => {
-    await start()
-    await vi.advanceTimersByTimeAsync(RELEASE_AFTER_MS)
-    tick()
+  it('a tap starts the sound again when the phone stopped it; a tap on a running sound does nothing', async () => {
+    const lines = await firstTap()
+    unlockAudio({} as Navigator)
     await vi.advanceTimersByTimeAsync(0)
-    expect(audioReport({} as Navigator).sound).toBe('running')
-    await vi.advanceTimersByTimeAsync(120 + RELEASE_AFTER_MS)
-    expect(audioReport({} as Navigator).sound).toBe('suspended')
+    expect(FakeContext.resumes).toBe(1)
+    FakeContext.last!.state = 'interrupted'
+    unlockAudio({} as Navigator)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(FakeContext.resumes).toBe(2)
+    expect(sound()).toBe('running')
+    expect(lines).toEqual(['sound started at the first tap', 'sound started again at a tap'])
   })
 
-  it('a long bell keeps the sound until its last strike has rung out', async () => {
-    await start()
+  it('the app going to the background lets the sound go at once; the next tap starts it', async () => {
+    const lines = await firstTap()
+    letGoSessionSound('the app went to the background', true)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(sound()).toBe('suspended')
+    unlockAudio({} as Navigator)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(sound()).toBe('running')
+    expect(lines).toEqual(['sound started at the first tap', 'sound let go', 'sound started again at a tap'])
+  })
+
+  it('with no tap since it was let go, a countdown still starts it, so no bell is lost', async () => {
+    const lines = await firstTap()
+    letGoSessionSound('the app went to the background', true)
+    await vi.advanceTimersByTimeAsync(0)
+    wakeAhead(WAKE_AHEAD_MS)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(sound()).toBe('running')
+    expect(lines).toContain('sound woken ahead of a beep')
+    await vi.advanceTimersByTimeAsync(60_000)
+    expect(sound()).toBe('running')
+  })
+
+  it('leaving the session screen lets the sound go after the bell has rung out', async () => {
+    await firstTap()
     bell('finish')
+    letGoSessionSound('the session screen closed')
     await vi.advanceTimersByTimeAsync(2000)
-    expect(audioReport({} as Navigator).sound).toBe('running')
+    expect(sound()).toBe('running')
     await vi.advanceTimersByTimeAsync(1500)
-    expect(audioReport({} as Navigator).sound).toBe('suspended')
+    expect(sound()).toBe('suspended')
   })
 
-  it('writes the starts and releases into the log, the first tap\'s start too', async () => {
-    const lines: string[] = []
-    setSoundLog((kind) => lines.push(kind))
-    await start()
+  it('leaving with no sound playing lets it go right after', async () => {
+    await firstTap()
+    letGoSessionSound('the session screen closed')
     await vi.advanceTimersByTimeAsync(RELEASE_AFTER_MS)
-    tick()
-    await vi.advanceTimersByTimeAsync(120 + RELEASE_AFTER_MS)
-    expect(lines).toEqual(['sound started at the first tap', 'sound let go', 'sound woken for a bell', 'sound let go'])
+    expect(sound()).toBe('suspended')
+  })
+
+  it('a tap on a session screen right after leaving one keeps the sound on', async () => {
+    await firstTap()
+    letGoSessionSound('the session screen closed')
+    unlockAudio({} as Navigator)
+    await vi.advanceTimersByTimeAsync(10_000)
+    expect(sound()).toBe('running')
+    expect(FakeContext.resumes).toBe(1)
+  })
+
+  // A new screen that plays a beep or a bell and forgets the hook would let a countdown
+  // start the sound again: the fault that stopped his music.
+  it('every screen that plays a beep or a bell keeps the sound on while it is open', () => {
+    expect(Object.keys(screens).length).toBeGreaterThan(10)
+    const SOUNDS = ['tick', 'bell', 'restOver', 'wakeAhead']
+    const imported = (text: string) => (text.split(String.fromCharCode(10)).find((l) => l.includes("from '../lib/sounds'")) ?? '')
+      .replace(/[{},]/g, ' ').split(' ')
+    const playing = Object.entries(screens).filter(([, text]) => imported(text).some((name) => SOUNDS.includes(name)))
+    expect(playing.map(([file]) => file)).toEqual(expect.arrayContaining(['../screens/Session.tsx', '../screens/VoiceCard.tsx']))
+    for (const [file, text] of playing) expect(text, file).toContain('useSessionSound()')
+  })
+
+  it('the settings carry no choice of how the sound plays any more (his answer, 2026-12-03)', () => {
+    expect(Object.keys(DEFAULT_SETTINGS)).not.toContain('soundWay')
+    expect(screens['../screens/Settings.tsx']).not.toContain('soundWay')
   })
 })
 
@@ -173,59 +234,39 @@ describe('the sound runs only while a bell or a beep plays (his choice, 2026-10-
 // second before 3 starts". The log kept only the first 12 starts and stops of an app start,
 // so a stop later in a session left no line to read.
 describe('every start of the sound is in the log (his report, 2026-12-02)', () => {
-  class FakeContext {
-    state = 'suspended'
-    resume() {
-      this.state = 'running'
-      return Promise.resolve()
-    }
-    suspend() {
-      this.state = 'suspended'
-      return Promise.resolve()
-    }
-    close() {
-      return Promise.resolve()
-    }
-  }
-
-  afterEach(() => {
-    setSoundWay(DEFAULT_SOUND_WAY)
-    setBells(false)
-    setBells(true)
-    setSoundLog(null)
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
-  })
-
-  const begin = async (audioSession: { type: string; state?: string }) => {
-    vi.useFakeTimers()
-    vi.stubGlobal('window', { AudioContext: FakeContext })
-    vi.stubGlobal('navigator', { audioSession })
-    setSoundWay('held')                             // the way that lets the sound go between bells
-    const lines: { kind: string; detail: Record<string, unknown> }[] = []
-    setSoundLog((kind, detail) => lines.push({ kind, detail }))
-    unlockAudio({ audioSession } as unknown as Navigator)
-    await vi.advanceTimersByTimeAsync(HELD_RELEASE_MS)
-    return lines
-  }
+  afterEach(reset)
 
   it('a long session: every start and stop is written, past the first twelve', async () => {
-    const lines = await begin({ type: 'ambient', state: 'inactive' })
-    for (let rest = 0; rest < 30; rest += 1) {
-      wakeAhead(WAKE_AHEAD_MS)
-      await vi.advanceTimersByTimeAsync(WAKE_AHEAD_MS + HELD_RELEASE_MS)
+    const audioSession = { type: 'ambient', state: 'inactive' }
+    vi.stubGlobal('navigator', { audioSession })
+    await firstTap({ audioSession } as unknown as Navigator)
+    const lines: string[] = []
+    const details: Record<string, unknown>[] = []
+    setSoundLog((kind, detail) => {
+      lines.push(kind)
+      details.push(detail)
+    })
+    for (let away = 0; away < 30; away += 1) {
+      letGoSessionSound('the app went to the background', true)
+      await vi.advanceTimersByTimeAsync(0)
+      unlockAudio({ audioSession } as unknown as Navigator)
+      await vi.advanceTimersByTimeAsync(0)
     }
-    expect(lines.filter((l) => l.kind === 'sound woken ahead of a beep')).toHaveLength(30)
-    expect(lines.filter((l) => l.kind === 'sound let go')).toHaveLength(31)
-    // Counted over the app start: the first tap's start, then one more for each wake.
-    const counted = lines.map((l) => l.detail.start).filter((n): n is number => typeof n === 'number')
-    expect(counted).toHaveLength(31)
+    expect(lines.filter((l) => l === 'sound let go')).toHaveLength(30)
+    expect(lines.filter((l) => l === 'sound started again at a tap')).toHaveLength(30)
+    const counted = details.map((d) => d.start).filter((n): n is number => typeof n === 'number')
+    expect(counted).toHaveLength(30)
     expect(counted.slice(1).every((n, i) => n === counted[i] + 1)).toBe(true)
   })
 
   it('"ambient" is declared again before every start, and the log says what it was', async () => {
     const audioSession = { type: 'ambient', state: 'inactive' }
-    const lines = await begin(audioSession)
+    vi.stubGlobal('navigator', { audioSession })
+    await firstTap({ audioSession } as unknown as Navigator)
+    const lines: { kind: string; detail: Record<string, unknown> }[] = []
+    setSoundLog((kind, detail) => lines.push({ kind, detail }))
+    letGoSessionSound('the app went to the background', true)
+    await vi.advanceTimersByTimeAsync(0)
     audioSession.type = 'play-and-record'          // the voice recorder's type for a take
     wakeAhead(WAKE_AHEAD_MS)
     await vi.advanceTimersByTimeAsync(0)
@@ -251,115 +292,10 @@ describe('the first tap report', () => {
   })
 })
 
-describe('the headphone test ways (WP-42, his report of 2026-11-03)', () => {
-  // "On the headphones, End of the rest": the music stops after the 3-2-1 beeps.
-  class FakeContext {
-    static resumes = 0
-    static made = 0
-    state = 'suspended'
-    constructor() {
-      FakeContext.made += 1
-    }
-    resume() {
-      FakeContext.resumes += 1
-      this.state = 'running'
-      return Promise.resolve()
-    }
-    suspend() {
-      this.state = 'suspended'
-      return Promise.resolve()
-    }
-    close() {
-      return Promise.resolve()
-    }
-  }
-
-  afterEach(() => {
-    setSoundWay(DEFAULT_SOUND_WAY)
-    setBells(false)
-    setBells(true)
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
-  })
-
-  const restEnd = async () => {
-    for (let i = 0; i < 3; i += 1) {
-      tick()
-      await vi.advanceTimersByTimeAsync(1000)
-    }
-    restOver()
-    await vi.advanceTimersByTimeAsync(2100)
-  }
-
-  const started = async (way: 'short' | 'held') => {
-    vi.useFakeTimers()
-    vi.stubGlobal('window', { AudioContext: FakeContext })
-    setSoundWay(way)
-    unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(HELD_RELEASE_MS)
-    FakeContext.resumes = 0
-  }
-
-  it('short: the end of a rest starts the sound four times', async () => {
-    await started('short')
-    await restEnd()
-    expect(FakeContext.resumes).toBe(4)
-  })
-
-  it('held: the sound starts once at the first beep and stays on through the bell', async () => {
-    await started('held')
-    await restEnd()
-    expect(FakeContext.resumes).toBe(1)
-    expect(audioReport({} as Navigator)).toMatchObject({ sound: 'running', way: 'held' })
-    await vi.advanceTimersByTimeAsync(HELD_RELEASE_MS)
-    expect(audioReport({} as Navigator).sound).toBe('suspended')
-  })
-
-  it('file: the sounds play as audio files and the live sound never starts', async () => {
-    const played: string[] = []
-    let files = 0
-    class FakeAudio {
-      muted = false
-      preload = ''
-      currentTime = 0
-      constructor(public src: string) {}
-      play() {
-        if (!this.muted) played.push(this.src)
-        return Promise.resolve()
-      }
-      pause() {}
-    }
-    vi.stubGlobal('window', { AudioContext: FakeContext })
-    vi.stubGlobal('Audio', FakeAudio)
-    vi.stubGlobal('URL', { createObjectURL: () => `blob:${(files += 1)}` })
-    FakeContext.made = 0
-    setSoundWay('file')
-    unlockAudio({} as Navigator)
-    await Promise.resolve()
-    expect(files).toBe(6)
-    tick()
-    restOver()
-    bell('done')
-    expect(played).toHaveLength(3)
-    expect(new Set(played).size).toBe(3)
-    expect(FakeContext.made).toBe(0)
-    expect(audioReport({} as Navigator).way).toBe('file')
-  })
-
-  it('an unknown way reads as the default', () => {
-    setSoundWay('loud' as never)
-    expect(audioReport({} as Navigator).way).toBe(DEFAULT_SOUND_WAY)
-  })
-
-  it('the whole session is the way unless Settings says otherwise (his log, 2026-12-03)', () => {
-    expect(DEFAULT_SOUND_WAY).toBe('session')
-    expect(DEFAULT_SETTINGS.soundWay).toBe('session')
-  })
-})
-
 // His report of 2026-11-25: "it's like the timer is not sounding on the 3 second but racing
-// through and sounding both at 2 seconds". On the iPhone a sound that was let go takes about
-// a second to start again; the fake phone below starts it after START_MS.
+// through and sounding both at 2 seconds". On the iPhone a sound takes about a second to
+// start; the fake phone below starts it after START_MS. With the sound on for the whole
+// session this happens only when a countdown has to start it (no tap since it was let go).
 describe('a slow start of the sound, as on the iPhone (2026-11-25)', () => {
   const START_MS = 1200
   class SlowContext {
@@ -390,22 +326,17 @@ describe('a slow start of the sound, as on the iPhone (2026-11-25)', () => {
     }
   }
 
-  afterEach(() => {
-    setSoundWay(DEFAULT_SOUND_WAY)
-    setBells(false)
-    setBells(true)
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
-  })
+  afterEach(reset)
 
-  /** The first tap has started the sound, and it has been let go again. */
-  const letGo = async (way: 'short' | 'held' = 'held') => {
+  /** The first tap has started the sound, and the app went to the background. */
+  const letGo = async () => {
     vi.useFakeTimers()
     vi.stubGlobal('window', { AudioContext: SlowContext })
-    setSoundWay(way)
     unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(START_MS + HELD_RELEASE_MS)
-    expect(audioReport({} as Navigator).sound).toBe('suspended')
+    await vi.advanceTimersByTimeAsync(START_MS)
+    letGoSessionSound('the app went to the background', true)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(sound()).toBe('suspended')
     SlowContext.resumes = 0
     SlowContext.beeps = 0
   }
@@ -420,7 +351,7 @@ describe('a slow start of the sound, as on the iPhone (2026-11-25)', () => {
     expect(SlowContext.beeps).toBe(1)
   })
 
-  it('held: the sound is woken ahead of the countdown, so the 3 plays on its second', async () => {
+  it('the sound is started ahead of the countdown, so the 3 plays on its second', async () => {
     await letGo()
     wakeAhead(WAKE_AHEAD_MS)
     await vi.advanceTimersByTimeAsync(WAKE_AHEAD_MS)
@@ -432,13 +363,6 @@ describe('a slow start of the sound, as on the iPhone (2026-11-25)', () => {
     expect(SlowContext.resumes).toBe(1)
   })
 
-  it('held: a wake ahead keeps the sound on until the beep it was woken for', async () => {
-    await letGo()
-    wakeAhead(WAKE_AHEAD_MS)
-    await vi.advanceTimersByTimeAsync(START_MS + 600)
-    expect(audioReport({} as Navigator).sound).toBe('running')
-  })
-
   it('a bell is never left out, even when it waited for the start', async () => {
     await letGo()
     bell('finish')
@@ -446,173 +370,12 @@ describe('a slow start of the sound, as on the iPhone (2026-11-25)', () => {
     expect(SlowContext.beeps).toBeGreaterThan(0)
   })
 
-  it('no wake ahead before the first tap, and none in the short way', async () => {
+  it('no start ahead of a countdown before the first start of the session', async () => {
     vi.useFakeTimers()
     vi.stubGlobal('window', { AudioContext: SlowContext })
     SlowContext.resumes = 0
     wakeAhead(WAKE_AHEAD_MS)
     await vi.advanceTimersByTimeAsync(START_MS)
     expect(SlowContext.resumes).toBe(0)
-    setBells(false)
-    setBells(true)
-    await letGo('short')
-    wakeAhead(WAKE_AHEAD_MS)
-    await vi.advanceTimersByTimeAsync(START_MS)
-    expect(SlowContext.resumes).toBe(0)
-  })
-})
-
-// His log of 2026-12-03: "one at the 2 second mark when the countdown was only 5 seconds then
-// I restarted the music and again it stopped at the 3 second mark". The start from his first
-// tap took 18 ms and the music played on; the start a countdown made by itself took 759 ms
-// and the music stopped. The "session" way keeps the sound on, so no countdown starts it.
-describe('the whole session way (his log, 2026-12-03)', () => {
-  class FakeContext {
-    static resumes = 0
-    static last: FakeContext | null = null
-    state = 'suspended'
-    constructor() {
-      FakeContext.last = this
-    }
-    resume() {
-      FakeContext.resumes += 1
-      this.state = 'running'
-      return Promise.resolve()
-    }
-    suspend() {
-      this.state = 'suspended'
-      return Promise.resolve()
-    }
-    close() {
-      return Promise.resolve()
-    }
-  }
-
-  afterEach(() => {
-    setSoundWay(DEFAULT_SOUND_WAY)
-    setBells(false)
-    setBells(true)
-    setSoundLog(null)
-    vi.useRealTimers()
-    vi.unstubAllGlobals()
-  })
-
-  const lines: string[] = []
-  const tapped = async () => {
-    vi.useFakeTimers()
-    vi.stubGlobal('window', { AudioContext: FakeContext })
-    setSoundWay('session')
-    lines.length = 0
-    setSoundLog((kind) => lines.push(kind))
-    FakeContext.resumes = 0
-    unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(0)
-  }
-  const sound = () => audioReport({} as Navigator).sound
-
-  /** A rest's end: the sound woken ahead (as the screen asks), the 3-2-1 and the bell. */
-  const restEnd = async () => {
-    wakeAhead(WAKE_AHEAD_MS)
-    await vi.advanceTimersByTimeAsync(WAKE_AHEAD_MS)
-    for (let i = 0; i < 3; i += 1) {
-      tick()
-      await vi.advanceTimersByTimeAsync(1000)
-    }
-    restOver()
-    await vi.advanceTimersByTimeAsync(2100)
-  }
-
-  it('the first tap starts the sound, and no countdown starts it again', async () => {
-    await tapped()
-    for (let rest = 0; rest < 5; rest += 1) {
-      await restEnd()
-      await vi.advanceTimersByTimeAsync(60_000)
-    }
-    expect(FakeContext.resumes).toBe(1)
-    expect(sound()).toBe('running')
-    expect(lines).toEqual(['sound started at the first tap'])
-  })
-
-  it('a tap starts the sound again when the phone stopped it; a tap on a running sound does nothing', async () => {
-    await tapped()
-    unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(0)
-    expect(FakeContext.resumes).toBe(1)
-    FakeContext.last!.state = 'interrupted'
-    unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(0)
-    expect(FakeContext.resumes).toBe(2)
-    expect(sound()).toBe('running')
-    expect(lines).toContain('sound started again at a tap')
-  })
-
-  it('the app going to the background lets the sound go at once; the next tap starts it', async () => {
-    await tapped()
-    letGoSessionSound('the app went to the background', true)
-    await vi.advanceTimersByTimeAsync(0)
-    expect(sound()).toBe('suspended')
-    unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(0)
-    expect(sound()).toBe('running')
-    expect(lines).toEqual(['sound started at the first tap', 'sound let go', 'sound started again at a tap'])
-  })
-
-  it('with no tap since it was let go, a countdown still starts it, so no bell is lost', async () => {
-    await tapped()
-    letGoSessionSound('the app went to the background', true)
-    await vi.advanceTimersByTimeAsync(0)
-    wakeAhead(WAKE_AHEAD_MS)
-    await vi.advanceTimersByTimeAsync(0)
-    expect(sound()).toBe('running')
-    expect(lines).toContain('sound woken ahead of a beep')
-    await vi.advanceTimersByTimeAsync(60_000)
-    expect(sound()).toBe('running')
-  })
-
-  it('leaving the session screen lets the sound go after the bell has rung out', async () => {
-    await tapped()
-    bell('finish')
-    letGoSessionSound('the session screen closed')
-    await vi.advanceTimersByTimeAsync(2000)
-    expect(sound()).toBe('running')
-    await vi.advanceTimersByTimeAsync(1500)
-    expect(sound()).toBe('suspended')
-  })
-
-  it('a tap on a session screen right after leaving one keeps the sound on', async () => {
-    await tapped()
-    letGoSessionSound('the session screen closed')
-    unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(10_000)
-    expect(sound()).toBe('running')
-    expect(FakeContext.resumes).toBe(1)
-  })
-
-  it('the other ways keep their own release: the session screen does not let them go', async () => {
-    vi.useFakeTimers()
-    vi.stubGlobal('window', { AudioContext: FakeContext })
-    setSoundWay('held')
-    unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(0)
-    letGoSessionSound('the app went to the background', true)
-    await vi.advanceTimersByTimeAsync(0)
-    expect(sound()).toBe('running')
-    await vi.advanceTimersByTimeAsync(HELD_RELEASE_MS)
-    expect(sound()).toBe('suspended')
-    unlockAudio({} as Navigator)
-    await vi.advanceTimersByTimeAsync(0)
-    expect(sound()).toBe('suspended')             // a later tap leaves a held sound alone
-  })
-
-  // A new screen that plays a beep or a bell and forgets the hook would let a countdown
-  // start the sound again: the fault that stopped his music.
-  it('every screen that plays a beep or a bell keeps the sound on while it is open', () => {
-    expect(Object.keys(screens).length).toBeGreaterThan(10)
-    const SOUNDS = ['tick', 'bell', 'restOver', 'wakeAhead']
-    const imported = (text: string) => (text.split(String.fromCharCode(10)).find((l) => l.includes("from '../lib/sounds'")) ?? '')
-      .replace(/[{},]/g, ' ').split(' ')
-    const playing = Object.entries(screens).filter(([, text]) => imported(text).some((name) => SOUNDS.includes(name)))
-    expect(playing.map(([file]) => file)).toEqual(expect.arrayContaining(['../screens/Session.tsx', '../screens/VoiceCard.tsx']))
-    for (const [file, text] of playing) expect(text, file).toContain('useSessionSound()')
   })
 })

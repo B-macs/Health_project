@@ -63,48 +63,38 @@
 // lib/recorder.ts) and the session's state; and "ambient" is declared again before every
 // start, not only at the app's start and at a tap.
 //
-// His log of 2026-12-03 (two more stops, "one at the 2 second mark when the countdown was
+// His logs of 2026-12-03 (two more stops, "one at the 2 second mark when the countdown was
 // only 5 seconds then I restarted the music and again it stopped at the 3 second mark"):
 // the start at his first tap took 18 ms and the music played on; the start a countdown made
 // by itself, 2 s before the end of a hold's 5-second slow start, took 759 ms, and the music
 // stopped as it ended. Every stop on record came at a start that a countdown made after the
-// sound was let go (2026-11-09, 11-25, 12-02, 12-03). The "session" way never lets the
-// sound go while the session screen is open: the first tap starts it, a tap starts it again
-// if the phone stopped it, and it is let go only when the screen closes or the app goes to
-// the background (letGoSessionSound, called by useSessionSound). A countdown still starts it
-// when no tap has, so a bell is never lost. It is the way from then on (DEFAULT_SOUND_WAY);
-// Settings › Bells still offers the other three.
-import {
-  BELLS, PARTIALS, REST_OVER, TICK, partialSeconds, renderStrikes, renderTick, wav,
-  type Ending, type Strike,
-} from './soundFiles'
+// sound was let go (2026-11-09, 11-25, 12-02, 12-03). So the sound now stays on for the
+// whole session: the first tap starts it, a tap starts it again if the phone stopped it,
+// and it is let go only when the session screen closes or the app goes to the background
+// (letGoSessionSound, called by lib/useSessionSound.ts). A countdown still starts it when
+// no tap has, so a bell is never lost. His test the same day: "This worked. sound continued
+// with both loudspeaker and headphones". His answer to "Do we need the other options?":
+// the "held", "short" and "file" ways are gone (Settings › Bells keeps On and Off only).
+// CLAUDE.md, Key Rule 27: no countdown starts the session's sound.
+import { BELLS, PARTIALS, REST_OVER, TICK, partialSeconds, type Ending, type Strike } from './soundFiles'
 
 export type { Ending } from './soundFiles'
-
-/** How the sound plays (Settings › Bells, WP-42). */
-export type SoundWay = 'session' | 'held' | 'short' | 'file'
-export const SOUND_WAYS: readonly SoundWay[] = ['session', 'held', 'short', 'file']
-/** The way the sound plays unless Settings says otherwise: on for the whole session, so no
- *  countdown has to start it (his log, 2026-12-03). "held" was the way from 2026-11-09. */
-export const DEFAULT_SOUND_WAY: SoundWay = 'session'
 
 type Ctx = AudioContext
 
 let ctx: Ctx | null = null
 let bellsOn = true
-/** The sound has run once from a tap; from then on a bell may wake it by itself. */
+/** The sound has started once; from then on a countdown may start it by itself when no tap
+ *  has started it again (iOS starts a sound from a tap first). */
 let unlocked = false
 
-/** How long after the last bell or beep ends the sound is let go. */
+/** How long after the last bell or beep ends a closed session screen lets the sound go. */
 export const RELEASE_AFTER_MS = 500
-/** The "held" way: longer than the second between two countdown beeps, so the sound
- *  runs from the first beep until after the bell. */
-export const HELD_RELEASE_MS = 2500
-let way: SoundWay = DEFAULT_SOUND_WAY
 let releaseTimer: ReturnType<typeof setTimeout> | null = null
+/** The end of the longest sound playing: the sound is never let go before it. */
 let busyUntil = 0
-/** How long before a countdown's next beep or bell the "held" way wakes the sound: longer
- *  than the iPhone takes to start a sound that was let go (about a second). */
+/** How long before a countdown's next beep or bell the sound is started when no tap has
+ *  started it: longer than the iPhone takes to start a sound (about a second). */
 export const WAKE_AHEAD_MS = 2000
 /** A beep that could only play this long after it was due is left out. */
 export const TICK_LATE_MS = 300
@@ -114,8 +104,8 @@ let waking: Promise<void> | null = null
 type SoundLog = (kind: string, detail: Record<string, unknown>) => void
 let soundLog: SoundLog | null = null
 let notes = 0
-/** Sound lines written per app start: every start and stop of a long session (about three
- *  lines a countdown), with a limit only against a fault that would fill the log. */
+/** Sound lines written per app start: every start and stop of a long session, with a limit
+ *  only against a fault that would fill the log. */
 export const MAX_NOTES = 400
 /** Starts of the sound in this app start, counted in the log. */
 let starts = 0
@@ -131,6 +121,11 @@ function note(kind: string, detail: Record<string, unknown>): void {
   soundLog(kind, detail)
 }
 
+function dropRelease(): void {
+  if (releaseTimer !== null) clearTimeout(releaseTimer)
+  releaseTimer = null
+}
+
 /** The Settings switch (KEYS.bells). Off closes the sound, so the phone's audio is let go
  *  at once, and no tap or countdown starts it again until the bells are on. */
 export function setBells(on: boolean): void {
@@ -139,8 +134,7 @@ export function setBells(on: boolean): void {
   unlocked = false
   busyUntil = 0
   waking = null
-  if (releaseTimer !== null) clearTimeout(releaseTimer)
-  releaseTimer = null
+  dropRelease()
   if (ctx) {
     const closing = ctx
     ctx = null
@@ -148,38 +142,8 @@ export function setBells(on: boolean): void {
   }
 }
 
-/** The Settings choice of how the sound plays (KEYS.soundWay). The "file" way closes the
- *  live sound, so only the audio elements play. */
-export function setSoundWay(next: SoundWay): void {
-  way = SOUND_WAYS.includes(next) ? next : DEFAULT_SOUND_WAY
-  if (way !== 'file' || !ctx) return
-  const closing = ctx
-  ctx = null
-  unlocked = false
-  waking = null
-  void closing.close().catch(() => undefined)
-}
-
-export function soundWay(): SoundWay {
-  return way
-}
-
-/** Keep the sound running until `seconds` from now (the longest sound playing), then let
- *  it go. The "session" way keeps it on: only letGoSessionSound lets it go. */
-function holdThenRelease(c: Ctx, seconds: number): void {
-  busyUntil = Math.max(busyUntil, Date.now() + seconds * 1000)
-  if (releaseTimer !== null) clearTimeout(releaseTimer)
-  releaseTimer = null
-  if (way === 'session') return
-  releaseTimer = setTimeout(() => {
-    releaseTimer = null
-    if (ctx !== c || c.state !== 'running') return
-    void c.suspend().then(() => note('sound let go', { sound: c.state, ...sessionNow() }), () => undefined)
-  }, busyUntil - Date.now() + (way === 'held' ? HELD_RELEASE_MS : RELEASE_AFTER_MS))
-}
-
 function context(): Ctx | null {
-  if (!bellsOn || way === 'file' || typeof window === 'undefined') return null
+  if (!bellsOn || typeof window === 'undefined') return null
   const Audio = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
   if (!Audio) return null
   if (!ctx) {
@@ -216,37 +180,42 @@ export function declareMixing(nav: Navigator | undefined = typeof navigator === 
   if (session) session.type = AUDIO_SESSION_TYPE
 }
 
-/** Declare sounds that mix with other audio, and start the sound once, from a tap, so a
- *  bell may wake it later; it is let go again at once. Later taps leave it alone, except in
- *  the "session" way: there a tap starts the sound again when the phone stopped it (the app
- *  went to the background, or the session screen was left), so a countdown does not have
- *  to (his log, 2026-12-03: a start from a tap took 18 ms and the music played on). */
-export function unlockAudio(nav: Navigator | undefined = typeof navigator === 'undefined' ? undefined : navigator): void {
+/** Start the sound: one start at a time, which every sound waits for. A refused start
+ *  still lets the sounds try. "ambient" is declared again first: the type can have changed
+ *  since the last start (the voice recorder's "play-and-record"), and the log line says what
+ *  it was (his report, 2026-12-02). */
+function wake(c: Ctx, why: string, nav?: Navigator): Promise<void> {
+  if (waking) return waking
+  const asked = Date.now()
   const before = audioSessionOf(nav)?.type ?? null
   declareMixing(nav)
-  if (way === 'file') {
-    if (bellsOn) unlockFiles()
-    return
-  }
-  const c = context()
-  if (!c) return
-  if (unlocked) {
-    if (way !== 'session') return
-    // A tap on a session screen keeps the sound: a let-go still to come is dropped.
-    if (releaseTimer !== null) clearTimeout(releaseTimer)
-    releaseTimer = null
-    if (c.state === 'running' || waking !== null) return
-    void wake(c, 'sound started again at a tap').then(() => holdThenRelease(c, 0))
-    return
-  }
-  const asked = Date.now()
   starts += 1
   const n = starts
-  void c.resume().then(() => {
-    unlocked = true
-    note('sound started at the first tap', { start: n, start_ms: Date.now() - asked, type_before: before, sound: c.state, ...sessionNow() })
-    holdThenRelease(c, 0)
-  }, () => note('the first tap could not start the sound', { start: n, ...sessionNow() }))
+  waking = c.resume()
+    .then(
+      () => {
+        unlocked = true
+        note(why, { start: n, start_ms: Date.now() - asked, type_before: before, sound: c.state, ...sessionNow() })
+      },
+      () => note('the sound could not start', { start: n, why, ...sessionNow() }),
+    )
+    .finally(() => {
+      waking = null
+    })
+  return waking
+}
+
+/** A tap on a session screen: declare sounds that mix with other audio, and start the sound
+ *  if it is not on (the first tap, or after the phone stopped it). A start from a tap is
+ *  quick and kept his music playing (his log, 2026-12-03). A let-go still to come is
+ *  dropped: a tap means a session screen is in use. */
+export function unlockAudio(nav: Navigator | undefined = typeof navigator === 'undefined' ? undefined : navigator): void {
+  declareMixing(nav)
+  const c = context()
+  if (!c) return
+  dropRelease()
+  if (c.state === 'running' || waking !== null) return
+  void wake(c, unlocked ? 'sound started again at a tap' : 'sound started at the first tap', nav)
 }
 
 export function audioState(): string {
@@ -255,9 +224,9 @@ export function audioState(): string {
 
 /** For the debug log: the Audio Session type the phone holds (null: the browser has no
  *  Audio Session API) and the sound's state. */
-export function audioReport(nav: Navigator = navigator): { session: string | null; sound: string; bells: boolean; way: SoundWay } {
+export function audioReport(nav: Navigator = navigator): { session: string | null; sound: string; bells: boolean } {
   const session = (nav as SessionHost).audioSession
-  return { session: session ? session.type : null, sound: audioState(), bells: bellsOn, way }
+  return { session: session ? session.type : null, sound: audioState(), bells: bellsOn }
 }
 
 let reported = false
@@ -271,31 +240,9 @@ export function reportAudioOnce(log: (detail: Record<string, unknown>) => void, 
   setTimeout(() => log({ at: 'a second later', ...audioReport(nav) }), 1000)
 }
 
-/** Start the sound that was let go: one start at a time, which every sound waits for. A
- *  refused start still lets the sounds try. "ambient" is declared again first: the type can
- *  have changed since the last start (the voice recorder's "play-and-record"), and the log
- *  line says what it was (his report, 2026-12-02). */
-function wake(c: Ctx, why: string): Promise<void> {
-  if (waking) return waking
-  const asked = Date.now()
-  const before = audioSessionOf()?.type ?? null
-  declareMixing()
-  starts += 1
-  const n = starts
-  waking = c.resume()
-    .then(
-      () => note(why, { start: n, start_ms: Date.now() - asked, type_before: before, sound: c.state, ...sessionNow() }),
-      () => note('the sound could not start', { start: n, why, ...sessionNow() }),
-    )
-    .finally(() => {
-      waking = null
-    })
-  return waking
-}
-
-/** Play one sound `seconds` long: wake the sound if it was let go, then let it go again
- *  after the sound ends. A sound with `dropLateMs` is left out when it could only start
- *  that much after it was due (a beep; never a bell). */
+/** Play one sound `seconds` long, starting the sound first if it is not on. A sound with
+ *  `dropLateMs` is left out when it could only start that much after it was due (a beep;
+ *  never a bell), so two beeps never sound as one (his report, 2026-11-25). */
 function play(build: (c: Ctx, out: AudioNode) => void, seconds: number, dropLateMs: number | null = null): void {
   const c = context()
   if (!c) return
@@ -304,7 +251,6 @@ function play(build: (c: Ctx, out: AudioNode) => void, seconds: number, dropLate
     const late = Date.now() - due
     if (dropLateMs !== null && late > dropLateMs) {
       note('a late beep was left out', { late_ms: late })
-      holdThenRelease(c, 0)
       return
     }
     try {
@@ -312,7 +258,7 @@ function play(build: (c: Ctx, out: AudioNode) => void, seconds: number, dropLate
     } catch {
       // a sound that cannot play must never stop the session
     }
-    holdThenRelease(c, seconds)
+    busyUntil = Math.max(busyUntil, Date.now() + seconds * 1000)
   }
   if (c.state === 'running' && waking === null) {
     go()
@@ -321,32 +267,24 @@ function play(build: (c: Ctx, out: AudioNode) => void, seconds: number, dropLate
   void wake(c, 'sound woken for a bell').then(go)
 }
 
-/** The "held" way: wake the sound before a countdown's next beep or bell, `ms` from now,
- *  and keep it on until then, so the beep plays on its second (his report, 2026-11-25).
- *  Only after the first tap has started the sound (iOS starts a sound from a tap first).
- *  The "short" way keeps starting the sound at each beep, and the "file" way needs no
- *  start. In the "session" way the sound is already on, and this starts it only when no
- *  tap has started it again since it was let go. */
+/** Start the sound before a countdown's next beep or bell, `ms` from now, when no tap has
+ *  started it since it was let go (the app came back from the background with a countdown
+ *  running), so the beep plays on its second. Called by the session screens; nothing to do
+ *  while the sound is on, and nothing before the first start. */
 export function wakeAhead(ms: number): void {
-  if ((way !== 'held' && way !== 'session') || !unlocked || ms <= 0) return
+  if (!unlocked || ms <= 0) return
   const c = context()
-  if (!c) return
-  if (c.state === 'running' && waking === null) {
-    holdThenRelease(c, ms / 1000)
-    return
-  }
-  void wake(c, 'sound woken ahead of a beep').then(() => holdThenRelease(c, ms / 1000))
+  if (!c || (c.state === 'running' && waking === null)) return
+  void wake(c, 'sound woken ahead of a beep')
 }
 
-/** The "session" way: let the sound go once the sound playing has ended, when the
- *  session screen closes or the app goes to the background (`now`: at once, before the
- *  phone stops the page). The next tap starts it again. Every other way lets the sound go
- *  by itself after each bell. */
+/** Let the sound go once the sound playing has ended, when the session screen closes, or at
+ *  once (`now`) when the app goes to the background, before the phone stops the page. The
+ *  next tap starts it again. */
 export function letGoSessionSound(why: string, now = false): void {
-  if (way !== 'session' || !ctx) return
+  if (!ctx) return
   const c = ctx
-  if (releaseTimer !== null) clearTimeout(releaseTimer)
-  releaseTimer = null
+  dropRelease()
   const go = () => {
     releaseTimer = null
     if (ctx !== c || c.state !== 'running') return
@@ -359,76 +297,10 @@ export function letGoSessionSound(why: string, now = false): void {
   releaseTimer = setTimeout(go, Math.max(0, busyUntil - Date.now()) + RELEASE_AFTER_MS)
 }
 
-// ─── The "file" way (WP-42): the same sounds, played as WAV files ───────────────────
-
-/** The sample rate of the files: the highest partial (D6 × 5.4, about 6.3 kHz) fits. */
-export const FILE_RATE = 22050
-
-type FileKey = 'tick' | 'rest' | Ending
-
-const players = new Map<FileKey, HTMLAudioElement>()
-let filesUnlocked = false
-
-function samples(key: FileKey): Float32Array {
-  if (key === 'tick') return renderTick(FILE_RATE)
-  if (key === 'rest') return renderStrikes(REST_OVER, FILE_RATE)
-  return renderStrikes(BELLS[key], FILE_RATE)
-}
-
-/** The audio element of one sound, made once (its WAV file drawn from the recipe). */
-function player(key: FileKey): HTMLAudioElement | null {
-  if (!bellsOn || typeof Audio === 'undefined' || typeof URL === 'undefined') return null
-  let el = players.get(key)
-  if (!el) {
-    const url = URL.createObjectURL(new Blob([wav(samples(key), FILE_RATE)], { type: 'audio/wav' }))
-    el = new Audio(url)
-    el.preload = 'auto'
-    players.set(key, el)
-  }
-  return el
-}
-
-const FILE_KEYS: readonly FileKey[] = ['tick', 'rest', 'continue', 'switch', 'finish', 'done']
-
-/** iOS lets an audio element play by itself only after it has played once from a tap: the
- *  first tap plays each one muted and stops it at once. */
-function unlockFiles(): void {
-  if (filesUnlocked) return
-  filesUnlocked = true
-  for (const key of FILE_KEYS) {
-    const el = player(key)
-    if (!el) continue
-    el.muted = true
-    void el.play().then(() => {
-      el.pause()
-      el.currentTime = 0
-      el.muted = false
-    }, () => {
-      el.muted = false
-      note('a sound file was refused at the tap', { sound: key })
-    })
-  }
-}
-
-function playFile(key: FileKey): void {
-  const el = player(key)
-  if (!el) return
-  try {
-    el.currentTime = 0
-  } catch {
-    // not loaded yet: it plays from the start anyway
-  }
-  void el.play().catch(() => note('a sound file did not play', { sound: key }))
-}
-
 // ─── The sounds ─────────────────────────────────────────────────────────────────────
 
 /** A plain tone: the 3-2-1 ticks. Thin and short, so it never sounds like a bell. */
 export function tick(): void {
-  if (way === 'file') {
-    playFile('tick')
-    return
-  }
   play((c, out) => {
     const o = c.createOscillator()
     const g = c.createGain()
@@ -465,18 +337,10 @@ function strike(s: Strike): void {
 
 /** The bell a hold rings at its end, by the engine's ending. */
 export function bell(ending: Ending): void {
-  if (way === 'file') {
-    playFile(ending)
-    return
-  }
   for (const s of BELLS[ending]) strike(s)
 }
 
 /** The rest's end: a rising pair, so it is never the hold's swap. */
 export function restOver(): void {
-  if (way === 'file') {
-    playFile('rest')
-    return
-  }
   for (const s of REST_OVER) strike(s)
 }
