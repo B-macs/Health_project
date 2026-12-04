@@ -11,7 +11,7 @@ import { db } from './db/schema'
 import { debugLog, loadLog } from './debug/console'
 import { loadSession, sessionActive } from './lib/session'
 import { DEFAULT_SETTINGS, readSettings, type AppSettings } from './lib/settings'
-import { audioReport, declareMixing, setBells, setSoundLog } from './lib/sounds'
+import { audioReport, declareMixing, setBells, setSoundLog, watchAppSound } from './lib/sounds'
 import { isStandalone } from './lib/standalone'
 import { registerServiceWorker } from './lib/updates'
 
@@ -29,6 +29,8 @@ async function start(): Promise<void> {
   setBells(settings.bells)
   setSoundLog((kind, detail) => debugLog(kind, detail))
   declareMixing()
+  // Outside a session screen the app holds no sound (his report, 2026-12-04).
+  watchAppSound()
   debugLog('audio at start', audioReport())
   registerServiceWorker(() => !sessionActive())
   if (import.meta.env.MODE === 'mock') {

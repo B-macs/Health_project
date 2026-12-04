@@ -7,8 +7,9 @@
 // ("held", "short", "file") were removed the same day, his answer.
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import {
-  AUDIO_SESSION_TYPE, RELEASE_AFTER_MS, WAKE_AHEAD_MS, audioReport, bell, declareMixing, letGoSessionSound,
-  reportAudioOnce, restOver, setBells, setSoundLog, tick, unlockAudio, wakeAhead,
+  AUDIO_SESSION_TYPE, OWN_START_MS, RELEASE_AFTER_MS, WAKE_AHEAD_MS, audioReport, bell, declareMixing,
+  letGoSessionSound, reportAudioOnce, restOver, sessionScreenClosed, sessionScreenOpened, setBells, setSoundLog,
+  tick, unlockAudio, wakeAhead, watchAppSound,
 } from './sounds'
 import { DEFAULT_SETTINGS } from './settings'
 
@@ -22,6 +23,7 @@ class FakeContext {
   static last: FakeContext | null = null
   state = 'suspended'
   closed = false
+  onstatechange: (() => void) | null = null
   constructor() {
     FakeContext.made += 1
     FakeContext.last = this
@@ -37,7 +39,13 @@ class FakeContext {
   }
   close() {
     this.closed = true
+    this.state = 'closed'
     return Promise.resolve()
+  }
+  /** The phone changes the sound's state by itself (Safari fires "statechange"). */
+  phoneSets(state: string) {
+    this.state = state
+    this.onstatechange?.()
   }
 }
 
@@ -186,30 +194,36 @@ describe('the sound stays on for the whole session (his logs, 2026-12-03)', () =
     expect(sound()).toBe('running')
   })
 
-  it('leaving the session screen lets the sound go after the bell has rung out', async () => {
+  it('leaving the session screen closes the sound after the bell has rung out', async () => {
+    sessionScreenOpened()
     await firstTap()
     bell('finish')
-    letGoSessionSound('the session screen closed')
+    sessionScreenClosed()
     await vi.advanceTimersByTimeAsync(2000)
     expect(sound()).toBe('running')
     await vi.advanceTimersByTimeAsync(1500)
-    expect(sound()).toBe('suspended')
+    expect(sound()).toBe('not started')
+    expect(FakeContext.last!.closed).toBe(true)
   })
 
-  it('leaving with no sound playing lets it go right after', async () => {
+  it('leaving with no sound playing closes it right after', async () => {
+    sessionScreenOpened()
     await firstTap()
-    letGoSessionSound('the session screen closed')
+    sessionScreenClosed()
     await vi.advanceTimersByTimeAsync(RELEASE_AFTER_MS)
-    expect(sound()).toBe('suspended')
+    expect(sound()).toBe('not started')
   })
 
-  it('a tap on a session screen right after leaving one keeps the sound on', async () => {
+  it('a session screen opened right after leaving one keeps the sound on', async () => {
+    sessionScreenOpened()
     await firstTap()
-    letGoSessionSound('the session screen closed')
+    sessionScreenClosed()
+    sessionScreenOpened()
     unlockAudio({} as Navigator)
     await vi.advanceTimersByTimeAsync(10_000)
     expect(sound()).toBe('running')
     expect(FakeContext.resumes).toBe(1)
+    sessionScreenClosed()
   })
 
   // A new screen that plays a beep or a bell and forgets the hook would let a countdown
@@ -227,6 +241,115 @@ describe('the sound stays on for the whole session (his logs, 2026-12-03)', () =
   it('the settings carry no choice of how the sound plays any more (his answer, 2026-12-03)', () => {
     expect(Object.keys(DEFAULT_SETTINGS)).not.toContain('soundWay')
     expect(screens['../screens/Settings.tsx']).not.toContain('soundWay')
+  })
+})
+
+// His report of 2026-12-04, after the other ways were removed: "the music stops now when I
+// just use or open the health app". A sound the phone held as "interrupted" was never let go
+// (the let-go acted on a "running" sound only), and outside a session screen nothing let it
+// go at all; Safari starts such a sound again by itself when the app comes back, a start no
+// tap made. Outside a session screen the app now holds no sound at all.
+describe('outside a session screen the app holds no sound (his report, 2026-12-04)', () => {
+  afterEach(reset)
+
+  it('a sound the phone took away is still let go when the app goes to the background', async () => {
+    sessionScreenOpened()
+    const lines = await firstTap()
+    FakeContext.last!.state = 'interrupted'
+    letGoSessionSound('the app went to the background', true)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(sound()).toBe('suspended')
+    expect(lines).toContain('sound let go')
+    sessionScreenClosed()
+  })
+
+  it('a sound the phone took away is closed when the session screen closes', async () => {
+    sessionScreenOpened()
+    await firstTap()
+    FakeContext.last!.state = 'interrupted'
+    sessionScreenClosed()
+    await vi.advanceTimersByTimeAsync(RELEASE_AFTER_MS)
+    expect(sound()).toBe('not started')
+    expect(FakeContext.last!.closed).toBe(true)
+  })
+
+  it('after a session, the next session starts a new sound from its first tap, never from a countdown', async () => {
+    sessionScreenOpened()
+    await firstTap()
+    sessionScreenClosed()
+    await vi.advanceTimersByTimeAsync(RELEASE_AFTER_MS)
+    const lines: string[] = []
+    setSoundLog((kind) => lines.push(kind))
+    sessionScreenOpened()
+    wakeAhead(WAKE_AHEAD_MS)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(FakeContext.made).toBe(1)               // no countdown starts a sound before a tap
+    unlockAudio({} as Navigator)
+    await vi.advanceTimersByTimeAsync(0)
+    expect(FakeContext.made).toBe(2)
+    expect(sound()).toBe('running')
+    expect(lines).toEqual(['sound started at the first tap'])
+    sessionScreenClosed()
+  })
+
+  it('the phone starting the sound by itself with no session screen open: closed at once, and in the log', async () => {
+    sessionScreenOpened()
+    await firstTap()
+    await vi.advanceTimersByTimeAsync(OWN_START_MS + 500)
+    const lines: string[] = []
+    setSoundLog((kind) => lines.push(kind))
+    FakeContext.last!.phoneSets('interrupted')
+    sessionScreenClosed()
+    FakeContext.last!.phoneSets('running')
+    await vi.advanceTimersByTimeAsync(0)
+    expect(sound()).toBe('not started')
+    expect(FakeContext.last!.closed).toBe(true)
+    expect(lines).toEqual(['sound state', 'the phone started the sound by itself', 'sound closed'])
+  })
+
+  it('on a session screen the phone starting the sound by itself is written in the log, and the sound is kept', async () => {
+    sessionScreenOpened()
+    await firstTap()
+    await vi.advanceTimersByTimeAsync(OWN_START_MS + 500)
+    const lines: string[] = []
+    setSoundLog((kind) => lines.push(kind))
+    FakeContext.last!.phoneSets('interrupted')
+    FakeContext.last!.phoneSets('running')
+    expect(sound()).toBe('running')
+    expect(lines).toEqual(['sound state', 'the phone started the sound by itself'])
+    sessionScreenClosed()
+  })
+
+  it("the app's own start is never read as the phone's", async () => {
+    sessionScreenOpened()
+    const lines = await firstTap()
+    FakeContext.last!.onstatechange?.()           // Safari's "running" event after the start
+    expect(lines).toEqual(['sound started at the first tap'])
+    sessionScreenClosed()
+  })
+
+  it('with no session screen open, a sound left behind is closed when the app goes to the background or comes back', async () => {
+    const listeners: (() => void)[] = []
+    const doc = {
+      visibilityState: 'visible',
+      addEventListener: (_: string, f: () => void) => listeners.push(f),
+      removeEventListener: () => undefined,
+    }
+    const stop = watchAppSound(doc as unknown as Document)
+    await firstTap()                              // a sound with no session screen open
+    doc.visibilityState = 'hidden'
+    listeners.forEach((f) => f())
+    await vi.advanceTimersByTimeAsync(0)
+    expect(sound()).toBe('not started')
+    expect(FakeContext.last!.closed).toBe(true)
+
+    sessionScreenOpened()
+    unlockAudio({} as Navigator)
+    await vi.advanceTimersByTimeAsync(0)
+    listeners.forEach((f) => f())                 // a session screen open: left to the screen
+    expect(sound()).toBe('running')
+    stop()
+    sessionScreenClosed()
   })
 })
 
