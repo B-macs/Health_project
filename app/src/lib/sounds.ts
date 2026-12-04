@@ -76,6 +76,19 @@
 // with both loudspeaker and headphones". His answer to "Do we need the other options?":
 // the "held", "short" and "file" ways are gone (Settings › Bells keeps On and Off only).
 // CLAUDE.md, Key Rule 27: no countdown starts the session's sound.
+//
+// His report of 2026-12-04, after the other ways were removed: "the music stops now when I
+// just use or open the health app". With the sound on for the whole session, a sound was
+// left behind when a session screen closed or the app went to the background while the
+// phone held it as "interrupted": the let-go acted only on a "running" sound, and outside a
+// session screen nothing let it go at all. Safari starts an interrupted sound again by
+// itself when the page comes back to the front, which is a start no tap made, the kind that
+// stopped his music. Now: a sound the phone took away is let go too (suspend() also on
+// "interrupted"); with no session screen open the app holds NO sound: it is closed when the
+// last session screen closes (after the sound playing ends), when the app goes to the
+// background or comes back to the front (watchAppSound, main.tsx), and when the phone
+// starts it by itself; and every start the phone makes by itself is written in the log.
+// The next session's first tap makes a new sound and starts it (a tap start).
 import { BELLS, PARTIALS, REST_OVER, TICK, partialSeconds, type Ending, type Strike } from './soundFiles'
 
 export type { Ending } from './soundFiles'
@@ -109,6 +122,14 @@ let notes = 0
 export const MAX_NOTES = 400
 /** Starts of the sound in this app start, counted in the log. */
 let starts = 0
+/** Session screens open now (lib/useSessionSound.ts). With none open, the app holds no sound
+ *  at all, so the phone has none to start by itself (his report, 2026-12-04). */
+let screensOpen = 0
+/** Until this time a change of the sound to "running" is the app's own start; after it, the
+ *  phone started the sound by itself. */
+let ownStartUntil = 0
+/** How long after a start of the app's own its "running" state change may still arrive. */
+export const OWN_START_MS = 1000
 
 /** Where every start and stop of the sound is written (the debug log). */
 export function setSoundLog(log: SoundLog | null): void {
@@ -149,9 +170,18 @@ function context(): Ctx | null {
   if (!ctx) {
     const made = new Audio()
     ctx = made
-    // Safari's own state when the phone takes the sound away ("interrupted"): written down.
+    // Safari's own state when the phone takes the sound away ("interrupted"), and every start
+    // the phone makes by itself: written down. With no session screen open, a start the phone
+    // made is closed at once (his report, 2026-12-04).
     made.onstatechange = () => {
-      if (!['running', 'suspended', 'closed'].includes(made.state)) note('sound state', { sound: made.state, ...sessionNow() })
+      if (made !== ctx) return
+      if (made.state === 'running') {
+        if (Date.now() <= ownStartUntil) return
+        note('the phone started the sound by itself', { screen_open: screensOpen > 0, ...sessionNow() })
+        if (screensOpen === 0) closeSound('the phone started it with no session screen open')
+        return
+      }
+      if (!['suspended', 'closed'].includes(made.state)) note('sound state', { sound: made.state, ...sessionNow() })
     }
   }
   return ctx
@@ -191,18 +221,34 @@ function wake(c: Ctx, why: string, nav?: Navigator): Promise<void> {
   declareMixing(nav)
   starts += 1
   const n = starts
-  waking = c.resume()
+  ownStartUntil = Number.POSITIVE_INFINITY
+  const started: Promise<void> = c.resume()
     .then(
       () => {
-        unlocked = true
+        if (ctx === c) unlocked = true
         note(why, { start: n, start_ms: Date.now() - asked, type_before: before, sound: c.state, ...sessionNow() })
       },
       () => note('the sound could not start', { start: n, why, ...sessionNow() }),
     )
     .finally(() => {
-      waking = null
+      ownStartUntil = Date.now() + OWN_START_MS
+      if (waking === started) waking = null
     })
-  return waking
+  waking = started
+  return started
+}
+
+/** Close the sound: the phone's audio is let go and nothing is left that the phone could
+ *  start again by itself. The next tap on a session screen makes a new sound. */
+function closeSound(why: string): void {
+  dropRelease()
+  if (!ctx) return
+  const closing = ctx
+  ctx = null
+  unlocked = false
+  waking = null
+  busyUntil = 0
+  void closing.close().then(() => note('sound closed', { why, ...sessionNow() }), () => undefined)
 }
 
 /** A tap on a session screen: declare sounds that mix with other audio, and start the sound
@@ -278,23 +324,59 @@ export function wakeAhead(ms: number): void {
   void wake(c, 'sound woken ahead of a beep')
 }
 
-/** Let the sound go once the sound playing has ended, when the session screen closes, or at
- *  once (`now`) when the app goes to the background, before the phone stops the page. The
- *  next tap starts it again. */
+/** Let the sound go (suspend it) once the sound playing has ended, or at once (`now`) when
+ *  the app goes to the background from a session screen, before the phone stops the page.
+ *  The next tap starts it again. When the last session screen closes, the sound is closed
+ *  instead (sessionScreenClosed). */
 export function letGoSessionSound(why: string, now = false): void {
   if (!ctx) return
   const c = ctx
   dropRelease()
   const go = () => {
     releaseTimer = null
-    if (ctx !== c || c.state !== 'running') return
-    void c.suspend().then(() => note('sound let go', { why, sound: c.state, ...sessionNow() }), () => undefined)
+    // A sound the phone took away ("interrupted") is let go too: left as it is, Safari starts
+    // it again by itself when the app comes back (his report, 2026-12-04).
+    if (ctx !== c || c.state === 'suspended' || c.state === 'closed') return
+    const was = c.state
+    void c.suspend().then(() => note('sound let go', { why, was, sound: c.state, ...sessionNow() }), () => undefined)
   }
   if (now) {
     go()
     return
   }
   releaseTimer = setTimeout(go, Math.max(0, busyUntil - Date.now()) + RELEASE_AFTER_MS)
+}
+
+/** A session screen opened (lib/useSessionSound.ts): a close still to come is dropped. */
+export function sessionScreenOpened(): void {
+  screensOpen += 1
+  dropRelease()
+}
+
+/** A session screen closed. When it was the last one, the sound is closed once the sound
+ *  playing has ended: outside a session the app holds no sound (his report, 2026-12-04). */
+export function sessionScreenClosed(): void {
+  screensOpen = Math.max(0, screensOpen - 1)
+  if (screensOpen > 0 || !ctx) return
+  dropRelease()
+  releaseTimer = setTimeout(() => {
+    releaseTimer = null
+    if (screensOpen === 0) closeSound('the session screen closed')
+  }, Math.max(0, busyUntil - Date.now()) + RELEASE_AFTER_MS)
+}
+
+/** For the whole app, whatever the screen (main.tsx): with no session screen open, a sound
+ *  left behind is closed when the app goes to the background and when it comes back to the
+ *  front. A session screen lets its own sound go (useSessionSound). */
+export function watchAppSound(doc: Document = document): () => void {
+  const onVisibility = () => {
+    if (screensOpen > 0 || !ctx) return
+    closeSound(doc.visibilityState === 'hidden'
+      ? 'the app went to the background with no session screen open'
+      : 'the app came back with no session screen open')
+  }
+  doc.addEventListener('visibilitychange', onVisibility)
+  return () => doc.removeEventListener('visibilitychange', onVisibility)
 }
 
 // ─── The sounds ─────────────────────────────────────────────────────────────────────

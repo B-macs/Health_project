@@ -10,7 +10,7 @@ import type { Page } from '@playwright/test'
 import { S } from '../src/strings'
 import { expect, leaveSession, onboard, openTab, test } from './helpers'
 
-type Sound = { starts: number; stops: number; sounds: number }
+type Sound = { starts: number; stops: number; closes: number; sounds: number }
 
 const sound = (page: Page) => page.evaluate(() => (window as unknown as { __sound: Sound }).__sound)
 const step = async (page: Page) => Number(await page.locator('.screen.train[data-step]').getAttribute('data-step'))
@@ -31,7 +31,7 @@ async function setVisible(page: Page, visible: boolean): Promise<void> {
 test.beforeEach(async ({ page, context }) => {
   // After the helpers' own script, which takes the audio player away.
   await context.addInitScript(() => {
-    const record = { starts: 0, stops: 0, sounds: 0 }
+    const record = { starts: 0, stops: 0, closes: 0, sounds: 0 }
     const node = () => ({
       connect() {},
       start() { record.sounds += 1 },
@@ -59,6 +59,8 @@ test.beforeEach(async ({ page, context }) => {
         return Promise.resolve()
       }
       close() {
+        record.closes += 1
+        this.state = 'closed'
         return Promise.resolve()
       }
       createOscillator() {
@@ -100,7 +102,29 @@ test('a whole session starts the sound once, at the first tap: no slow start, co
 
   await leaveSession(page)
   await run(page, 5000)
-  expect(await sound(page)).toMatchObject({ starts: 1, stops: 1 })
+  expect(await sound(page)).toMatchObject({ starts: 1, closes: 1 })
+})
+
+// His report of 2026-12-04: "the music stops now when I just use or open the health app".
+// Outside a session screen the app holds no sound the phone could start again by itself.
+test('after a session the app holds no sound: opening and using the app starts none', async ({ page }) => {
+  await page.getByRole('button', { name: S.session.startHold }).click()
+  await run(page, 1000)
+  await leaveSession(page)
+  // The phone takes the sound away just as the session screen closes.
+  await page.evaluate(() => { (window as unknown as { __audio: { state: string } }).__audio.state = 'interrupted' })
+  await run(page, 5000)
+  const left = await sound(page)
+  expect(left.closes).toBe(1)                     // closed, so the phone cannot start it again
+  for (let open = 0; open < 3; open += 1) {
+    await setVisible(page, false)
+    await run(page, 1000)
+    await setVisible(page, true)
+    await openTab(page, S.nav.insights)
+    await openTab(page, S.nav.training)
+    await run(page, 5000)
+  }
+  expect(await sound(page)).toEqual(left)         // no start, no sound, outside a session
 })
 
 test('the check can see the fault: a sound the phone stopped, with no tap after, is started by the countdown', async ({ page }) => {
