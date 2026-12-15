@@ -1,0 +1,61 @@
+/* Comparison page only. Each preview also works at its natural phone width. */
+body {
+  color-scheme:dark;
+  --canvas:light-dark(#edf1f2,#111418);
+  --ink:light-dark(#1d2931,#f3f5f6);
+  --faint:light-dark(#526067,#a1aaaf);
+  --edge:light-dark(#ccd5da,#363d41);
+  --active:light-dark(#145f58,#a0f3e5);
+  background:var(--canvas); color:var(--ink);
+  font:15px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+  max-width:2100px; margin:auto; padding:0 clamp(12px,2.2vw,48px) 40px;
+}
+body.daylight {color-scheme:light}
+.gallery-head,.gallery-controls,.gallery-label {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.gallery-head {
+  position:sticky;top:0;z-index:3;justify-content:space-between;
+  padding:20px 0;gap:14px;background:var(--canvas);border-bottom:1px solid var(--edge);
+}
+.gallery-head h1 {font-size:26px;margin:0;letter-spacing:-.04em}
+.gallery-head p {font-size:13px;color:var(--faint);margin:2px 0 0}
+.gallery-head button,.gallery-head select,.gallery-label {
+  background:var(--canvas);color:inherit;font:inherit;font-size:14px;
+  min-height:40px;padding:0 12px;border:1px solid var(--edge);border-radius:11px;cursor:pointer
+}
+.gallery-head button[aria-pressed=true] {border-color:var(--active);color:var(--active)}
+.gallery-head button:hover,.gallery-label:hover,.gallery-head select:hover {color:var(--active)}
+#health-today {display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:clamp(12px,1.35vw,32px);align-items:start}
+#health-today section {min-width:0;container-type:inline-size}
+.gallery-label {
+  display:flex;justify-content:space-between;border:none;
+  width:100%;padding:0 6px;margin:10px auto;font-size:17px;font-weight:600;letter-spacing:-.02em;max-width:390px
+}
+.gallery-label::after {content:"↗";color:var(--faint);font-weight:400}
+.gallery-label[aria-expanded=true]::after {content:"All five";font-size:13px}
+#health-today.single {grid-template-columns:min(100%,390px);justify-content:center}
+#health-today.uncut .he-phone {height:auto}
+#health-today.uncut .he-scroll {overflow:visible}
+#health-today.uncut section:has(.he-cover:not([hidden])) {position:relative;z-index:4}
+#health-today.uncut .he-cover {position:fixed;justify-content:center;align-items:center}
+#health-today.uncut .he-sheet {max-width:390px;border-radius:24px}
+@media(min-width:1100px) {
+  /* Scale only the side-by-side overview. Open any label for a 1:1 preview. */
+  #health-today:not(.single) .he-phone {zoom:min(1,calc(100cqw / 370px))}
+}
+@media(max-width:1099px) {#health-today:not(.single) {grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:960px) {#health-today:not(.single) {grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px) {
+  #health-today:not(.single) {grid-template-columns:minmax(0,1fr)}
+  .gallery-head {padding:10px 0;gap:8px}
+  .gallery-controls {display:grid;grid-template-columns:repeat(4,1fr);gap:5px;width:100%}
+  .gallery-head button,.gallery-head select {font-size:13px;min-width:0;padding:0 4px;min-height:44px}
+  .gallery-head h1 {font-size:22px}
+  .gallery-head p {font-size:12px}
+  #health-today:not(.uncut) .he-phone {height:clamp(530px,calc(100svh - 194px),795px)}
+}
+@media print {
+  .gallery-head,.gallery-label::after {display:none}
+  #health-today:not(.single) {display:block}
+  #health-today section {break-after:page}
+  #health-today .he-phone {height:auto;zoom:.68;print-color-adjust:exact}
+}

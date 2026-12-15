@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Health · Today previews</title>
+  <link rel="stylesheet" href="gallery.css">
+  <link rel="stylesheet" href="today.css">
+</head>
+<body>
+  <header class="gallery-head">
+    <div><h1>Today</h1><p>Home screen previews · Sample data</p></div>
+    <div class="gallery-controls">
+      <select aria-label="Layout" id="layout"><option value="">All five</option></select>
+      <button id="sample" type="button" aria-pressed="false">Reduced load</button>
+      <button id="length" type="button" aria-pressed="false">Full length</button>
+      <button id="light" type="button" aria-pressed="false">Light mode</button>
+    </div>
+  </header>
+  <main>
+    <div id="health-today" aria-label="Today designs">
+      <section data-variant="Horizon" aria-label="Horizon"><div class="he-phone horizon" aria-label="Today"></div></section>
+      <section data-variant="Orbit" aria-label="Orbit"><div class="he-phone orbit" aria-label="Today"></div></section>
+      <section data-variant="Rhythm" aria-label="Rhythm"><div class="he-phone rhythm" aria-label="Today"></div></section>
+      <section data-variant="Session" aria-label="Session"><div class="he-phone session" aria-label="Today"></div></section>
+      <section data-variant="Journal" aria-label="Journal"><div class="he-phone journal" aria-label="Today"></div></section>
+    </div>
+    <script src="today.js"></script>
+  </main>
+  <script>
+    const gallery = document.getElementById('health-today')
+    const designs = [...gallery.querySelectorAll('section[data-variant]')]
+    const picker = document.getElementById('layout')
+    const lengthButton = document.getElementById('length')
+    const lightButton = document.getElementById('light')
+    const exampleButton = document.getElementById('sample')
+
+    // DETERMINISTIC: show every design when the selection is empty.
+    function filterDesigns() {
+      gallery.classList.toggle('single', !!picker.value)
+      for (const section of designs) {
+        section.hidden = !!picker.value && section.dataset.variant !== picker.value
+        section.querySelector('.gallery-label').setAttribute('aria-expanded', String(!!picker.value && !section.hidden))
+      }
+      window.scrollTo(0, 0)
+    }
+    for (const section of designs) {
+      const name = section.dataset.variant
+      picker.add(new Option(name, name))
+      const label = document.createElement('button')
+      label.className = 'gallery-label'
+      label.textContent = name
+      label.addEventListener('click', () => {
+        picker.value = picker.value === name ? '' : name
+        filterDesigns()
+      })
+      section.prepend(label)
+    }
+    picker.addEventListener('change', filterDesigns)
+    exampleButton.addEventListener('click', () => {
+      const reduced = exampleButton.getAttribute('aria-pressed') !== 'true'
+      exampleButton.setAttribute('aria-pressed', reduced)
+      gallery.dispatchEvent(new CustomEvent('load-example', {detail:reduced}))
+    })
+    lengthButton.addEventListener('click', () => {
+      lengthButton.setAttribute('aria-pressed', gallery.classList.toggle('uncut'))
+    })
+    lightButton.addEventListener('click', () => {
+      lightButton.setAttribute('aria-pressed', document.body.classList.toggle('daylight'))
+      for (const device of gallery.querySelectorAll('.he-phone')) device.style.removeProperty('color-scheme')
+    })
+    filterDesigns()
+  </script>
+</body>
+</html>
